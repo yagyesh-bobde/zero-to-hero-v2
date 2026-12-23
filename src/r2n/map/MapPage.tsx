@@ -33,7 +33,7 @@ function Pick<T extends string>({ label, value, onChange, options }: { label: st
 function Card({ entry, mark }: { entry: Entry; mark?: Mark }) {
   const card = useRef<HTMLLIElement>(null);
   return (
-    <li ref={card} id={`idea-${entry.id}`} className="relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card transition-colors [contain-intrinsic-size:auto_430px] [content-visibility:auto] focus-within:border-strong hover:border-strong">
+    <li ref={card} id={`idea-${entry.id}`} className="relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card transition-colors [contain-intrinsic-size:auto_465px] sm:[contain-intrinsic-size:auto_430px] [content-visibility:auto] focus-within:border-strong hover:border-strong">
       <div className="border-b bg-surface">
         <CardPicture picture={entry.picture} card={card} />
       </div>
@@ -53,6 +53,55 @@ function Card({ entry, mark }: { entry: Entry; mark?: Mark }) {
         </div>
       </div>
     </li>
+  );
+}
+
+/** Buttons that jump to an area. They stay at the top while you scroll, and show where you are. */
+function Areas({ list }: { list: { id: string; name: string; count: number }[] }) {
+  const [here, setHere] = useState(list[0]?.id);
+  const row = useRef<HTMLDivElement>(null);
+  const ids = list.map((area) => area.id).join();
+
+  useEffect(() => {
+    const look = () => {
+      const passed = ids.split(',').filter((id) => (document.getElementById(`area-${id}`)?.getBoundingClientRect().top ?? Infinity) < 200);
+      setHere(passed.at(-1) ?? ids.split(',')[0]);
+    };
+    look();
+    window.addEventListener('scroll', look, { passive: true });
+    return () => window.removeEventListener('scroll', look);
+  }, [ids]);
+  useEffect(() => {
+    const box = row.current;
+    const chip = box?.querySelector<HTMLElement>('[aria-current]');
+    if (box && chip) box.scrollLeft = chip.offsetLeft - 16;
+  }, [here]);
+
+  const jump = (id: string) => {
+    // Cards get their real height when they come near the screen, so aim again for a moment.
+    let left = 12;
+    const aim = () => {
+      document.getElementById(`area-${id}`)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      if ((left -= 1) > 0) requestAnimationFrame(aim);
+    };
+    aim();
+  };
+  return (
+    <nav aria-label="Areas" className="sticky top-14 z-20 -mx-4 mt-6 border-b bg-background/95 backdrop-blur sm:-mx-6">
+      <div ref={row} className="relative flex gap-1.5 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:px-6">
+        {list.map((area) => (
+          <button
+            key={area.id}
+            type="button"
+            aria-current={here === area.id ? 'true' : undefined}
+            onClick={() => jump(area.id)}
+            className={cn('min-h-9 shrink-0 rounded-lg px-3 text-sm font-medium', here === area.id ? 'bg-foreground text-background' : 'text-soft hover:bg-muted hover:text-foreground')}
+          >
+            {area.name} <span className="font-normal tabular-nums opacity-70">{area.count}</span>
+          </button>
+        ))}
+      </div>
+    </nav>
   );
 }
 
@@ -89,13 +138,14 @@ export default function MapPage({ id }: { id?: string }) {
     go(mapHref(from[Math.floor(Math.random() * from.length)].id));
   };
 
+  const areasShown = areas.map(({ id: area, name }) => ({ id: area, name, count: shown.filter((entry) => entry.area === area).length })).filter((area) => area.count);
   const groups: ReactNode[] = areas.flatMap((area) => {
     const list = shown.filter((entry) => entry.area === area.id);
     if (!list.length) return [];
     return [
-      <section key={area.id} aria-labelledby={`area-${area.id}`} className="mt-12">
+      <section key={area.id} aria-labelledby={`area-${area.id}`} className="mt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <h2 id={`area-${area.id}`} className="text-[24px] font-semibold">
+          <h2 id={`area-${area.id}`} className="scroll-mt-16 text-[24px] font-semibold">
             {area.name}
           </h2>
           <span className="text-sm text-soft tabular-nums">{list.length === 1 ? '1 thing' : `${list.length} things`}</span>
@@ -172,6 +222,7 @@ export default function MapPage({ id }: { id?: string }) {
         </div>
       </search>
 
+      {areasShown.length > 1 && <Areas list={areasShown} />}
       {groups}
       {!shown.length && (
         <div className="grid justify-items-center gap-3 py-20 text-center">

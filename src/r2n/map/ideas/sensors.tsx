@@ -1,3 +1,1259 @@
+import { ArrowUp, Book, BookOpen, Check, CookingPot, Fingerprint, Fish, Leaf, Lock, MapPin, Moon, Music, ScanFace, Sprout, Watch as WatchIcon, Wifi } from 'lucide-react';
+import { useId, type ReactNode } from 'react';
+import { AppBar, Bar, Block, Button, C, Face, Icon, Lines, LockClock, Move, Note, Phone, Photo, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
 
-export const ideas: Idea[] = [];
+/* ---------- small drawings used below ---------- */
+
+type Box = { x: number; y: number; w: number; h: number };
+/** Four corner marks, like a camera that found something. */
+function Corners({ x, y, w, h, color = C.on, s = 8, width = 2 }: Box & { color?: string; s?: number; width?: number }) {
+  const d = `M${x} ${y + s}V${y}H${x + s} M${x + w - s} ${y}H${x + w}V${y + s} M${x + w} ${y + h - s}V${y + h}H${x + w - s} M${x + s} ${y + h}H${x}V${y + h - s}`;
+  return <path d={d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />;
+}
+/** Radio waves that open to the right, or to the left with `flip`. */
+function Waves({ x, y, color = C.blue, flip }: { x: number; y: number; color?: string; flip?: boolean }) {
+  const k = flip ? -1 : 1;
+  return (
+    <g fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round">
+      {[7, 13, 19].map((r) => (
+        <path key={r} d={`M${x + k * r * 0.6} ${y - r * 0.8} Q${x + k * r * 1.35} ${y} ${x + k * r * 0.6} ${y + r * 0.8}`} />
+      ))}
+    </g>
+  );
+}
+function Plant({ x, y, s = 1, color = C.green, pot = C.rose }: { x: number; y: number; s?: number; color?: string; pot?: string }) {
+  return (
+    <g>
+      <g transform={`translate(${x} ${y}) scale(${s})`}>
+        <path d="M0 0 V-34" stroke={color} strokeWidth={3} strokeLinecap="round" />
+        <path d="M0 -10 Q-18 -12 -19 -27 Q-3 -26 0 -10 M0 -18 Q18 -20 19 -35 Q3 -34 0 -18 M0 -31 Q-9 -38 0 -50 Q9 -38 0 -31" fill={color} />
+      </g>
+      <path d={`M${x - 14} ${y} H${x + 14} L${x + 10} ${y + 18} H${x - 10} Z`} fill={pot} />
+    </g>
+  );
+}
+const PIPS: Record<number, [number, number][]> = {
+  1: [[0, 0]],
+  2: [[-1, -1], [1, 1]],
+  3: [[-1, -1], [0, 0], [1, 1]],
+  4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
+  5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
+  6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
+};
+function Die({ n }: { n: number }) {
+  return (
+    <g>
+      <rect x={-11} y={-11} width={22} height={22} rx={5} fill={C.onNight} />
+      {PIPS[n].map(([x, y]) => (
+        <circle key={`${x}${y}`} cx={x * 6} cy={y * 6} r={2.1} fill={C.night} />
+      ))}
+    </g>
+  );
+}
+const QR = ['1010110', '0110010', '1100101', '0011011', '1010010', '0101101', '1100110'];
+function Qr({ x, y, size }: { x: number; y: number; size: number }) {
+  const u = size / 13;
+  const eye = (ex: number, ey: number) => (
+    <g key={`${ex}-${ey}`}>
+      <rect x={x + ex * u + u / 2} y={y + ey * u + u / 2} width={u * 3.6} height={u * 3.6} fill="none" stroke={C.night} strokeWidth={u} />
+      <rect x={x + (ex + 1.6) * u} y={y + (ey + 1.6) * u} width={u * 1.4} height={u * 1.4} fill={C.night} />
+    </g>
+  );
+  return (
+    <g>
+      <rect x={x - u} y={y - u} width={size + u * 2} height={size + u * 2} rx={u} fill={C.onNight} />
+      {[eye(0, 0), eye(8.4, 0), eye(0, 8.4)]}
+      {QR.flatMap((row, r) => [...row].map((on, c) => (on === '1' ? <rect key={`${r}-${c}`} x={x + (6 + c) * u} y={y + (6 + r) * u} width={u} height={u} fill={C.night} /> : null)))}
+    </g>
+  );
+}
+/** A paper seed packet with a code on it. */
+function Packet({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <rect width={60} height={92} rx={5} fill={C.amber} />
+      <rect width={60} height={9} rx={4} fill={C.rose} />
+      <Icon of={Sprout} x={19} y={14} size={22} color={C.on} />
+      <Qr x={14} y={45} size={32} />
+    </g>
+  );
+}
+function Sheet({ children, y, show }: { children: ReactNode; y: number; show: boolean }) {
+  return (
+    <Move y={show ? 0 : 120}>
+      <rect x={0} y={y} width={120} height={260 - y} rx={12} fill={C.paper} stroke={C.line} strokeWidth={0.8} />
+      <rect x={50} y={y + 4} width={20} height={2.4} rx={1.2} fill={C.line} />
+      {children}
+    </Move>
+  );
+}
+function Toggle({ x, y, on }: { x: number; y: number; on: boolean }) {
+  return (
+    <g>
+      <rect x={x} y={y} width={18} height={11} rx={5.5} fill={on ? C.green : C.line} style={{ transition: 'fill .3s' }} />
+      <Move x={on ? 7 : 0}>
+        <circle cx={x + 5.5} cy={y + 5.5} r={4} fill={C.on} />
+      </Move>
+    </g>
+  );
+}
+/** Streets on a map, with round corners when `r` is given. */
+function Streets({ x, y, w, h, r = 0 }: Box & { r?: number }) {
+  const clip = useId();
+  return (
+    <g clipPath={`url(#${clip})`}>
+      <clipPath id={clip}>
+        <rect x={x} y={y} width={w} height={h} rx={r} />
+      </clipPath>
+      <rect x={x} y={y} width={w} height={h} fill={C.fill} />
+      <rect x={x + w * 0.62} y={y + h * 0.1} width={w * 0.3} height={h * 0.26} rx={4} fill={C.green} opacity={0.45} />
+      <path
+        d={`M${x} ${y + h * 0.42} L${x + w} ${y + h * 0.52} M${x} ${y + h * 0.82} L${x + w} ${y + h * 0.76} M${x + w * 0.24} ${y} L${x + w * 0.32} ${y + h} M${x + w * 0.74} ${y + h * 0.4} L${x + w * 0.68} ${y + h}`}
+        stroke={C.paper}
+        strokeWidth={6}
+      />
+    </g>
+  );
+}
+/** The same living room, seen outside the phone and through its camera. */
+function LivingRoom({ x }: { x: number }) {
+  return (
+    <g transform={`translate(${x} 0)`}>
+      <rect x={-60} y={0} width={400} height={138} fill={C.sky} opacity={0.55} />
+      <rect x={-60} y={138} width={400} height={50} fill={C.amber} opacity={0.4} />
+      <rect x={34} y={78} width={96} height={42} rx={10} fill={C.violet} />
+      <rect x={24} y={98} width={116} height={36} rx={9} fill={C.violet} />
+      <path d="M36 134 V142 M128 134 V142" stroke={C.night} strokeWidth={3} strokeLinecap="round" />
+    </g>
+  );
+}
+
+/* ---------- the entries ---------- */
+
+export const ideas: Idea[] = [
+  {
+    id: 'own-camera',
+    name: 'Your own camera screen',
+    what: 'The camera picture sits inside your own screen. You choose the buttons and what lies on top of it.',
+    use: 'A plant diary shows last week’s photo see-through on top, so every new photo lines up.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`react-native-vision-camera` gives you a `Camera` view. Your buttons and pictures on top are normal React Native views.',
+    trap: 'The phone asks the person first. After a no, your app can’t keep asking: they must change it in Settings. So say why before you ask. For one quick photo, opening the phone’s own camera app is less work.',
+    docs: [
+      { title: 'VisionCamera docs', url: 'https://react-native-vision-camera.com/docs' },
+      { title: 'Apple docs: asking for the camera', url: 'https://developer.apple.com/documentation/avfoundation/requesting-authorization-to-capture-and-save-media' },
+      { title: 'Android docs: CameraX', url: 'https://developer.android.com/media/camera/camerax' },
+    ],
+    words: 'VisionCamera AVFoundation CameraX expo-camera viewfinder overlay photo video NSCameraUsageDescription',
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A plant in a camera screen moves until it fits a see-through plant from last week, then a photo is taken.',
+      draw: (beat) => (
+        <>
+          <Phone os="ios" view="bottom" cx={184} bare>
+            <rect x={0} y={100} width={120} height={112} fill={C.sky} />
+            <rect x={0} y={196} width={120} height={18} fill={C.amber} opacity={0.7} />
+            <Move x={beat === 0 ? -30 : 0}>
+              <Plant x={60} y={186} s={0.95} />
+            </Move>
+            <Move show={beat < 3}>
+              <g opacity={0.6}>
+                <Plant x={60} y={186} s={0.6} color={C.onNight} pot={C.onNight} />
+              </g>
+            </Move>
+            <Corners x={32} y={146} w={56} h={62} color={beat === 0 ? C.onNight : C.green} width={2.6} />
+            <Move show={beat === 3} ms={150}>
+              <rect x={0} y={100} width={120} height={112} fill={C.onNight} opacity={0.35} />
+            </Move>
+            <rect x={0} y={212} width={120} height={40} fill={C.night} />
+            <circle cx={60} cy={231} r={12} fill="none" stroke={C.onNight} strokeWidth={2} />
+            <circle cx={60} cy={231} r={8.5} fill={C.onNight} />
+            <Move show={beat === 3} scale={beat === 3 ? 1 : 2} origin={[24, 231]}>
+              <rect x={13} y={220} width={22} height={22} rx={4} fill={C.sky} stroke={C.onNight} strokeWidth={1.2} />
+              <g transform="translate(24 234) scale(.34)">
+                <Plant x={0} y={0} />
+              </g>
+            </Move>
+            <Tap x={60} y={231} on={beat === 2} />
+          </Phone>
+          <Tag x={8} y={58} sub="see-through">
+            Last week
+          </Tag>
+          <Move show={beat > 0} x={beat > 0 ? 0 : -8}>
+            <Tag x={8} y={104} sub={beat === 3 ? 'photo saved' : 'it fits'} color={C.green}>
+              Today
+            </Tag>
+          </Move>
+        </>
+      ),
+    },
+  },
+  {
+    id: 'live-camera-frames',
+    name: 'Understand what the camera sees, live',
+    what: 'Your code gets every camera picture while it happens, and can look for things in it. No photo is taken.',
+    use: 'A board game app adds up the dice on the table while they are still rolling.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`react-native-vision-camera` with `useFrameOutput`, plus `react-native-vision-camera-worklets`. Your function runs on the camera’s own thread. The finding itself is done by a model or a native plugin.',
+    trap: 'At 30 pictures a second you get about 33 milliseconds for each. Slower work means skipped pictures. Look at fewer or smaller pictures, and let go of each one with `dispose()`, or the camera gets stuck.',
+    docs: [
+      { title: 'VisionCamera docs: the frame output', url: 'https://react-native-vision-camera.com/docs/frame-output' },
+      { title: 'VisionCamera docs: slow work', url: 'https://react-native-vision-camera.com/docs/async-frame-processing' },
+    ],
+    lesson: 'possible/camera-frames',
+    words: 'frame processor worklet useFrameOutput machine learning object detection pose face ML Kit Vision real time',
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A phone camera looks at three dice, puts a box around each one and shows the total, which changes when a die rolls.',
+      draw: (beat) => {
+        const third = beat === 2 ? 6 : beat === 3 ? 1 : 3;
+        return (
+          <>
+            <Phone os="android" cx={96} bare>
+              <rect width={120} height={120} fill={C.green} />
+              <Move x={28} y={38} rotate={-12}>
+                <Die n={5} />
+              </Move>
+              <Move x={46} y={81} rotate={20}>
+                <Die n={2} />
+              </Move>
+              <Move x={beat < 2 ? 88 : beat === 2 ? 96 : 84} y={beat < 2 ? 34 : beat === 2 ? 56 : 44} rotate={beat < 2 ? 8 : beat === 2 ? 98 : 190}>
+                <Die n={third} />
+              </Move>
+              <Move show={beat > 0}>
+                <Corners x={11} y={21} w={34} h={34} color={C.amber} />
+                <Corners x={28} y={63} w={36} h={36} color={C.amber} />
+                <Move x={beat < 2 ? 0 : beat === 2 ? 8 : -4} y={beat < 2 ? 0 : beat === 2 ? 22 : 10}>
+                  <Corners x={71} y={17} w={34} h={34} color={C.amber} />
+                </Move>
+              </Move>
+              <Move show={beat > 0} y={beat > 0 ? 0 : 10}>
+                <Button x={76} y={83} w={38} h={19} fill={C.night} color={C.onNight} size={12} label={`= ${7 + third}`} />
+              </Move>
+            </Phone>
+            <Move show={beat > 0}>
+              <circle cx={207} cy={76.5} r={4} fill={C.rose} />
+              <Tag x={216} y={80}>
+                Live
+              </Tag>
+              <Words x={203} y={95} size={8.5} color={C.soft}>
+                no photo taken
+              </Words>
+            </Move>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'scan-codes',
+    name: 'Scan QR codes and bar codes',
+    what: 'Point the phone at a code and the app knows what it says. In your own screen, or in a ready one from the system.',
+    use: 'A seed library: scan the paper packet and see in which month to plant it.',
+    android: { since: 'Any version', effort: 'library', note: 'Google’s ready scanner needs **no camera permission**.' },
+    ios: { since: 'Any version', effort: 'library', note: 'Apple’s ready scanner needs iOS 16 and an A12 chip or newer.' },
+    how: 'Your own screen: `react-native-vision-camera-barcode-scanner` (iOS 15.5 and up). The ready one: `CameraView.launchScanner()` from `expo-camera`, which needs Expo modules in your app.',
+    trap: 'On iPhone you always need the camera permission. Google’s scanner comes with Google Play services and may download first. And a code can hold anything: check it before you open a link or pay.',
+    docs: [
+      { title: 'Google docs: code scanner', url: 'https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner' },
+      { title: 'Apple docs: DataScannerViewController', url: 'https://developer.apple.com/documentation/visionkit/datascannerviewcontroller' },
+      { title: 'VisionCamera docs: barcode scanner', url: 'https://react-native-vision-camera.com/docs/barcode-scanner' },
+      { title: 'Expo docs: camera', url: 'https://docs.expo.dev/versions/latest/sdk/camera/' },
+    ],
+    words: 'QR barcode EAN ML Kit GmsBarcodeScanning DataScannerViewController launchScanner',
+    picture: {
+      beats: 3,
+      still: 2,
+      alt: 'A phone looks at the code on a seed packet and shows when to plant the seeds.',
+      draw: (beat) => (
+        <>
+          <Packet x={10} y={44} />
+          <Phone os="android" cx={184} bare>
+            <rect width={120} height={120} fill={C.night} />
+            <Move y={beat === 2 ? -10 : 0}>
+              <Packet x={27} y={beat === 0 ? 10 : 8} s={1.08} />
+              <Move x={beat === 0 ? -8 : 0} y={beat === 0 ? -26 : 0} scale={beat === 0 ? 1.5 : 1} origin={[59, 74]}>
+                <Corners x={36} y={51} w={47} h={47} color={beat === 0 ? C.onNight : C.green} width={2.6} />
+              </Move>
+            </Move>
+            <Move show={beat === 2} y={beat === 2 ? 0 : 30}>
+              <rect x={6} y={66} width={108} height={36} rx={10} fill={C.paper} />
+              <Icon of={Sprout} x={13} y={74} size={19} color={C.green} />
+              <Words x={39} y={82} size={9} bold>
+                Sunflower
+              </Words>
+              <Words x={39} y={93} size={8} color={C.soft}>
+                Plant in April
+              </Words>
+            </Move>
+          </Phone>
+        </>
+      ),
+    },
+  },
+  {
+    id: 'scan-documents',
+    name: 'Scan paper into clean pages',
+    what: 'A ready scanner from the system finds the edges of a paper, makes it straight and takes away the shadows.',
+    use: 'A choir app: lay the old sheet music on the table, and everybody gets it as clean pages.',
+    android: { since: 'Any version', effort: 'library', note: 'Needs Google Play services and 1.7 GB of memory. No camera permission.' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`react-native-document-scanner-plugin` opens Google’s scanner on Android and Apple’s on iOS. You get back one picture for each page.',
+    trap: 'You can’t change how the scanner looks. On Android the first use may wait for a download. iOS needs a camera reason in `Info.plist`. And you get pictures, not text: reading the words is another step.',
+    docs: [
+      { title: 'Google docs: document scanner', url: 'https://developers.google.com/ml-kit/vision/doc-scanner' },
+      { title: 'Google docs: what it needs', url: 'https://developers.google.com/ml-kit/vision/doc-scanner/android' },
+      { title: 'Apple docs: document camera', url: 'https://developer.apple.com/documentation/visionkit/vndocumentcameraviewcontroller' },
+      { title: 'The library on GitHub', url: 'https://github.com/websitebeaver/react-native-document-scanner-plugin' },
+    ],
+    words: 'VNDocumentCameraViewController GmsDocumentScanner VisionKit ML Kit PDF receipt crop OCR',
+    hidden: true,
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A crooked sheet of music gets a blue outline, turns straight and clean, and becomes a file.',
+      draw: (beat) => {
+        const flat = beat >= 2;
+        return (
+          <>
+            <Phone os="ios" cx={96} bare>
+              <rect width={120} height={120} fill={flat ? C.night : C.amber} style={{ transition: 'fill .4s' }} />
+              <Move rotate={flat ? 0 : -15} scale={flat ? 1.08 : 0.92} origin={[60, 54]}>
+                <rect x={30} y={14} width={60} height={80} rx={1.5} fill={C.onNight} />
+                <Move show={!flat}>
+                  <path d="M30 60 L90 24 V94 H30 Z" fill={C.night} opacity={0.22} />
+                </Move>
+                <Lines x={42} y={20} w={[36]} color={C.night} />
+                {[34, 54, 74].map((y) => (
+                  <g key={y}>
+                    <path d={[0, 3, 6, 9].map((d) => `M35 ${y + d}H85`).join(' ')} stroke={C.night} strokeWidth={0.7} />
+                    <Icon of={Music} x={y === 54 ? 60 : 42} y={y - 3} size={13} color={C.night} />
+                  </g>
+                ))}
+                <Move show={beat === 1}>
+                  <rect x={30} y={14} width={60} height={80} fill={C.blue} fillOpacity={0.18} stroke={C.blue} strokeWidth={2.6} />
+                  {[[30, 14], [90, 14], [30, 94], [90, 94]].map(([x, y]) => (
+                    <circle key={`${x}-${y}`} cx={x} cy={y} r={4} fill={C.onNight} stroke={C.blue} strokeWidth={2} />
+                  ))}
+                </Move>
+              </Move>
+            </Phone>
+            <Move show={beat === 3} x={beat === 3 ? 0 : -40}>
+              {[8, 4, 0].map((d) => (
+                <rect key={d} x={210 + d} y={56 - d} width={42} height={54} rx={4} fill={C.paper} stroke={C.soft} strokeWidth={1.2} />
+              ))}
+              <Lines x={217} y={66} w={[28, 22, 28]} />
+              <Button x={215} y={90} w={32} h={13} fill={C.rose} label="PDF" size={8.5} />
+              <Words x={233} y={126} size={9} color={C.soft} middle>
+                3 pages
+              </Words>
+            </Move>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'photo-picker',
+    name: 'Pick photos without a permission question',
+    what: 'The system shows all photos in its own window. Your app only gets the ones the person taps.',
+    use: 'A cake swap club: add two pictures of your cake. The app never sees the rest.',
+    android: { since: 'Any version', effort: 'library', note: 'Built in from Android 11. Older phones get it through Google Play services, or a file list instead.' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`launchImageLibrary()` from `react-native-image-picker`. It opens the system’s own picker on both platforms.',
+    trap: 'Agents like to ask for all photos first. Don’t: the picker needs no permission. On Google Play, only apps that really need every photo, like a gallery, may ask for them, and you must explain it in a form.',
+    docs: [
+      { title: 'Android docs: photo picker', url: 'https://developer.android.com/training/data-storage/shared/photo-picker' },
+      { title: 'Apple docs: selecting photos', url: 'https://developer.apple.com/documentation/photokit/selecting-photos-and-videos-in-ios' },
+      { title: 'Google Play: photo permission rules', url: 'https://support.google.com/googleplay/android-developer/answer/14115180' },
+    ],
+    words: 'PHPickerViewController PickVisualMedia READ_MEDIA_IMAGES gallery image library upload avatar',
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A window with eight photos slides up, two are picked, and only those two land in the app.',
+      draw: (beat) => {
+        const looks = [
+          [C.sky, C.green], [C.rose, C.amber], [C.violet, C.blue], [C.sky, C.violet],
+          [C.amber, C.rose], [C.sky, C.blue], [C.green, C.night], [C.rose, C.violet],
+        ];
+        const picked = [1, 4];
+        return (
+          <>
+            <Phone os="android" cx={184}>
+              <AppBar title="Cake swap" />
+              {[0, 1].map((i) => (
+                <g key={i}>
+                  <rect x={10 + i * 52} y={38} width={47} height={47} rx={7} fill={C.fill} stroke={C.line} strokeDasharray="3 3" />
+                  <path d={`M${33.5 + i * 52} 56 v11 M${28 + i * 52} 61.5 h11`} stroke={C.soft} strokeWidth={2} strokeLinecap="round" />
+                  <Move show={beat === 3} scale={beat === 3 ? 1 : 0.6} origin={[33 + i * 52, 61]}>
+                    <Photo x={10 + i * 52} y={38} w={47} h={47} r={7} sky={looks[picked[i]][0]} land={looks[picked[i]][1]} />
+                  </Move>
+                </g>
+              ))}
+              <Tap x={33} y={61} on={beat === 0} />
+              <Sheet y={31} show={beat === 1 || beat === 2}>
+                <Words x={9} y={48} size={8} bold>
+                  Your photos
+                </Words>
+                {looks.map(([sky, land], i) => {
+                  const x = 8 + (i % 4) * 26.5;
+                  const y = 53 + Math.floor(i / 4) * 26.5;
+                  return (
+                    <g key={i}>
+                      <Photo x={x} y={y} w={24.5} h={24.5} r={3} sky={sky} land={land} />
+                      {picked.includes(i) && (
+                        <Move show={beat === 2}>
+                          <rect x={x} y={y} width={24.5} height={24.5} rx={3} fill="none" stroke={C.blue} strokeWidth={2.4} />
+                          <circle cx={x + 18.5} cy={y + 6} r={5} fill={C.blue} />
+                          <Icon of={Check} x={x + 15.2} y={y + 2.7} size={6.6} color={C.on} weight={4} />
+                        </Move>
+                      )}
+                    </g>
+                  );
+                })}
+              </Sheet>
+            </Phone>
+            <Move show={beat === 1 || beat === 2}>
+              <Tag x={8} y={84} sub="sees them all">
+                The phone
+              </Tag>
+            </Move>
+            <Move show={beat === 3}>
+              <Tag x={8} y={84} sub="sees only two" color={C.green}>
+                The app
+              </Tag>
+            </Move>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'ar-objects',
+    name: 'Put a thing in the real room',
+    what: 'Through the camera you see something that isn’t there. It stays on its spot when you walk around it.',
+    use: 'A lamp maker lets you stand the lamp next to your own sofa, in its real size.',
+    android: { since: 'Any version', effort: 'library', note: 'Only phones on Google’s ARCore list.' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`@reactvision/react-viro`: you build the scene with React components. It uses ARKit on iOS and ARCore on Android.',
+    trap: 'Version 3.6 asks for React Native 0.88 and doesn’t accept 0.89 yet, so check before you upgrade. It needs the camera permission. And plain surfaces, like a white wall, may not be found.',
+    docs: [
+      { title: 'Apple docs: ARKit support', url: 'https://developer.apple.com/documentation/arkit/verifying-device-support-and-user-permission' },
+      { title: 'Google docs: how ARCore works', url: 'https://developers.google.com/ar/develop/fundamentals' },
+      { title: 'Google docs: which phones', url: 'https://developers.google.com/ar/devices' },
+      { title: 'ViroReact on GitHub', url: 'https://github.com/ReactVision/viro' },
+    ],
+    words: 'augmented reality AR ARKit ARCore Viro 3D model plane detection USDZ GLB',
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A living room with a sofa. Only on the phone screen a lamp stands next to it, and it stays there when the phone moves.',
+      draw: (beat) => {
+        const dx = beat === 3 ? -34 : 0;
+        return (
+          <>
+            <g opacity={0.4}>
+              <LivingRoom x={0} />
+            </g>
+            <Move x={dx} ms={700}>
+              <Phone os="ios" cx={176} bare>
+                <rect width={120} height={120} fill={C.paper} />
+                <Move x={-dx / 1.5} ms={700}>
+                  <g transform={`scale(${1 / 1.5}) translate(-86 -14)`}>
+                    <LivingRoom x={0} />
+                    <Move show={beat > 0} scale={beat > 0 ? 1 : 0.3} origin={[184, 148]}>
+                      <ellipse cx={184} cy={148} rx={27} ry={7} fill={C.blue} fillOpacity={0.25} stroke={C.blue} strokeWidth={2} />
+                    </Move>
+                    <Move show={beat >= 2} y={beat >= 2 ? 0 : -60}>
+                      <path d="M162 74 L206 74 L222 148 L146 148 Z" fill={C.amber} opacity={0.28} />
+                      <path d="M184 74 V146" stroke={C.night} strokeWidth={4} />
+                      <ellipse cx={184} cy={147} rx={15} ry={4} fill={C.night} />
+                      <path d="M171 42 H197 L208 75 H160 Z" fill={C.amber} />
+                    </Move>
+                    <Tap x={184} y={146} on={beat === 1} />
+                  </g>
+                </Move>
+              </Phone>
+            </Move>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'room-scan',
+    name: 'Scan a room into a 3D plan',
+    what: 'Walk around with the phone. It finds the walls, doors and furniture, and makes a small 3D model with sizes.',
+    use: 'A moving company checks if the big wardrobe fits, before the truck comes.',
+    android: false,
+    ios: { since: 'iOS 16', effort: 'library', note: 'Only iPhones and iPads with LiDAR, a sensor that measures distance.' },
+    gap: 'Android has no ready room scanner. Google’s ARCore Depth API can measure how far things are, on phones that support it.',
+    how: '`expo-roomplan` opens Apple’s scan screen and gives you a 3D file and the sizes. It needs Expo modules in your app.',
+    trap: 'Many iPhones don’t have LiDAR. Ask the phone first (`isSupported`), and let people type the sizes by hand as plan B.',
+    unsure: 'Apple’s RoomPlan page doesn’t list which models have LiDAR.',
+    docs: [
+      { title: 'Apple docs: RoomPlan', url: 'https://developer.apple.com/documentation/roomplan' },
+      { title: 'Apple docs: is it supported?', url: 'https://developer.apple.com/documentation/roomplan/roomcapturesession/issupported' },
+      { title: 'Google docs: ARCore depth', url: 'https://developers.google.com/ar/develop/depth' },
+      { title: 'expo-roomplan on GitHub', url: 'https://github.com/fordat/expo-roomplan' },
+    ],
+    words: 'LiDAR RoomPlan depth measure sceneDepth ToF floor plan USDZ distance',
+    hidden: true,
+    picture: {
+      beats: 4,
+      still: 3,
+      alt: 'A phone looks into a room and draws lines along the walls and a wardrobe, while a small 3D room grows beside it.',
+      draw: (beat) => (
+        <>
+          <Phone os="ios" cx={96} bare>
+            <rect width={120} height={120} fill={C.fill} />
+            <path d="M0 0 L28 22 V70 L0 108 Z M120 0 L92 22 V70 L120 108 Z" fill={C.line} opacity={0.6} />
+            <path d="M28 70 H92 L120 108 V120 H0 V108 Z" fill={C.amber} opacity={0.35} />
+            <rect x={36} y={30} width={18} height={18} fill={C.sky} />
+            <rect x={64} y={32} width={22} height={43} rx={1} fill={C.violet} />
+            <path d="M75 34 V73" stroke={C.on} strokeWidth={1} />
+            <g fill="none" stroke={C.blue} strokeWidth={2.6} strokeLinejoin="round" strokeLinecap="round">
+              <Move show={beat >= 1}>
+                <path d="M28 22 H92 V70 H28 Z" />
+                <rect x={36} y={30} width={18} height={18} />
+              </Move>
+              <Move show={beat >= 2}>
+                <path d="M28 22 L0 0 M92 22 L120 0 M28 70 L0 108 M92 70 L120 108" />
+                <rect x={63} y={31} width={24} height={45} />
+              </Move>
+            </g>
+          </Phone>
+          <g strokeLinejoin="round" stroke={C.blue} strokeWidth={1.6}>
+            <Move show={beat >= 1}>
+              <path d="M206 72 L238 54 V88 L206 106 Z" fill={C.sky} fillOpacity={0.6} />
+            </Move>
+            <Move show={beat >= 2}>
+              <path d="M238 54 L270 72 V106 L238 88 Z" fill={C.sky} fillOpacity={0.35} />
+              <path d="M206 106 L238 88 L270 106 L238 124 Z" fill={C.paper} />
+            </Move>
+            <Move show={beat >= 3} y={beat >= 3 ? 0 : -14}>
+              <path d="M241 79 L250 74 L262 81 L253 86 Z M241 79 V99 L253 106 V86 Z M253 86 L262 81 V101 L253 106 Z" fill={C.violet} stroke={C.on} strokeWidth={0.8} />
+            </Move>
+          </g>
+          <Move show={beat >= 3}>
+            <Words x={238} y={144} size={11} bold middle>
+              3.4 m
+            </Words>
+          </Move>
+        </>
+      ),
+    },
+  },
+  {
+    id: 'read-nfc-tag',
+    name: 'Hold the phone to a sticker',
+    what: 'NFC is a tiny radio chip that needs no battery. Touch it with the phone and your app reads what is on it.',
+    use: 'A botanical garden: touch the sign on a tree and hear which birds live in it.',
+    android: { since: 'Any version', effort: 'library', note: 'If the phone has NFC. A tag can also open your app.' },
+    ios: { since: 'Any version', effort: 'library', note: 'iPhone XS and newer can also read a tag with a link while your app is closed.' },
+    how: '`react-native-nfc-manager` reads and writes tags. On iOS you also switch on the NFC capability in Xcode and add a reason text.',
+    trap: 'The phone must almost touch the tag. In your app, iPhones show Apple’s own scan window, and you can’t restyle it. Not every Android phone has NFC, so offer a second way, like a QR code on the same sign.',
+    docs: [
+      { title: 'Android docs: NFC basics', url: 'https://developer.android.com/develop/connectivity/nfc/nfc' },
+      { title: 'Apple docs: Core NFC', url: 'https://developer.apple.com/documentation/corenfc' },
+      { title: 'Apple docs: tags while the app is closed', url: 'https://developer.apple.com/documentation/corenfc/adding-support-for-background-tag-reading' },
+      { title: 'The library on GitHub', url: 'https://github.com/revtel/react-native-nfc-manager' },
+    ],
+    words: 'NFC NDEF tag Core NFC contactless write sticker chip RFID',
+    picture: {
+      beats: 3,
+      still: 2,
+      alt: 'A phone moves to a sign on a tree, and a card about the tree appears.',
+      draw: (beat) => (
+        <>
+          <path d="M22 180 V70 Q20 52 8 40 L18 34 Q32 46 36 58 Q42 44 58 34 L66 41 Q52 54 50 72 V180 Z" fill={C.amber} opacity={0.75} />
+          <circle cx={14} cy={28} r={24} fill={C.green} />
+          <circle cx={56} cy={22} r={26} fill={C.green} />
+          <rect x={16} y={88} width={42} height={42} rx={8} fill={C.paper} stroke={C.ink} strokeWidth={2} />
+          <Move show={beat < 2}>
+            <Waves x={26} y={109} />
+          </Move>
+          <Move show={beat === 2}>
+            <Icon of={Check} x={26} y={98} size={22} color={C.green} weight={3} />
+          </Move>
+          <Move x={beat === 0 ? 0 : -22}>
+            <Phone os="android" cx={184}>
+              <AppBar title="Tree walk" />
+              <Move show={beat < 2}>
+                <rect x={10} y={38} width={100} height={62} rx={9} fill={C.fill} />
+                <Icon of={Leaf} x={49} y={46} size={22} color={C.soft} />
+                <Words x={60} y={86} size={8} color={C.soft} middle>
+                  Touch a sign
+                </Words>
+              </Move>
+              <Move show={beat === 2} scale={beat === 2 ? 1 : 0.8} origin={[10, 70]}>
+                <rect x={10} y={38} width={100} height={62} rx={9} fill={C.green} />
+                <Icon of={Leaf} x={19} y={46} size={18} color={C.on} />
+                <Words x={19} y={78} size={12} bold color={C.on}>
+                  Old oak
+                </Words>
+                <Words x={19} y={91} size={8.5} color={C.on}>
+                  214 years old
+                </Words>
+              </Move>
+            </Phone>
+          </Move>
+        </>
+      ),
+    },
+  },
+  {
+    id: 'phone-as-card',
+    name: 'The phone is the card or the key',
+    what: 'Hold the phone to a reader on a door or a gate. The reader thinks it is a plastic card.',
+    use: 'A climbing hall opens its door for members, also at six in the morning when nobody works there.',
+    android: { since: 'Any version', effort: 'library', note: 'If the phone supports it. Works without opening the app.' },
+    ios: { since: 'iOS 17.4', effort: 'library', note: 'iPhone XS or newer, people in the European Economic Area, and only with Apple’s yes.' },
+    how: '`@icedevml/react-native-host-card-emulation` does both platforms. Your reader and your app must speak the same card language, so talk to the maker of the reader first.',
+    trap: 'For iPhones, Apple must approve you, and your organization must be based in the European Economic Area. In many other countries there is another way from iOS 18.1, with a contract with Apple. Start with that, not with code.',
+    docs: [
+      { title: 'Android docs: card emulation', url: 'https://developer.android.com/develop/connectivity/nfc/hce' },
+      { title: 'Apple: card emulation in the EEA', url: 'https://developer.apple.com/support/hce-transactions-in-apps/' },
+      { title: 'Apple: NFC & SE Platform, other countries', url: 'https://developer.apple.com/support/nfc-se-platform/' },
+      { title: 'The library on GitHub', url: 'https://github.com/icedevml/react-native-host-card-emulation' },
+    ],
+    words: 'HCE host card emulation HostApduService CardSession NFC access badge ticket loyalty secure element entitlement',
+    hidden: true,
+    picture: {
+      beats: 4,
+      still: 3,
+      alt: 'A phone with a member card touches a reader, the light turns green and the door opens.',
+      draw: (beat) => (
+        <>
+          <rect x={194} y={14} width={72} height={156} rx={3} fill={C.night} />
+          <Move show={beat === 3}>
+            <rect x={199} y={19} width={62} height={151} fill={C.amber} />
+            <path d="M199 170 L216 128 H246 L261 170 Z" fill={C.on} opacity={0.5} />
+          </Move>
+          <g style={{ transform: `scaleX(${beat === 3 ? 0.24 : 1})`, transformOrigin: '261px 90px', transition: 'transform .6s ease' }}>
+            <rect x={199} y={19} width={62} height={151} fill={C.blue} />
+            <rect x={208} y={30} width={44} height={50} rx={3} fill={C.sky} />
+            <circle cx={208} cy={104} r={4} fill={C.on} />
+          </g>
+          <rect x={154} y={70} width={26} height={42} rx={6} fill={C.ink} />
+          <circle cx={167} cy={80} r={4} fill={beat >= 2 ? C.green : C.rose} style={{ transition: 'fill .2s' }} />
+          <Move show={beat === 1 || beat === 2}>
+            <g transform="translate(173 99) scale(.55)">
+              <Waves x={10} y={0} flip color={C.paper} />
+            </g>
+          </Move>
+          <Move x={beat === 0 ? -34 : 6} rotate={beat === 0 ? -8 : 0} origin={[90, 90]}>
+            <Phone os="ios" view="whole" cx={90}>
+              <rect x={9} y={58} width={102} height={70} rx={10} fill={C.violet} />
+              <Words x={18} y={80} size={13} bold color={C.on}>
+                Climbing
+              </Words>
+              <Words x={18} y={116} size={11} color={C.on}>
+                Member 12
+              </Words>
+              <Move show={beat >= 2} scale={beat >= 2 ? 1 : 0.5} origin={[60, 172]}>
+                <circle cx={60} cy={172} r={18} fill={C.green} />
+                <Icon of={Check} x={49} y={161} size={22} color={C.on} weight={3} />
+              </Move>
+            </Phone>
+          </Move>
+        </>
+      ),
+    },
+  },
+  {
+    id: 'bluetooth-devices',
+    name: 'Talk to Bluetooth devices',
+    what: 'Your app finds a small device nearby, connects to it, and reads numbers from it or sends it commands.',
+    use: 'A scale under a beehive tells the beekeeper how much honey is inside, without opening the hive.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library', note: 'From iOS 18 there is a system picker that shows a picture of your device (AccessorySetupKit).' },
+    how: '`react-native-ble-manager` for Bluetooth Low Energy, the kind small devices use. You need the device’s list of services and their numbers from its maker.',
+    trap: 'Before Android 12, searching needs the **location** permission, and that scares people. From Android 12 it asks for “Nearby devices”. On iOS a missing reason text crashes the app. In the background you can do much less.',
+    docs: [
+      { title: 'Android docs: Bluetooth permissions', url: 'https://developer.android.com/develop/connectivity/bluetooth/bt-permissions' },
+      { title: 'Apple docs: Core Bluetooth', url: 'https://developer.apple.com/documentation/corebluetooth' },
+      { title: 'Apple docs: AccessorySetupKit', url: 'https://developer.apple.com/documentation/accessorysetupkit' },
+      { title: 'The library on GitHub', url: 'https://github.com/innoveit/react-native-ble-manager' },
+    ],
+    words: 'BLE Bluetooth Low Energy GATT peripheral wearable sensor BLUETOOTH_SCAN ble-plx companion device pairing',
+    picture: {
+      beats: 4,
+      still: 3,
+      alt: 'A beehive sends radio waves, shows up in a list on the phone, and after a tap its weight is on the screen.',
+      draw: (beat) => (
+        <>
+          <g>
+            <path d="M12 74 L40 56 L68 74 Z" fill={C.rose} />
+            {[74, 95, 116].map((y) => (
+              <rect key={y} x={16} y={y} width={48} height={20} rx={3} fill={C.amber} />
+            ))}
+            <rect x={31} y={124} width={18} height={6} rx={3} fill={C.night} />
+            <rect x={10} y={138} width={60} height={8} rx={3} fill={C.ink} />
+          </g>
+          <Move show={beat !== 1}>
+            <Waves x={64} y={50} />
+          </Move>
+          <Phone os="android" cx={186}>
+            <AppBar title={beat === 3 ? 'Hive 3' : 'My hives'} />
+            <Move show={beat < 3}>
+              <Move show={beat === 0}>
+                <Words x={60} y={66} size={8} color={C.soft} middle>
+                  Looking around
+                </Words>
+              </Move>
+              <Move show={beat > 0} y={beat > 0 ? 0 : 12}>
+                <rect x={8} y={37} width={104} height={27} rx={8} fill={C.fill} />
+                <circle cx={22} cy={50.5} r={7} fill={C.amber} />
+                <Words x={35} y={53.5} size={9} bold>
+                  Hive 3
+                </Words>
+                <Words x={105} y={53.5} size={7.5} color={C.green} bold end>
+                  near you
+                </Words>
+                <rect x={8} y={69} width={104} height={27} rx={8} fill={C.fill} />
+                <circle cx={22} cy={82.5} r={7} fill={C.line} />
+                <Lines x={35} y={81} w={[34]} />
+              </Move>
+              <Tap x={66} y={60} on={beat === 2} />
+            </Move>
+            <Move show={beat === 3}>
+              <Words x={60} y={67} size={24} bold middle>
+                24.5 kg
+              </Words>
+              <Bar x={14} y={78} w={92} h={7} value={beat === 3 ? 0.72 : 0.05} fill={C.amber} />
+              <Words x={60} y={99} size={8} color={C.soft} middle>
+                of honey and bees
+              </Words>
+            </Move>
+          </Phone>
+        </>
+      ),
+    },
+  },
+  {
+    id: 'find-nearby',
+    name: 'An arrow that points to a friend',
+    what: 'Two devices with an ultra-wideband chip can measure how far away the other one is, and often in which direction.',
+    use: 'A hide and seek game: after ten minutes, the phone starts pointing at the last hidden player.',
+    android: { since: 'Android 12', effort: 'native', note: 'Only phones with the chip. Google says it is accurate to 10 cm.' },
+    ios: { since: 'Any version', effort: 'native', note: 'Only with the chip, such as iPhone 11 or newer.' },
+    how: 'iOS: `NISession` in Swift. Android: the Jetpack UWB library in Kotlin. The one library we found for React Native is new and only finds special tags from an iPhone.',
+    trap: 'Both sides need the chip and an app that takes part. They must first find each other another way, like Bluetooth, and swap a secret. When your Android app goes to the background, the distances stop coming.',
+    makers: 'Google says most Android phones have no hardware for the direction. They get the distance. For an arrow, your app must also use the camera.',
+    unsure: 'We found no official page that says an iPhone and an Android phone can measure each other.',
+    docs: [
+      { title: 'Apple docs: Nearby Interaction', url: 'https://developer.apple.com/documentation/nearbyinteraction' },
+      { title: 'Android docs: ultra-wideband', url: 'https://developer.android.com/develop/connectivity/uwb' },
+    ],
+    words: 'UWB ultra-wideband Nearby Interaction NISession ranging distance direction find precision',
+    hidden: true,
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A big arrow on the phone points at a friend while the number of meters gets smaller, until it says here.',
+      draw: (beat) => {
+        const near = [
+          { x: 250, y: 30, r: 9, turn: 68, far: '12 m' },
+          { x: 240, y: 62, r: 14, turn: 80, far: '6 m' },
+          { x: 236, y: 86, r: 21, turn: 90, far: '1 m' },
+          { x: 236, y: 86, r: 27, turn: 90, far: 'Here!' },
+        ][beat];
+        return (
+          <>
+            <Phone os="ios" cx={96} wall="dark">
+              <circle cx={60} cy={52} r={29} fill={beat === 3 ? C.green : C.onNight} fillOpacity={beat === 3 ? 1 : 0.12} style={{ transition: 'all .4s' }} />
+              <Move rotate={near.turn} origin={[60, 52]} show={beat < 3}>
+                <Icon of={ArrowUp} x={36} y={28} size={48} color={C.onNight} weight={3} />
+              </Move>
+              <Move show={beat === 3}>
+                <Icon of={Check} x={40} y={32} size={40} color={C.on} weight={3} />
+              </Move>
+              <Words x={60} y={101} size={16} bold color={C.onNight} middle>
+                {near.far}
+              </Words>
+            </Phone>
+            <Move x={near.x} y={near.y} scale={near.r / 10}>
+              <Face x={0} y={0} r={10} fill={C.amber} />
+            </Move>
+            <Move x={near.x > 244 ? 244 : near.x} y={near.y + near.r + 13}>
+              <Words x={0} y={0} size={10} bold middle>
+                Mia
+              </Words>
+            </Move>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'tilt-and-shake',
+    name: 'Tilt or shake the phone to do something',
+    what: 'The phone knows how it is held and moved. Your app can use that like a button.',
+    use: 'A cooking app: tilt the phone to go to the next step when your hands are full of flour.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library', note: '`expo-sensors` itself needs iOS 16.4.' },
+    how: '`DeviceMotion` or `Accelerometer` from `expo-sensors`. It needs Expo modules in your app. The same package reads steps and air pressure.',
+    trap: 'Always give a normal button too: not everybody can shake a phone, and it happens by accident. From Android 9, most sensors stop while your app is in the background. Turn them off when you leave the screen.',
+    docs: [
+      { title: 'Android docs: motion sensors', url: 'https://developer.android.com/develop/sensors-and-location/sensors/sensors_motion' },
+      { title: 'Apple docs: Core Motion', url: 'https://developer.apple.com/documentation/coremotion' },
+      { title: 'Expo docs: device motion', url: 'https://docs.expo.dev/versions/latest/sdk/devicemotion/' },
+    ],
+    words: 'accelerometer gyroscope DeviceMotion pedometer steps barometer pressure magnetometer compass shake sensor',
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A phone shows step one of a recipe, tilts to the side, and shows step two.',
+      draw: (beat) => {
+        const second = beat >= 2;
+        return (
+          <>
+            <Icon of={CookingPot} x={14} y={98} size={56} color={C.soft} weight={1.6} />
+            <Move rotate={beat === 1 || beat === 2 ? 17 : 0} origin={[140, 100]}>
+              <Phone os="android" view="whole" cx={140}>
+                <Move x={second ? -124 : 0}>
+                  <rect x={10} y={34} width={100} height={84} rx={12} fill={C.amber} />
+                  <circle cx={60} cy={76} r={24} fill={C.on} opacity={0.85} />
+                  <Words x={60} y={150} size={20} bold middle>
+                    Step 1
+                  </Words>
+                  <Words x={60} y={172} size={12} color={C.soft} middle>
+                    Mix the dough
+                  </Words>
+                </Move>
+                <Move x={second ? 0 : 124}>
+                  <rect x={10} y={34} width={100} height={84} rx={12} fill={C.rose} />
+                  <rect x={32} y={60} width={56} height={32} rx={16} fill={C.on} opacity={0.85} />
+                  <Words x={60} y={150} size={20} bold middle>
+                    Step 2
+                  </Words>
+                  <Words x={60} y={172} size={12} color={C.soft} middle>
+                    Bake it
+                  </Words>
+                </Move>
+                <Bar x={20} y={200} w={80} h={6} value={second ? 0.66 : 0.33} fill={C.green} />
+              </Phone>
+            </Move>
+            <Move show={beat === 1 || beat === 2}>
+              <path d="M206 34 Q236 48 238 80" fill="none" stroke={C.blue} strokeWidth={4} strokeLinecap="round" />
+              <path d="M229 72 L238 84 L246 71" fill="none" stroke={C.blue} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+              <Tag x={222} y={112} color={C.blue}>
+                Tilt
+              </Tag>
+            </Move>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'face-or-finger',
+    name: 'Open it with your face or finger',
+    what: 'Your app asks the phone: is this the owner? The phone checks and says yes or no. You never see the face.',
+    use: 'A diary stays shut when a friend borrows your unlocked phone.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`@sbaiahmed1/react-native-biometrics` asks the question. To lock a secret behind the face check, like a login token, use `react-native-keychain`: it keeps it in the phone’s safe storage.',
+    trap: 'A yes in your JS code is easy to fake on a hacked phone, so don’t protect money with it alone. Always allow the phone’s passcode as a second way. On iOS you need a Face ID reason text.',
+    makers: 'Android sorts face and finger sensors into three classes. Apps may only use the two strongest. So a face that unlocks the phone may not work inside your app.',
+    docs: [
+      { title: 'Android docs: biometric login', url: 'https://developer.android.com/identity/sign-in/biometric-auth' },
+      { title: 'Apple docs: Face ID and Touch ID', url: 'https://developer.apple.com/documentation/localauthentication/logging-a-user-into-your-app-with-face-id-or-touch-id' },
+      { title: 'Android: the three classes', url: 'https://source.android.com/docs/security/features/biometric' },
+      { title: 'react-native-keychain on GitHub', url: 'https://github.com/oblador/react-native-keychain' },
+    ],
+    words: 'biometrics Face ID Touch ID fingerprint BiometricPrompt LAContext Keychain Keystore Secure Enclave app lock',
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A locked diary scans a face, shows a check mark, and opens.',
+      draw: (beat) => (
+        <>
+          <Phone os="ios" cx={96}>
+            <AppBar title="My diary" />
+            <Move show={beat === 3}>
+              <Words x={10} y={48} size={9} bold>
+                A secret day
+              </Words>
+              <Lines x={10} y={56} w={[98, 90, 96, 60]} gap={9} />
+              <Icon of={BookOpen} x={88} y={78} size={22} color={C.violet} />
+            </Move>
+            <Move show={beat < 3}>
+              <rect x={8} y={36} width={104} height={74} rx={10} fill={C.violet} />
+              <Move show={beat === 0}>
+                <Icon of={Lock} x={42} y={50} size={36} color={C.on} />
+              </Move>
+              <Move show={beat === 1}>
+                <Icon of={ScanFace} x={38} y={46} size={44} color={C.on} weight={1.8} />
+              </Move>
+              <Move show={beat === 2} scale={beat === 2 ? 1 : 0.5} origin={[60, 68]}>
+                <circle cx={60} cy={68} r={22} fill={C.green} />
+                <Icon of={Check} x={46} y={54} size={28} color={C.on} weight={3} />
+              </Move>
+            </Move>
+          </Phone>
+          <Move show={beat === 1}>
+            <path d="M190 62 L214 64 M190 90 L212 90 M190 118 L214 114" stroke={C.blue} strokeWidth={2.4} strokeLinecap="round" strokeDasharray="3 6" />
+          </Move>
+          <Face x={243} y={90} r={27} fill={beat >= 2 ? C.green : C.amber} />
+        </>
+      ),
+    },
+  },
+  {
+    id: 'passkeys',
+    name: 'Sign in without a password',
+    what: 'A passkey is a secret key that the phone keeps for you. You sign in with your face or finger. Nothing to type.',
+    use: 'A town library: tap, touch, and you are in. A new phone gets the passkey from your account.',
+    android: { since: 'Android 9', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`react-native-passkey` shows the system’s window. Your server must create the question and check the answer, so this is half backend work.',
+    trap: 'Your website must hold a small file that names your app: `assetlinks.json` for Android, `apple-app-site-association` for iOS. Without it nothing works. Keep a second way to sign in for lost accounts and old phones.',
+    docs: [
+      { title: 'Android docs: passkeys', url: 'https://developer.android.com/identity/passkeys' },
+      { title: 'Apple docs: supporting passkeys', url: 'https://developer.apple.com/documentation/authenticationservices/supporting-passkeys' },
+      { title: 'The library on GitHub', url: 'https://github.com/f-23/react-native-passkey' },
+    ],
+    words: 'passkey WebAuthn FIDO Credential Manager ASAuthorization login sign in passwordless',
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'Someone taps sign in, touches the fingerprint in a small window, and is welcomed without typing a password.',
+      draw: (beat) => (
+        <>
+          <Phone os="android" view="bottom" cx={184}>
+            <Move show={beat < 3}>
+              <Icon of={Book} x={48} y={152} size={24} color={C.blue} />
+              <Button x={16} y={196} w={88} h={22} label="Sign in" size={10} />
+              <Tap x={92} y={211} on={beat === 0} />
+            </Move>
+            <Move show={beat === 3}>
+              <circle cx={60} cy={172} r={17} fill={C.green} />
+              <Icon of={Check} x={49} y={161} size={22} color={C.on} weight={3} />
+              <Words x={60} y={210} size={13} bold middle>
+                Hello, Ada
+              </Words>
+              <Lines x={36} y={220} w={[48]} />
+            </Move>
+            <Sheet y={150} show={beat === 1 || beat === 2}>
+              <Words x={60} y={171} size={8.5} bold middle>
+                Use your passkey?
+              </Words>
+              <Face x={36} y={186} r={7} fill={C.violet} />
+              <Words x={49} y={189} size={8.5}>
+                Ada
+              </Words>
+              <Icon of={Fingerprint} x={44} y={202} size={32} color={beat === 2 ? C.green : C.soft} weight={1.8} />
+              <Tap x={60} y={218} on={beat === 2} hold />
+            </Sheet>
+          </Phone>
+          <rect x={8} y={70} width={68} height={24} rx={7} fill={C.fill} stroke={C.line} />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <circle key={i} cx={20 + i * 11} cy={82} r={3} fill={C.soft} />
+          ))}
+          <path d="M8 98 L76 66" stroke={C.rose} strokeWidth={3.5} strokeLinecap="round" />
+          <Words x={42} y={116} size={10} bold middle>
+            No password
+          </Words>
+        </>
+      ),
+    },
+  },
+  {
+    id: 'rough-location',
+    name: 'Only roughly where you are',
+    what: 'People can share the exact spot, or only the area around them. They choose, and your app must work with both.',
+    use: 'A pollen app only needs your part of town, so it asks for the area and never for your street.',
+    android: { since: 'Android 12', effort: 'library', note: 'The area is about 3 square kilometres.' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`react-native-nitro-geolocation` or `expo-location`. To ask only for the area: leave out `ACCESS_FINE_LOCATION` on Android, and set `NSLocationDefaultAccuracyReduced` on iOS.',
+    trap: 'You can ask for the exact spot and still get only the area. Test that. From January 27, 2027, Google Play wants a form from every app that asks for the exact spot. With only the area, iOS can’t tell you when somebody arrives.',
+    docs: [
+      { title: 'Android docs: asking for location', url: 'https://developer.android.com/develop/sensors-and-location/location/permissions/runtime' },
+      { title: 'Apple docs: ask for the area only', url: 'https://developer.apple.com/documentation/bundleresources/information-property-list/nslocationdefaultaccuracyreduced' },
+      { title: 'Apple docs: what the area can’t do', url: 'https://developer.apple.com/documentation/corelocation/cllocationmanager/accuracyauthorization' },
+      { title: 'Google Play: rules for the exact spot', url: 'https://support.google.com/googleplay/android-developer/answer/17033915' },
+    ],
+    words: 'GPS approximate precise coarse fine accuracy ACCESS_COARSE_LOCATION reducedAccuracy geolocation',
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A map with an exact dot. After a tap on Exact the dot becomes a big circle over the whole area.',
+      draw: (beat) => {
+        const area = beat >= 2;
+        return (
+          <>
+            <Phone os="ios" cx={96}>
+              <Streets x={0} y={0} w={120} h={120} />
+              <Move show={!area}>
+                <circle cx={52} cy={58} r={9} fill={C.blue} opacity={0.25} />
+                <circle cx={52} cy={58} r={5} fill={C.blue} stroke={C.on} strokeWidth={1.8} />
+              </Move>
+              <Move show={area} scale={area ? 1 : 0.2} origin={[52, 58]}>
+                <circle cx={60} cy={60} r={36} fill={C.blue} opacity={0.3} />
+                <circle cx={60} cy={60} r={36} fill="none" stroke={C.blue} strokeWidth={2} />
+              </Move>
+              <rect x={7} y={20} width={56} height={16} rx={8} fill={C.paper} stroke={C.line} strokeWidth={0.8} />
+              <Words x={35} y={31} size={8} bold middle color={area ? C.soft : C.blue}>
+                {area ? 'Exact: off' : 'Exact: on'}
+              </Words>
+              <Tap x={59} y={34} on={beat === 1} />
+            </Phone>
+            <Tag x={202} y={64} sub={area ? 'not the street' : 'your street'} color={C.blue}>
+              {area ? 'The area' : 'The spot'}
+            </Tag>
+            <Move show={beat === 3} y={beat === 3 ? 0 : 8}>
+              <rect x={201} y={92} width={74} height={34} rx={8} fill={C.green} />
+              <Words x={238} y={106} size={9} bold color={C.on} middle>
+                Pollen today
+              </Words>
+              <Words x={238} y={119} size={9} color={C.on} middle>
+                low
+              </Words>
+            </Move>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'location-button',
+    name: 'A button that shares the place once',
+    what: 'A button drawn by the system. One tap gives your app the exact place, only for this time.',
+    use: 'A lost cat app: one tap adds the spot where you saw the cat.',
+    android: { since: 'Android 17', effort: 'native', note: 'On older phones Google’s library shows a button that asks in the old way.' },
+    ios: { since: 'Any version', effort: 'native', note: 'The first tap still asks one question. After that it doesn’t.' },
+    how: 'A small native view: `LocationButton` from Jetpack on Android, `CLLocationButton` on iOS. We found no maintained library for it yet, so ask your agent for a native component.',
+    trap: 'From January 27, 2027, Google Play **requires** it in apps made for Android 17 that need the exact place only now and then. You can change its colours, but the text comes from a fixed list. Google still calls its library experimental.',
+    docs: [
+      { title: 'Android docs: location button', url: 'https://developer.android.com/guide/topics/permissions/private-alternatives/location-button' },
+      { title: 'Google Play: when you must use it', url: 'https://support.google.com/googleplay/android-developer/answer/17033915' },
+      { title: 'Apple docs: CLLocationButton', url: 'https://developer.apple.com/documentation/corelocationui/cllocationbutton' },
+    ],
+    words: 'one-time location CoreLocationUI USE_LOCATION_BUTTON onlyForLocationButton allow once session precise',
+    hidden: true,
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A finger taps a button with a pin, and the address and a small map fill in by themselves.',
+      draw: (beat) => (
+        <>
+          <Phone os="android" view="bottom" cx={96}>
+            <Words x={10} y={157} size={10} bold>
+              Where was the cat?
+            </Words>
+            <rect x={10} y={163} width={100} height={42} rx={8} fill={C.fill} stroke={C.line} />
+            <Move show={beat < 2}>
+              <Lines x={20} y={182} w={[56]} />
+            </Move>
+            <Move show={beat >= 2}>
+              <Streets x={13} y={166} w={35} h={36} r={6} />
+              <Move y={beat >= 2 ? 0 : -16}>
+                <Icon of={MapPin} x={20} y={172} size={18} color={C.rose} weight={2.8} />
+              </Move>
+              <Words x={54} y={181} size={8.5} bold>
+                Mill Lane 12
+              </Words>
+              <Lines x={54} y={189} w={[40]} />
+            </Move>
+            <rect x={10} y={213} width={100} height={22} rx={11} fill={C.blue} />
+            <Icon of={MapPin} x={17} y={218} size={12} color={C.on} />
+            <Words x={65} y={227} size={8} bold color={C.on} middle>
+              Share this place
+            </Words>
+            <Tap x={104} y={230} on={beat === 1} />
+          </Phone>
+          <Move show={beat >= 2}>
+            <Tag x={202} y={82} color={C.green}>
+              Only once
+            </Tag>
+          </Move>
+          <Move show={beat === 3}>
+            <Words x={202} y={96} size={8.5} color={C.soft}>
+              next time you
+            </Words>
+            <Words x={202} y={107} size={8.5} color={C.soft}>
+              tap again
+            </Words>
+          </Move>
+        </>
+      ),
+    },
+  },
+  {
+    id: 'geofence',
+    name: 'Wake up when you arrive somewhere',
+    what: 'You draw a circle on the map. When the person walks in or out, the phone wakes your app, even if it is closed.',
+    use: 'A library app reminds you of the two books in your bag, right when you walk past the library.',
+    android: { since: 'Any version', effort: 'library', note: 'At most 100 circles for each app.' },
+    ios: { since: 'Any version', effort: 'library', note: 'At most 20 circles for each app.' },
+    how: '`react-native-nitro-geolocation` or `expo-location`. `react-native-background-geolocation` does more, but you pay for release builds.',
+    trap: 'People must allow location **all the time**, and that is a lot to ask. Google Play checks this with a form and a video. Make circles 100 metres or bigger. Android may tell you some minutes late, and forgets the circles after a restart.',
+    docs: [
+      { title: 'Android docs: geofencing', url: 'https://developer.android.com/develop/sensors-and-location/location/geofencing' },
+      { title: 'Apple docs: watching a region', url: 'https://developer.apple.com/documentation/corelocation/monitoring-the-user-s-proximity-to-geographic-regions' },
+      { title: 'Google Play: background location', url: 'https://support.google.com/googleplay/android-developer/answer/9799150' },
+      { title: 'Expo docs: location', url: 'https://docs.expo.dev/versions/latest/sdk/location/' },
+    ],
+    words: 'geofencing region monitoring CLMonitor CLCircularRegion GeofencingClient ACCESS_BACKGROUND_LOCATION always enter exit',
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A dot walks into a circle on a map, and at that moment a reminder appears on the locked phone.',
+      draw: (beat) => {
+        const inside = beat >= 2;
+        const [x, y] = [[72, 156], [62, 128], [52, 101], [45, 92]][beat];
+        return (
+          <>
+            <Streets x={5} y={14} w={76} h={152} r={12} />
+            <circle cx={43} cy={76} r={33} fill={inside ? C.green : C.blue} fillOpacity={0.25} stroke={inside ? C.green : C.blue} strokeWidth={2.4} strokeDasharray="6 4" style={{ transition: 'all .3s' }} />
+            <Icon of={Book} x={33} y={53} size={20} color={C.ink} />
+            <Move x={x} y={y}>
+              <circle r={7} fill={C.rose} stroke={C.on} strokeWidth={2.4} />
+            </Move>
+            <Phone os="ios" cx={184} wall="dark">
+              <LockClock y={38} />
+              <Move show={inside} y={inside ? 0 : 24}>
+                <Note y={56} title="Town library" text="Bring back 2 books" fill={C.green} of={Book} h={32} />
+              </Move>
+            </Phone>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'health-data',
+    name: 'Steps, sleep and heartbeat',
+    what: 'The phone has one shared place for health numbers from watches and apps. People choose which ones you may read.',
+    use: 'A sleep diary draws your nights next to the time of your last coffee.',
+    android: { since: 'Android 9', effort: 'library', note: 'Part of the system from Android 14. Before that, people install the Health Connect app.' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: 'Android: `react-native-health-connect` (version 6 needs React Native 0.89, and your app must drop Android 7). iOS: `@kingstinct/react-native-healthkit`. Two libraries, so two sets of code.',
+    trap: 'Only for real health or fitness features, never for ads. Google Play wants a health form. iOS doesn’t tell you when people say no: you only see no data. So write “no data yet”, not “you didn’t sleep”.',
+    docs: [
+      { title: 'Android docs: Health Connect', url: 'https://developer.android.com/health-and-fitness/health-connect/get-started' },
+      { title: 'Apple docs: HealthKit and privacy', url: 'https://developer.apple.com/documentation/healthkit/protecting-user-privacy' },
+      { title: 'Google Play: the health form', url: 'https://support.google.com/googleplay/android-developer/answer/14738291' },
+      { title: 'HealthKit library on GitHub', url: 'https://github.com/kingstinct/react-native-healthkit' },
+    ],
+    words: 'HealthKit Health Connect steps heart rate workout sleep fitness wearable watch pedometer',
+    picture: {
+      beats: 4,
+      still: 3,
+      alt: 'Someone switches on Sleep but leaves Heart off, and the app draws a bar for every night.',
+      draw: (beat) => {
+        const on = beat >= 1;
+        return (
+          <>
+            <Phone os="ios" cx={184}>
+              <AppBar title={beat < 2 ? 'May we read?' : 'Your nights'} />
+              <Move show={beat < 2}>
+                {['Sleep', 'Steps', 'Heart'].map((name, i) => (
+                  <g key={name}>
+                    <rect x={8} y={36 + i * 23} width={104} height={20} rx={7} fill={C.fill} />
+                    <Words x={16} y={49 + i * 23} size={9}>
+                      {name}
+                    </Words>
+                    <Toggle x={88} y={40.5 + i * 23} on={i === 0 && on} />
+                  </g>
+                ))}
+                <Tap x={105} y={53} on={beat === 1} />
+              </Move>
+              <Move show={beat >= 2}>
+                {[0.6, 0.8, 0.45, 0.9, 0.7, 0.55, 0.95].map((v, i) => {
+                  const h = beat === 3 ? v * 58 : 4;
+                  return <Block key={i} x={10 + i * 14.6} y={100 - h} w={11} h={h} r={4} fill={i === 2 ? C.amber : C.violet} />;
+                })}
+              </Move>
+            </Phone>
+            <Icon of={WatchIcon} x={16} y={52} size={50} color={C.ink} weight={1.6} />
+            <Icon of={Moon} x={34} y={70} size={14} color={C.violet} weight={2.6} />
+            <Move show={beat >= 2}>
+              {[0, 1, 2].map((i) => (
+                <circle key={i} cx={64 + i * 8} cy={77} r={2.4} fill={C.violet} />
+              ))}
+            </Move>
+            <Words x={41} y={122} size={9} color={C.soft} middle>
+              from a watch
+            </Words>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'home-network-devices',
+    name: 'Find lamps and boxes on your Wi-Fi',
+    what: 'Your app looks around in the home network, finds devices that say hello, and talks to them without the internet.',
+    use: 'An aquarium app finds the light on the fish tank and dims it slowly when the sun goes down.',
+    android: { since: 'Any version', effort: 'library', note: 'Apps made for Android 17 must ask first.' },
+    ios: { since: 'Any version', effort: 'library', note: 'The system asks people the first time.' },
+    how: '`react-native-zeroconf` finds the devices. Then you talk to them with `fetch` or a socket.',
+    trap: 'New React Native apps are made for Android 17. There the home network is **blocked** until people allow `ACCESS_LOCAL_NETWORK`, and it looks like a slow server. On iOS, list the services you look for in `Info.plist`.',
+    docs: [
+      { title: 'Android docs: local network permission', url: 'https://developer.android.com/privacy-and-security/local-network-permission' },
+      { title: 'Apple docs: local network privacy', url: 'https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy' },
+      { title: 'The library on GitHub', url: 'https://github.com/Apercu/react-native-zeroconf' },
+    ],
+    words: 'mDNS Bonjour zeroconf NSD local network LAN smart home IoT ACCESS_LOCAL_NETWORK NSLocalNetworkUsageDescription',
+    picture: {
+      beats: 4,
+      still: 3,
+      alt: 'The phone asks to look for devices on the Wi-Fi, finds a fish tank, and a switch turns its light on.',
+      draw: (beat) => {
+        const lit = beat === 3;
+        return (
+          <>
+            <Phone os="android" cx={96}>
+              <AppBar title="At home" />
+              <Move show={beat >= 2} y={beat >= 2 ? 0 : 10}>
+                <rect x={8} y={38} width={104} height={32} rx={9} fill={C.fill} />
+                <Icon of={Fish} x={14} y={45} size={18} color={C.blue} />
+                <Words x={38} y={57.5} size={9.5} bold>
+                  Fish tank
+                </Words>
+                <Toggle x={88} y={48.5} on={lit} />
+              </Move>
+              <Move show={beat < 2} scale={beat < 2 ? 1 : 0.9} origin={[60, 66]}>
+                <rect x={8} y={32} width={104} height={70} rx={11} fill={C.paper} stroke={C.line} />
+                <Icon of={Wifi} x={52} y={36} size={16} color={C.blue} />
+                <Words x={60} y={62} size={8} bold middle>
+                  Find devices on
+                </Words>
+                <Words x={60} y={72} size={8} bold middle>
+                  your Wi-Fi?
+                </Words>
+                <Button x={14} y={81} w={43} h={15} label="No" fill={C.fill} color={C.ink} size={8} />
+                <Button x={62} y={81} w={44} h={15} label="Allow" size={8} />
+              </Move>
+              <Tap x={100} y={94} on={beat === 1} />
+              <Tap x={105} y={63} on={lit} />
+            </Phone>
+            <rect x={204} y={52} width={70} height={7} rx={3} fill={C.ink} />
+            <rect x={206} y={59} width={66} height={62} rx={4} fill={lit ? C.sky : C.night} stroke={C.ink} strokeWidth={2.4} style={{ transition: 'fill .5s' }} />
+            <Move show={lit}>
+              <path d="M218 60 L260 60 L270 119 H208 Z" fill={C.amber} opacity={0.4} />
+            </Move>
+            <Move x={lit ? 10 : 0}>
+              <Icon of={Fish} x={216} y={74} size={24} color={lit ? C.rose : C.soft} />
+            </Move>
+            <path d="M216 119 Q212 108 217 100 M262 119 Q267 106 261 96" stroke={C.green} strokeWidth={3} fill="none" strokeLinecap="round" />
+            <Move show={beat === 2}>
+              <g transform="rotate(-90 239 46)">
+                <Waves x={236} y={46} />
+              </g>
+            </Move>
+          </>
+        );
+      },
+    },
+  },
+];

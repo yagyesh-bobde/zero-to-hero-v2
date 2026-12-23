@@ -194,6 +194,43 @@ export const parts: Part[] = [
       },
     ],
   },
+  {
+    id: 'possible',
+    name: 'What phones can do',
+    short: 'What’s possible',
+    about: 'Things you may not know a React Native app can do. The map shows them all. These lessons take the best ones apart.',
+    chapters: [
+      {
+        title: 'Notifications that do more',
+        lessons: [
+          { id: 'custom-notifications', title: 'Custom notifications', blurb: 'Draw your own layout in the shade, inside a strict frame.', minutes: 12 },
+          { id: 'conversations', title: 'Faces, replies and buttons', blurb: 'Answer a message without opening the app.', minutes: 12 },
+          { id: 'live-activities', title: 'Live Activities and live updates', blurb: 'One notification that keeps itself up to date.', minutes: 12 },
+        ],
+      },
+      {
+        title: 'Before and around your app',
+        lessons: [
+          { id: 'dynamic-splash', title: 'A splash screen that moves', blurb: 'What can change in the first second, and what can’t.', minutes: 12 },
+          { id: 'widgets', title: 'Widgets', blurb: 'Your app on the home screen, while it is closed.', minutes: 12 },
+          { id: 'extensions', title: 'Small programs next to your app', blurb: 'How “Share to…” opens you without opening your app.', minutes: 12 },
+          { id: 'app-intents', title: 'Siri, shortcuts and search', blurb: 'Tell the phone what your app can do.', minutes: 11 },
+        ],
+      },
+      {
+        title: 'New powers inside',
+        lessons: [
+          { id: 'camera-frames', title: 'Reading the camera live', blurb: 'Thirty pictures a second, and almost no time for each.', minutes: 12 },
+          { id: 'on-device-ai', title: 'AI that runs on the phone', blurb: 'No server and no internet, but not on every phone.', minutes: 12 },
+          { id: 'shaders', title: 'Drawing with the graphics chip', blurb: 'One tiny function that runs for every dot.', minutes: 11 },
+        ],
+      },
+      {
+        title: 'Find the next one yourself',
+        lessons: [{ id: 'finding-new', title: 'Is this possible?', blurb: 'Where new things are announced, and how to check before you ask an agent.', minutes: 9 }],
+      },
+    ],
+  },
 ];
 
 export type LessonRef = LessonMeta & { key: string; number: number; index: number };

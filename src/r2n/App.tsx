@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { findLesson } from './curriculum';
 import { Header } from './Header';
 import { Home } from './Home';
@@ -6,6 +6,8 @@ import { LessonPage } from './LessonPage';
 import { Menu } from './Menu';
 import { useRoute } from './route';
 import { useDark } from './storage';
+
+const MapPage = lazy(() => import('./map/MapPage'));
 
 export default function App() {
   const route = useRoute();
@@ -29,13 +31,21 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = lesson ? `${lesson.title} · React to Native` : 'React to Native';
-  }, [lesson]);
+    document.title = lesson ? `${lesson.title} · React to Native` : route.page === 'map' ? 'What phones can do · React to Native' : 'React to Native';
+  }, [lesson, route.page]);
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header lesson={lesson} onMenu={() => setMenu(true)} />
-      {lesson && route.page === 'lesson' ? <LessonPage key={lesson.key} meta={lesson} stepNumber={route.step} /> : <Home />}
+      <Header lesson={lesson} onMap={route.page === 'map'} onMenu={() => setMenu(true)} />
+      {route.page === 'map' ? (
+        <Suspense fallback={<main className="flex-1" aria-busy="true" data-busy />}>
+          <MapPage id={route.id} />
+        </Suspense>
+      ) : lesson && route.page === 'lesson' ? (
+        <LessonPage key={lesson.key} meta={lesson} stepNumber={route.step} />
+      ) : (
+        <Home />
+      )}
       <Menu open={menu} onOpenChange={setMenu} current={lesson} />
     </div>
   );

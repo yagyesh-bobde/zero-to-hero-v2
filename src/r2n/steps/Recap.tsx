@@ -1,14 +1,17 @@
-import { Check, ExternalLink } from 'lucide-react';
+import { ArrowRight, Check, ExternalLink } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { readDraft, saveDraft } from '../storage';
 import type { Lesson } from '../types';
 import { Btn, Card, Rich } from '../ui/basics';
+import { related } from '../related';
 import { Split, StepHead } from './shared';
 
 export function Recap({ lesson, id, onDone }: { lesson: Lesson; id: string; onDone: () => void }) {
   const [text, setText] = useState(() => readDraft(id) ?? '');
   const [open, setOpen] = useState(false);
   const { recap, words } = lesson;
+  // `id` is "part/lesson/step".
+  const further = related[id.split('/').slice(0, 2).join('/')];
   useEffect(onDone, [onDone]);
   return (
     <>
@@ -59,6 +62,21 @@ export function Recap({ lesson, id, onDone }: { lesson: Lesson; id: string; onDo
         }
         right={
           <>
+            {further && (
+              <Card className="p-4 sm:p-5">
+                <h2 className="text-sm font-medium text-soft">Go further</h2>
+                <ul className="mt-2 grid">
+                  {further.map((link) => (
+                    <li key={link.href}>
+                      <a href={link.href} className="flex min-h-10 items-center justify-between gap-3 py-1 text-[15px] font-medium hover:underline hover:underline-offset-4">
+                        {link.title}
+                        <ArrowRight aria-hidden className="size-4 shrink-0 text-soft" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            )}
             <Card className="p-4 sm:p-5">
               <h2 className="text-sm font-medium text-soft">Words from this lesson</h2>
               <dl className="mt-3 grid gap-3">

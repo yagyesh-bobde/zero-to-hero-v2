@@ -1,5 +1,7 @@
 # Writing lessons for React to Native
 
+There are two kinds of page: **lessons** (most of this file) and **the map** of what phones can do (the last section).
+
 One lesson is one file: `lessons/<part>/<id>.tsx`, exporting `lesson: Lesson`. Titles and order live in `curriculum.ts`.
 Read these two before you write anything, and match their quality:
 
@@ -138,3 +140,63 @@ Then **look at the pictures**, every step at both sizes. Is there one clear thin
 - `t.type`, `t.enter` and `t.value` accept the label of a field. `t.text()` also sees modals.
 - Two buttons on one screen need different names. Use `aria-label`.
 - `Note` text and the names in `words` may use `code` marks and bold.
+
+## The part “What phones can do” (`lessons/possible/`)
+
+These lessons follow all the rules above. A few things are special:
+
+- The aim is **knowing it exists and what it costs**, then how it works. Step 1 shows the real thing working, in a drawn phone.
+- Most of the native code is written by an agent. Teach the reader to read it and to ask for the right thing, not to learn all of Kotlin or Swift.
+- Say early what works on Android, what works on iOS, from which version, and where they differ.
+- Say when it is a **bad idea**, or annoys people.
+- Every lesson here except `finding-new` needs at least one thing on the map with `lesson: 'possible/<id>'`.
+- To link an older lesson to a new one, add it in `related.ts`. Don't change the older lesson.
+
+## The map (`#/map`)
+
+One page with everything a phone lets a React Native app do. The data is in `map/ideas/<area>.tsx`: one `Idea` per thing. Read `map/types.ts`
+(every field is explained there), `map/areas.ts` and `map/pic.tsx` (the drawing kit) first.
+
+**What goes in.** Things a person can see or feel, that a developer could ask an agent for. One thing per entry: if two things have different
+versions, limits or work, they are two entries. Leave out dead things. Leave out what every React developer already knows (a list, a text field).
+
+**The words.** The same simple words as in lessons. Limits: `name` 44 characters, `what` and `use` 150, `gap` 180, `how` and `trap` 260, `makers` and `unsure` 240.
+
+- `name`: what a person sees, not the API name (“Answer from the notification”, not “RemoteInput”). API names go in `words`, so search finds them.
+- `use`: a made-up app, with a detail that makes you think “oh, nice”. Every entry a different app.
+- `since`: the lowest version where it works, exactly as the docs say. Write `Any version` when every phone React Native 0.89 runs on has it
+  (Android 7 and up, and check the template for iOS). Put “better from Android 16” in `note`.
+- `effort`: the work for a typical React Native app today. `library` only if a **maintained** library really does it on that platform:
+  look at its last release and whether it supports the New Architecture. Otherwise it is `native` or `target`.
+- `how`: name the library or the files. If you name a library, you checked it this month.
+- `trap`: the thing that will bite. Limits, permissions, store rules, battery, or that people hate it.
+- `makers`: only what a source says. One phone doing something odd is not a rule.
+- `unsure`: be honest. If the docs don't say it, or two pages disagree, write what you could not confirm. It is shown to the reader.
+- `docs`: the official page first. Open every link.
+- `hidden: true`: only when most React Native developers don't know it exists. About a third of an area at most.
+- `id` is saved in people's browsers. Never change one that is live.
+
+**The picture is the main point.** Someone who reads nothing must still get it.
+
+- `draw(beat)` returns SVG for a 280 by 180 picture. Beat 0 is before, then something happens, and the end is clear. 3 to 5 beats is normal.
+- Show what the **person** sees: the finger (`Tap`), then what the phone does. Not boxes and arrows about code.
+- Wrap what moves in `Move` and keep the same elements in every beat, so they glide and don't jump. Hide with `show`, don't remove.
+- `still` is the beat that explains it best. It is what people see on the page before it plays.
+- Use `<Phone view="top">` (big, upper 105 units) for most things, `bottom` for things at the bottom, `whole` for two phones or whole screens.
+  Inside a phone you draw in screen units (120 wide, 250 high). Use both halves of the picture: a second phone or a `Tag` can stand beside it.
+- Few words, big shapes. Real words at size 6.5 or more inside a `top` or `bottom` phone, 10 or more inside a `whole` phone, 8.5 or more outside. The rest is grey `Lines`.
+- Colours only through `C`. Text on a strong colour is `C.on`. On a dark wallpaper it is `C.onNight`.
+- Neighbours on the page should not all look the same: change the phone, the colour, the side, the moment.
+- No logos of real companies. Draw a plain shape.
+
+**Check it.**
+
+```sh
+npx tsc -b
+AREA=sensors npx vitest run tests/r2n/map.test.tsx
+node scripts/r2n-map.mjs --area sensors --shots /tmp/x/phone                     # phone, dark
+node scripts/r2n-map.mjs --area sensors --shots /tmp/x/laptop --size laptop      # laptop, light
+```
+
+Then **look** at `pics-1.png` (every beat of every picture in one sheet, the `still` one has a blue frame), `map.png`, and a few `open-<id>.png`.
+Cover the title with your hand: can you still tell what it is? Does anything overlap by accident, touch an edge, or leave the screen?

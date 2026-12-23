@@ -38,6 +38,16 @@
   --part-rn: #7c3aed;
   --part-android: #15803d;
   --part-ios: #c2410c;
+  --part-possible: #be185d;
+  --pic-blue: #2f6fed;
+  --pic-violet: #7c4ddb;
+  --pic-green: #1f9d5b;
+  --pic-amber: #e59a0c;
+  --pic-rose: #dc3f63;
+  --pic-sky: #a9d8f5;
+  --pic-on: #ffffff;
+  --pic-night: #26304f;
+  --pic-on-night: #f3f5ff;
   color-scheme: light;
 }
 :root[data-theme='dark'] {
@@ -76,6 +86,16 @@
   --part-rn: #a78bfa;
   --part-android: #4ade80;
   --part-ios: #fb923c;
+  --part-possible: #f472b6;
+  --pic-blue: #4c86ff;
+  --pic-violet: #9168ef;
+  --pic-green: #2fae6c;
+  --pic-amber: #eda526;
+  --pic-rose: #ea5577;
+  --pic-sky: #3f7fa8;
+  --pic-on: #ffffff;
+  --pic-night: #1c2440;
+  --pic-on-night: #eef1ff;
   color-scheme: dark;
 }
 

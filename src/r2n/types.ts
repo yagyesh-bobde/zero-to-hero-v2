@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import type { RunSpec } from './engine/run';
 
-export type PartId = 'react' | 'rn' | 'android' | 'ios';
+export type PartId = 'react' | 'rn' | 'android' | 'ios' | 'possible';
 export type Lang = 'jsx' | 'js' | 'ts' | 'kotlin' | 'swift' | 'xml' | 'gradle' | 'ruby' | 'json' | 'sh' | 'log' | 'java' | 'text';
 
 /**

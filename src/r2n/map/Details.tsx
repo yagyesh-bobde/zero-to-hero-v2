@@ -1,0 +1,163 @@
+import { ArrowLeft, ArrowRight, ExternalLink, GraduationCap, TriangleAlert, X } from 'lucide-react';
+import { Dialog } from 'radix-ui';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { findLesson } from '../curriculum';
+import { go, hrefTo, mapHref } from '../route';
+import { btnClass, Rich } from '../ui/basics';
+import { cn } from '../ui/cn';
+import { areaName, effortName, efforts } from './areas';
+import type { Entry, Mark } from './index';
+import { MarkButtons } from './parts';
+import { BigPicture } from './Play';
+import type { Support } from './types';
+
+function Part({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
+  return (
+    <section className={cn('min-w-0', className)}>
+      <h3 className="text-sm font-medium tracking-normal text-soft">{title}</h3>
+      <div className="mt-0.5 text-[16px] [overflow-wrap:anywhere]">{children}</div>
+    </section>
+  );
+}
+
+function Platform({ name, support }: { name: string; support: Support }) {
+  return (
+    <div className={cn('min-w-0 rounded-xl border px-3.5 py-2.5', !support && 'border-dashed')}>
+      <h3 className="text-sm font-medium tracking-normal text-soft">{name}</h3>
+      {support ? (
+        <>
+          <p className="font-semibold">{support.since === 'Any version' ? 'Any version' : `${support.since} and up`}</p>
+          <p className="text-[15px]" title={efforts.find((effort) => effort.id === support.effort)!.about}>
+            {effortName(support.effort)}
+          </p>
+          {support.note && (
+            <p className="mt-1 text-[14px] leading-snug text-soft">
+              <Rich>{support.note}</Rich>
+            </p>
+          )}
+        </>
+      ) : (
+        <p className="font-semibold text-soft">Not possible</p>
+      )}
+    </div>
+  );
+}
+
+/** Everything about one thing. It has its own link, so a lesson can point at it. */
+export function Details({ entry, list, mark }: { entry: Entry; list: Entry[]; mark?: Mark }) {
+  const at = list.findIndex((item) => item.id === entry.id);
+  const before = list[(at - 1 + list.length) % list.length];
+  const after = list[(at + 1) % list.length];
+  const scroller = useRef<HTMLDivElement>(null);
+  const lesson = entry.lesson ? findLesson(entry.lesson) : undefined;
+  useEffect(() => {
+    scroller.current?.scrollTo(0, 0);
+  }, [entry.id]);
+  return (
+    <Dialog.Root open onOpenChange={(open) => !open && go(mapHref())}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            scroller.current?.focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            const link = document.querySelector<HTMLElement>(`#idea-${entry.id} a`);
+            link?.focus({ preventScroll: true });
+            link?.scrollIntoView({ block: 'nearest' });
+          }}
+          onKeyDown={(event) => {
+            if ((event.target as HTMLElement).closest('input,textarea,select')) return;
+            if (event.key === 'ArrowRight') go(mapHref(after.id));
+            if (event.key === 'ArrowLeft') go(mapHref(before.id));
+          }}
+          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-2xl border bg-card shadow-2xl outline-none sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[90dvh] sm:w-[min(980px,calc(100vw-48px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl"
+        >
+          <div className="flex min-h-13 items-center justify-between gap-3 border-b py-1.5 pr-2 pl-4 sm:pl-6">
+            <span className="truncate text-sm text-soft">{areaName(entry.area)}</span>
+            <Dialog.Close aria-label="Close" className="grid size-10 shrink-0 place-items-center rounded-lg text-soft hover:bg-muted">
+              <X aria-hidden className="size-[18px]" />
+            </Dialog.Close>
+          </div>
+          <div ref={scroller} tabIndex={-1} className="grid min-h-0 content-start gap-6 overflow-y-auto overscroll-contain p-4 outline-none sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-8">
+            <div className="grid min-w-0 content-start gap-4">
+              <BigPicture key={entry.id} picture={entry.picture} />
+              <div>
+                <Dialog.Title className="text-[24px] leading-tight font-semibold tracking-tight">{entry.name}</Dialog.Title>
+                <p className="mt-1.5 text-[17px]">
+                  <Rich>{entry.what}</Rich>
+                </p>
+              </div>
+              {lesson && (
+                <a href={hrefTo(lesson.key)} className={btnClass('primary', 'md', 'min-w-0 justify-start')}>
+                  <GraduationCap aria-hidden />
+                  <span className="truncate">Lesson: {lesson.title}</span>
+                </a>
+              )}
+            </div>
+            <div className="grid min-w-0 content-start gap-4">
+              <div className="grid grid-cols-2 gap-2.5">
+                <Platform name="Android" support={entry.android} />
+                <Platform name="iOS" support={entry.ios} />
+              </div>
+              {entry.gap && (
+                <p className="text-[15px] text-soft">
+                  <Rich>{entry.gap}</Rich>
+                </p>
+              )}
+              <Part title="Good for">
+                <Rich>{entry.use}</Rich>
+              </Part>
+              <Part title="From React Native">
+                <Rich>{entry.how}</Rich>
+              </Part>
+              <section className="rounded-xl border border-warn-line bg-warn-bg px-3.5 py-3 text-warn">
+                <h3 className="flex items-center gap-2 text-sm font-semibold tracking-normal">
+                  <TriangleAlert aria-hidden className="size-4" />
+                  Watch out
+                </h3>
+                <p className="mt-1 text-[16px] [overflow-wrap:anywhere]">
+                  <Rich>{entry.trap}</Rich>
+                </p>
+              </section>
+              {entry.makers && (
+                <Part title="Different on some phones">
+                  <Rich>{entry.makers}</Rich>
+                </Part>
+              )}
+              {entry.unsure && (
+                <Part title="We could not confirm this">
+                  <Rich>{entry.unsure}</Rich>
+                </Part>
+              )}
+              <Part title="Official docs">
+                <ul>
+                  {entry.docs.map((doc) => (
+                    <li key={doc.url}>
+                      <a href={doc.url} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-2 text-[15px] underline decoration-strong underline-offset-4 hover:decoration-foreground">
+                        {doc.title}
+                        <ExternalLink aria-label="opens in a new tab" className="size-3.5 shrink-0 text-soft" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </Part>
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2 border-t px-3 py-2.5 pb-[max(10px,env(safe-area-inset-bottom))] sm:px-5">
+            <a href={mapHref(before.id)} aria-label={`Previous: ${before.name}`} className={btnClass('outline', 'sm', 'w-9 px-0')}>
+              <ArrowLeft aria-hidden />
+            </a>
+            <MarkButtons idea={entry} mark={mark} className="flex-nowrap max-[400px]:gap-1 [&_button]:max-[430px]:px-1.5 [&_button]:max-[430px]:text-[12px]" />
+            <a href={mapHref(after.id)} aria-label={`Next: ${after.name}`} className={btnClass('outline', 'sm', 'w-9 px-0')}>
+              <ArrowRight aria-hidden />
+            </a>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

@@ -1,9 +1,11 @@
-import { ListTree, Moon, Sun } from 'lucide-react';
+import { Compass, ListTree, Moon, Sun } from 'lucide-react';
 import { partOf, type LessonRef } from './curriculum';
+import { mapHref } from './route';
 import { setTheme, useDark } from './storage';
-import { Btn, Kbd } from './ui/basics';
+import { Btn, btnClass, Kbd } from './ui/basics';
+import { cn } from './ui/cn';
 
-export const PART_COLOR = { react: 'var(--part-react)', rn: 'var(--part-rn)', android: 'var(--part-android)', ios: 'var(--part-ios)' };
+export const PART_COLOR = { react: 'var(--part-react)', rn: 'var(--part-rn)', android: 'var(--part-android)', ios: 'var(--part-ios)', possible: 'var(--part-possible)' };
 
 function Mark() {
   return (
@@ -15,7 +17,7 @@ function Mark() {
   );
 }
 
-export function Header({ lesson, onMenu }: { lesson?: LessonRef; onMenu: () => void }) {
+export function Header({ lesson, onMap, onMenu }: { lesson?: LessonRef; onMap: boolean; onMenu: () => void }) {
   const dark = useDark();
   return (
     <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur-md">
@@ -36,6 +38,10 @@ export function Header({ lesson, onMenu }: { lesson?: LessonRef; onMenu: () => v
           </div>
         )}
         <div className="ml-auto flex shrink-0 items-center gap-1">
+          <a href={mapHref()} aria-current={onMap ? 'page' : undefined} aria-label="Map of what phones can do" className={cn(btnClass('ghost', 'sm'), onMap && 'bg-muted text-foreground')}>
+            <Compass aria-hidden />
+            <span className="hidden sm:inline">Map</span>
+          </a>
           <Btn variant="ghost" size="sm" onClick={onMenu} aria-label="All lessons" aria-keyshortcuts="Meta+K Control+K">
             <ListTree aria-hidden />
             <span className="hidden sm:inline">All lessons</span>

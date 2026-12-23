@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from 'react';
+import type { Mark, Marks } from './map';
 
 /** Progress and drafts live in this browser only. Everything still works when storage is blocked. */
 const PREFIX = 'react-to-native:v1:';
 const DONE = `${PREFIX}done`;
 const LAST = `${PREFIX}last`;
+const MAP = `${PREFIX}map`;
 
 const memory = new Map<string, string>();
 function read(key: string): string | null {
@@ -84,7 +86,41 @@ export function setLast(href: string) {
 export const readDraft = (id: string) => read(`${PREFIX}draft:${id}`);
 export const saveDraft = (id: string, value: string | null) => write(`${PREFIX}draft:${id}`, value);
 
-/** Clears progress and drafts of this course only. */
+/** What you said about things on the map. */
+export function parseMarks(raw: string | null): Marks {
+  if (!raw) return {};
+  try {
+    const data: unknown = JSON.parse(raw);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+    return Object.fromEntries(
+      Object.entries(data).flatMap(([id, value]: [string, unknown]) => {
+        if (!value || typeof value !== 'object') return [];
+        const { seen, wants } = value as { seen?: unknown; wants?: unknown };
+        const mark: Mark = { ...(seen === 'knew' || seen === 'new' ? { seen } : {}), ...(wants === true ? { wants } : {}) };
+        return Object.keys(mark).length ? [[id, mark]] : [];
+      }),
+    );
+  } catch {
+    return {};
+  }
+}
+let marksRaw: string | null | undefined;
+let marks: Marks = {};
+function getMarks(): Marks {
+  const raw = read(MAP);
+  if (raw !== marksRaw) {
+    marksRaw = raw;
+    marks = parseMarks(raw);
+  }
+  return marks;
+}
+export const useMarks = () => useSyncExternalStore(subscribe, getMarks);
+export function setMark(id: string, change: Mark) {
+  write(MAP, JSON.stringify({ ...getMarks(), [id]: { ...getMarks()[id], ...change } }));
+  notify();
+}
+
+/** Clears progress, drafts and map marks of this course only. */
 export function resetAll() {
   try {
     for (const key of Object.keys(window.localStorage)) {

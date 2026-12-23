@@ -1,10 +1,11 @@
-import { Search, X } from 'lucide-react';
+import { ArrowRight, Compass, Search, X } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import { useState } from 'react';
 import { lessonsOf, parts, type LessonRef } from './curriculum';
 import { PART_COLOR } from './Header';
-import { hrefTo } from './route';
+import { hrefTo, mapHref } from './route';
 import { useDone } from './storage';
+import { searchMap } from './map/saved';
 import { StatusDot } from './StatusDot';
 import { cn } from './ui/cn';
 
@@ -52,7 +53,19 @@ export function Menu({ open, onOpenChange, current }: { open: boolean; onOpenCha
             </Dialog.Close>
           </div>
           <div className="overflow-y-auto overscroll-contain p-2 pb-[max(8px,env(safe-area-inset-bottom))]">
-            {groups.length === 0 && <p className="px-3 py-8 text-center text-soft">No lesson matches “{query}”.</p>}
+            {groups.length === 0 && <p className="px-3 pt-8 pb-4 text-center text-soft">No lesson matches “{query}”.</p>}
+            <a
+              href={mapHref()}
+              onClick={() => {
+                if (query.trim()) searchMap(query.trim());
+                onOpenChange(false);
+              }}
+              className="flex min-h-10 items-center gap-3 rounded-lg px-3 py-1.5 text-[15px] hover:bg-muted"
+            >
+              <Compass aria-hidden className="size-5 shrink-0 text-soft" />
+              <span className="min-w-0 flex-1">{query.trim() ? `Look for “${query.trim()}” on the map` : 'The map: what phones can do'}</span>
+              <ArrowRight aria-hidden className="size-4 shrink-0 text-soft" />
+            </a>
             {groups.map(({ part, list }) => (
               <section key={part.id} className="mb-2">
                 <h2 className="flex items-center gap-2 px-3 pt-3 pb-1.5 text-[13px] font-medium tracking-normal text-soft">

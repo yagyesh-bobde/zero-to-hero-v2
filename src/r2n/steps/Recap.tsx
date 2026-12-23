@@ -64,7 +64,9 @@ export function Recap({ lesson, id, onDone }: { lesson: Lesson; id: string; onDo
               <dl className="mt-3 grid gap-3">
                 {words.map(([word, meaning]) => (
                   <div key={word}>
-                    <dt className="font-semibold">{word}</dt>
+                    <dt className="font-semibold">
+                      <Rich>{word}</Rich>
+                    </dt>
                     <dd className="text-[15px] text-soft">
                       <Rich>{meaning}</Rich>
                     </dd>

@@ -34,6 +34,12 @@ The independent [reels feed](https://zero-to-hero-v2.vercel.app/react-native-ree
 
 The entry is `react-native-reels/index.html` with source in `src/reels/`. Series files in `src/reels/series/*.ts` load automatically. Short-form sampler reels live in `src/reels/shorts/*.ts` and play at [`/shorts`](https://zero-to-hero-v2.vercel.app/shorts) (entry `shorts/index.html`) on the same engine, with their own progress key `shorts-progress-v1`. Read [the authoring guide](src/reels/AUTHORING.md) before writing a reel. `npm run reels:voice` (or `npm run reels:voice -- <reel-id>`) renders changed narration with Kokoro-82M through `uv` and ffmpeg into `public/react-native-reels/audio/`. Reels without audio play silently on an estimated timeline. Checks live in `tests/reels.test.ts`.
 
+### React to Native
+
+The independent [React to Native course](https://zero-to-hero-v2.vercel.app/react-to-native) lives at `/react-to-native`: 75 short interactive lessons on React, React Native, and the Android and iOS basics a React Native developer needs. Every lesson has the same flow: watch it happen, see the code run line by line, guess, fill the gap, write it yourself, and review a pull request. React and React Native exercises run the learner's code in a sandboxed iframe and check its behaviour. Native exercises (Kotlin, Swift, XML, Gradle) read the text and say on the page what is simulated.
+
+The entry is `react-to-native/index.html` with source in `src/r2n/`, its own Tailwind styles, and storage keys that start with `react-to-native:v1:`. Read [the authoring guide](src/r2n/AUTHORING.md) before writing a lesson. `tests/r2n/` runs every exercise: the shown answer must pass, and the starter and a typical wrong answer must fail. `node scripts/r2n-play.mjs` plays every step in a real browser.
+
 ### Local development
 
 ```sh

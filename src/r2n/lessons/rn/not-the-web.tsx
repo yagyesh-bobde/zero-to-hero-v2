@@ -76,7 +76,7 @@ function Watch({ done }: WatchProps) {
           {stage.error ? (
             <div role="alert" className="grid flex-1 content-center gap-2 rounded-xl border border-bad-line bg-bad-bg p-3 text-bad">
               <strong>Error</strong>
-              <span className="text-[13px] leading-snug [overflow-wrap:anywhere]">{stage.error}</span>
+              <span data-verbatim className="text-[13px] leading-snug [overflow-wrap:anywhere]">{stage.error}</span>
             </div>
           ) : (
             <span className={last ? 'text-[15px] font-medium text-good' : 'text-[15px] font-medium'}>Open until 18:00</span>

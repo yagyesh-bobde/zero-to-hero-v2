@@ -225,6 +225,9 @@ export function StateMap({ states, current, seen = [], label = 'States' }: { sta
   );
 }
 
+/** Long spans read better in seconds. */
+const clockText = (ms: number, span: number) => (span >= 10000 ? `${+(ms / 1000).toFixed(1)} s` : `${ms} ms`);
+
 export type Block = { at: number; len: number; text: string; tone?: Tone };
 /**
  * Threads as rows, time from left to right. `span` is the full width in ms, `now` draws the time line.
@@ -254,8 +257,8 @@ export function Lanes({ lanes, span, now, label = 'Timeline' }: { lanes: { name:
         </div>
       ))}
       <div className="flex justify-between font-mono text-[11px] text-soft">
-        <span>0 ms</span>
-        <span>{span} ms</span>
+        <span>{clockText(0, span)}</span>
+        <span>{clockText(span, span)}</span>
       </div>
     </div>
   );

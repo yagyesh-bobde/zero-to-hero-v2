@@ -1,5 +1,5 @@
 import { memo, useCallback, useRef, useState } from 'react';
-import { spy, type Driver } from '../../engine/driver';
+import { spy } from '../../engine/driver';
 import { Btn, cn, Item, Phone, Row } from '../../kit';
 import { choice, codeStep, type CodeViewProps, type Lesson, type WatchProps } from '../../types';
 
@@ -130,13 +130,6 @@ function SearchView({ values, index, isLast }: CodeViewProps<{ event: string; ta
     </Phone>
   );
 }
-
-/**
- * Chrome logs a policy message when code moves the cursor inside the hidden checks page.
- * So the fields only note that they were asked for it, in `data-cursor`.
- */
-const watchCursor = (t: Driver) =>
-  t.eval("document.querySelectorAll('input').forEach((el) => { el.focus = () => { el.dataset.cursor = 'yes'; }; })");
 
 export const lesson: Lesson = {
   id: 'refs',
@@ -460,16 +453,14 @@ function Preview() {
             name: 'Write puts the cursor in the field',
             run: async (t) => {
               await t.render('default', { onSave: spy('save') });
-              await watchCursor(t);
               await t.click('Write');
-              t.expect((await t.attr('Dear diary', 'data-cursor')) === 'yes', 'We tapped Write, but the cursor isn’t in the field. Give the field a ref, and call focus on it.');
+              t.expect((await t.focused()) === 'Dear diary', 'We tapped Write, but the cursor isn’t in the field. Give the field a ref, and call focus on it.');
             },
           },
           {
             name: 'It saves one second after typing',
             run: async (t) => {
               await t.render('default', { onSave: spy('save') });
-              await watchCursor(t);
               await t.type('Dear diary', 'Hi');
               await t.advance(900);
               t.expect((await t.calls('save')).length === 0, 'It saved too early. Wait for one second.');
@@ -483,7 +474,6 @@ function Preview() {
             name: 'Fast typing saves only once',
             run: async (t) => {
               await t.render('default', { onSave: spy('save') });
-              await watchCursor(t);
               for (const text of ['S', 'Su', 'Sun']) {
                 await t.type('Dear diary', text);
                 await t.advance(300);

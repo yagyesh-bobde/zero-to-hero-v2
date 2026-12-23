@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { spy, type Driver } from '../../engine/driver';
+import { spy } from '../../engine/driver';
 import { Btn, Item, Panel, Phone, Row, Side } from '../../kit';
 import { choice, codeStep, type CodeViewProps, type Lesson, type WatchProps } from '../../types';
 
@@ -93,13 +93,6 @@ function CakeView({ values, index, isLast }: CodeViewProps<{ event: string }>) {
     </Phone>
   );
 }
-
-/**
- * Chrome logs a policy message when code moves the cursor inside the hidden checks page.
- * So the fields only note that they were asked for it, in `data-cursor`.
- */
-const watchCursor = (t: Driver) =>
-  t.eval("document.querySelectorAll('input').forEach((el) => { el.focus = () => { el.dataset.cursor = 'yes'; }; })");
 
 export const lesson: Lesson = {
   id: 'no-effect',
@@ -307,7 +300,6 @@ function Preview() {
             name: 'It counts the letters that are left',
             run: async (t) => {
               await t.render('default', { friend: 'Ana' });
-              await watchCursor(t);
               await t.type('Your text', 'Hello');
               const text = await t.text('p');
               t.expect(text === '45 letters left', `With “Hello” on the card it says “${text}”. It should say “45 letters left”.`);
@@ -317,7 +309,6 @@ function Preview() {
             name: 'One tap sends one card',
             run: async (t) => {
               await t.render('default', { friend: 'Ana' });
-              await watchCursor(t);
               await t.type('Your text', 'Hello');
               await t.click('Send to Ana');
               const posted = (await t.eval('posted')) as string[];
@@ -329,7 +320,6 @@ function Preview() {
             name: 'Another friend gets an empty card',
             run: async (t) => {
               await t.render('default', { friend: 'Ana' });
-              await watchCursor(t);
               await t.type('Your text', 'I love you');
               await t.render('default', { friend: 'Ben' });
               const value = await t.value('Your text');

@@ -1,5 +1,5 @@
 import { Info, FlaskConical, CircleCheck, CircleX, TriangleAlert } from 'lucide-react';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Children, Fragment, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { cn } from './cn';
 
 /** Shows `code` and **bold** in lesson text. */
@@ -72,7 +72,9 @@ export function Note({ tone = 'plain', live, className, children }: { tone?: Ton
       className={cn('flex gap-2.5 rounded-xl border px-3.5 py-3 text-[15px] leading-relaxed', TONES[tone], className)}
     >
       <Icon aria-hidden className="mt-[3px] size-[18px] shrink-0" />
-      <div className="min-w-0 [overflow-wrap:anywhere]">{children}</div>
+      <div className="min-w-0 [overflow-wrap:anywhere]">
+        {Children.toArray(children).map((child, i) => (typeof child === 'string' ? <Rich key={i}>{child}</Rich> : <Fragment key={i}>{child}</Fragment>))}
+      </div>
     </div>
   );
 }

@@ -60,7 +60,8 @@ Recap: 3 to 5 points, one “explain it to a teammate” question with a good sp
 const api = { calls: [], get(id) { return new Promise((resolve, reject) => { api.calls.push({ id, resolve, reject }); }); } };
 ```
   Then drive it: `await t.eval("api.calls[0].resolve({ name: 'Ada' })")`. For the live preview it also needs to answer by itself:
-  in `preview`, wrap it or define `Preview` that makes it work with real timers.
+  in `preview`, wrap it or define `Preview` that makes it work with real timers. `preview` code also runs during the
+  checks, so swap a fake inside `Preview`, never at the top level.
 - `support` runs first and its names are visible to the learner's code. Say so in the task (“`api.get(id)` is given to you”).
 - Renders: `t.render('default', props)` uses the default export. `spy('name')` makes a function prop you can read with `t.calls('name')`.
 - `t.render` drops nothing between calls: calling it again re-renders with new props. That is how you test a prop change.
@@ -128,3 +129,12 @@ node scripts/r2n-play.mjs --only react/render --size laptop --shots /tmp/x/lapto
 
 The player needs the dev server (`npx vite --port 5199 --strictPort`). It must end with “0 problems”.
 Then **look at the pictures**, every step at both sizes. Is there one clear thing to look at? Is anything cramped, cut off, empty or ugly? Would a 12 year old know what to press?
+
+## Notes from writing the first 75 lessons
+
+- The player (`scripts/r2n-play.mjs`) solves `watch` by pressing the least-used button. Give each path its own button. A design with
+  "pick an option, then press Run" can trap it.
+- While checking, focus is pretended: `focus()` fires the events and `t.focused()` follows, but the cursor stays in the editor.
+- `t.type`, `t.enter` and `t.value` accept the label of a field. `t.text()` also sees modals.
+- Two buttons on one screen need different names. Use `aria-label`.
+- `Note` text and the names in `words` may use `code` marks and bold.

@@ -140,6 +140,7 @@ function plain(value: unknown, depth = 0): unknown {
   if (value instanceof Date) return value.toISOString();
   if (value instanceof Map) return plain([...value.entries()], depth + 1);
   if (value instanceof Set) return plain([...value], depth + 1);
+  if (isEvent(value)) return '[event]';
   if (value instanceof Element) return `<${value.tagName.toLowerCase()}>`;
   if (Array.isArray(value)) return value.map((item) => plain(item, depth + 1));
   if ((value as Dict).$$typeof) return '[element]';
@@ -158,9 +159,58 @@ const show = (value: unknown): string => {
   }
 };
 
+/** React's element events lead back to the whole page, so they cross over as a name only. */
+const isEvent = (value: object) => typeof (value as { preventDefault?: unknown }).preventDefault === 'function';
+
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+const CAN_FOCUS = 'a[href],button,input,select,textarea,[tabindex],[contenteditable]';
+/**
+ * While checking, focus is only pretended: the events fire and `document.activeElement` follows, but the cursor
+ * stays in the editor. In the preview, focus moves only when you are already in there.
+ */
+function installFocus(isCheck: () => boolean) {
+  const proto = HTMLElement.prototype;
+  const { focus, blur } = proto;
+  const read = Object.getOwnPropertyDescriptor(Document.prototype, 'activeElement')?.get;
+  let current: HTMLElement | null = null;
+  const tell = (element: HTMLElement, quiet: string, loud: string) => {
+    element.dispatchEvent(new FocusEvent(quiet));
+    element.dispatchEvent(new FocusEvent(loud, { bubbles: true }));
+  };
+  const leave = () => {
+    const old = current;
+    current = null;
+    if (old?.isConnected) tell(old, 'blur', 'focusout');
+  };
+  Object.defineProperty(document, 'activeElement', {
+    configurable: true,
+    get: () => (isCheck() ? (current?.isConnected ? current : document.body) : (read?.call(document) ?? null)),
+  });
+  proto.focus = function (this: HTMLElement, options?: FocusOptions) {
+    if (!isCheck()) {
+      if (document.hasFocus()) focus.call(this, options);
+      return;
+    }
+    if (this === current || !this.isConnected || !this.matches(CAN_FOCUS) || this.matches(':disabled')) return;
+    leave();
+    current = this;
+    tell(this, 'focus', 'focusin');
+  };
+  proto.blur = function (this: HTMLElement) {
+    if (!isCheck()) blur.call(this);
+    else if (this === current) leave();
+  };
+  return () => {
+    current = null;
+  };
+}
+
 export function start(createEnv: EnvModules) {
+  // Some libraries expect Node's name for the global object.
+  (globalThis as Dict).global ??= globalThis;
+  // The page holds only what the learner draws, so `body` can be searched, pop-ups included.
+  document.currentScript?.remove();
   const inbox = new Set<(event: SandboxEvent) => void>();
   const emit = (event: SandboxEvent) => inbox.forEach((send) => send(event));
 
@@ -175,6 +225,8 @@ export function start(createEnv: EnvModules) {
   let warnings: string[] = [];
   let crashes: string[] = [];
   let spies: Record<string, unknown[][]> = {};
+
+  const resetFocus = installFocus(() => mode === 'check');
 
   const crash = (error: unknown) => {
     const message = messageOf(error);
@@ -216,7 +268,8 @@ export function start(createEnv: EnvModules) {
     const [first, ...rest] = args;
     if (typeof first !== 'string') return args.map(show).join(' ');
     let i = 0;
-    return first.replace(/%[sdo]/g, () => show(rest[i++])).trim();
+    const text = first.replace(/%[sdo]/g, () => show(rest[i++]));
+    return [text, ...rest.slice(i).map(show)].join(' ').trim();
   };
   const report = (...args: unknown[]) => {
     const text = format(args);
@@ -269,6 +322,7 @@ export function start(createEnv: EnvModules) {
     crashes = [];
     spies = {};
     env.reset();
+    resetFocus();
     heartbeat();
 
     const extra: Dict = {};
@@ -358,7 +412,7 @@ export function start(createEnv: EnvModules) {
     }
     return text(element);
   };
-  const page = () => host ?? document.body;
+  const page = () => document.body;
   const CONTROLS = 'button,a,input,textarea,select,[role],[tabindex],label,summary';
   function all(target: string): Element[] {
     if (target.startsWith('css:')) return [...page().querySelectorAll(target.slice(4))];
@@ -380,6 +434,13 @@ export function start(createEnv: EnvModules) {
     const found = all(target)[0];
     if (!found) throw new Error(`R2N_NOTFOUND ${target}`);
     return found;
+  }
+
+  /** A label counts as the field it belongs to. */
+  function field(target: string): Element {
+    const element = one(target);
+    if (element instanceof HTMLLabelElement) return element.control ?? element;
+    return element;
   }
 
   const setValue = (element: Element, value: string) => {
@@ -416,22 +477,22 @@ export function start(createEnv: EnvModules) {
       }),
     type: ({ target, value }) =>
       act(() => {
-        const element = one(target);
+        const element = field(target);
         if (element instanceof HTMLElement) element.focus();
         setValue(element, value);
       }),
     enter: ({ target }) =>
       act(() => {
-        const element = one(target);
+        const element = field(target);
         element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
         if (element instanceof HTMLInputElement && element.form) element.form.requestSubmit();
       }),
     text: ({ target }) => (target ? text(one(target)) : text(page())),
     texts: ({ target }) => all(target).map(text),
     count: ({ target }) => all(target).length,
-    value: ({ target }) => (one(target) as HTMLInputElement).value,
+    value: ({ target }) => (field(target) as HTMLInputElement).value,
     attr: ({ target, name }) => {
-      const element = one(target);
+      const element = name === 'disabled' || name === 'checked' ? field(target) : one(target);
       if (name === 'disabled') return element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true';
       if (name === 'checked') return (element as HTMLInputElement).checked;
       return element.getAttribute(name);

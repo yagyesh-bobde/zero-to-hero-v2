@@ -172,10 +172,8 @@ const styles = RN.StyleSheet.create({
 `;
 
 // The real Animated from react-native-web. We only write down what was asked for.
-// react-native-web stops an animation through `global`, which a browser doesn't have.
 const ANIMATED = `
 import * as RN from 'react-native';
-window.global ??= window;
 const moves = [];
 const note = (kind) => (value, config) => {
   moves.push({ kind, to: config.toValue, ms: config.duration, native: config.useNativeDriver });

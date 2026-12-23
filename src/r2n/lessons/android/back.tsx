@@ -1,21 +1,10 @@
 import { useState } from 'react';
-import { spy, type Driver } from '../../engine/driver';
+import { spy } from '../../engine/driver';
 import { Btn, cn, Item, Log, Note, Phone, Rich, Row, Side, Sides, Toggle, type LogLine } from '../../kit';
 import { choice, codeStep, type Lesson, type WatchProps } from '../../types';
 
 type Layers = { sheet: boolean; recipe: boolean; open: boolean };
 const FULL: Layers = { sheet: true, recipe: true, open: true };
-
-/** Types into a field without focusing it. The hidden sandbox may not take the focus. */
-async function typeInto(t: Driver, label: string, text: string) {
-  await t.value(label);
-  await t.eval(`(() => {
-    const field = document.querySelector('[aria-label="${label}"]');
-    const kind = field instanceof HTMLTextAreaElement ? HTMLTextAreaElement : HTMLInputElement;
-    Object.getOwnPropertyDescriptor(kind.prototype, 'value').set.call(field, ${JSON.stringify(text)});
-    field.dispatchEvent(new Event('input', { bubbles: true }));
-  })()`);
-}
 
 function Watch({ done }: WatchProps) {
   const [now, setNow] = useState<Layers>(FULL);
@@ -470,7 +459,7 @@ export default function DiaryScreen({ onLeave }) {
             name: 'With text: it stays and asks',
             run: async (t) => {
               await t.render('default', { onLeave: spy('leave') });
-              await typeInto(t, 'Diary', 'Today it rained');
+              await t.type('Diary', 'Today it rained');
               const handled = await t.eval('phone.back()');
               const alerts = (await t.eval('phone.alerts()')) as { title: string; buttons?: string[] }[];
               t.expect(alerts.length === 1, `There is text in the field and back was pressed. I expected 1 alert, but saw ${alerts.length}.`);
@@ -484,7 +473,7 @@ export default function DiaryScreen({ onLeave }) {
             name: 'Only Throw away leaves',
             run: async (t) => {
               await t.render('default', { onLeave: spy('leave') });
-              await typeInto(t, 'Diary', 'Today it rained');
+              await t.type('Diary', 'Today it rained');
               await t.eval('phone.back()');
               await t.eval(`phone.tapAlert('Keep writing')`);
               t.expect((await t.calls('leave')).length === 0, 'I tapped “Keep writing”, but `onLeave` was called.');
@@ -499,7 +488,7 @@ export default function DiaryScreen({ onLeave }) {
             name: 'It stops listening at the end',
             run: async (t) => {
               await t.render('default', { onLeave: spy('leave') });
-              await typeInto(t, 'Diary', 'Today it rained');
+              await t.type('Diary', 'Today it rained');
               await t.unmount();
               t.expect(Number(await t.eval('phone.listenerCount()')) === 0, 'The screen is gone, but its listener still catches back. Return a cleanup with `sub.remove()`.');
             },

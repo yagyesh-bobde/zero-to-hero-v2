@@ -1,6 +1,6 @@
-const REACT_NAMES = /^(use[A-Z]\w*|memo|createContext|Suspense|StrictMode|lazy|startTransition|Component|Fragment|createRef)$/;
+const REACT_NAMES = /^(use|use(State|Effect|Ref|Memo|Callback|Reducer|Context|LayoutEffect|EffectEvent|Transition|DeferredValue|Id|Optimistic|ActionState|SyncExternalStore|InsertionEffect|ImperativeHandle|DebugValue)|memo|createContext|Suspense|StrictMode|lazy|startTransition|Component|Fragment|createRef)$/;
 const RN_NAMES =
-  /^(View|Text|Image|ScrollView|FlatList|SectionList|Pressable|TextInput|StyleSheet|Modal|Switch|ActivityIndicator|KeyboardAvoidingView|Platform|Animated|AppState|BackHandler|Linking|Keyboard|Alert|Dimensions|PermissionsAndroid)$/;
+  /^(View|Text|Image|ScrollView|FlatList|SectionList|Pressable|TextInput|StyleSheet|Modal|Switch|ActivityIndicator|KeyboardAvoidingView|Platform|Animated|AppState|BackHandler|Linking|Keyboard|Alert|Dimensions|PermissionsAndroid|useAppState|useAnimatedValue|useWindowDimensions)$/;
 
 /** Turns an engine error into one or two plain sentences. */
 export function friendly(raw: string): string {

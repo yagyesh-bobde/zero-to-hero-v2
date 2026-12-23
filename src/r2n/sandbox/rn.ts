@@ -130,7 +130,10 @@ start(({ act }) => {
   };
   const Keyboard = {
     addListener: (name: string, fn: Listener) => on(`keyboard:${name}`, fn),
-    dismiss: () => phone.hideKeyboard(),
+    dismiss: () => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      phone.hideKeyboard();
+    },
     isVisible: () => state.keyboard > 0,
   };
   const Alert = {

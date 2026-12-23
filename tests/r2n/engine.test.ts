@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { spy } from '../../src/r2n/engine/driver';
 import { compile } from '../../src/r2n/engine/compile';
 import { runChecks, type RunSpec } from '../../src/r2n/engine/run';
 import { sandbox } from './harness';
@@ -102,4 +103,63 @@ describe('sandbox', () => {
     );
     expect(out).toEqual({ state: 'checked', passed: true, results: [{ name: 'rn', ok: true }] });
   });
+
+  const one = (run: RunSpec['checks'][number]['run']): RunSpec['checks'] => [{ name: 'it works', run }];
+  const passes = async (code: string, spec: RunSpec) => expect(await check(code, spec)).toEqual({ state: 'checked', passed: true, results: [{ name: 'it works', ok: true }] });
+
+  it('pretends focus, and finds a field by its label', () =>
+    passes(
+      `import { useRef, useState } from 'react';
+       export default function App() {
+         const box = useRef(null);
+         const [text, setText] = useState('');
+         const [log, setLog] = useState([]);
+         return <div>
+           <label>City <input ref={box} value={text} onChange={(e) => setText(e.target.value)} onFocus={() => setLog((l) => [...l, 'in'])} onBlur={() => setLog((l) => [...l, 'out'])} /></label>
+           <button onClick={() => box.current.focus()}>Go there</button>
+           <button onClick={() => box.current.blur()}>Leave</button>
+           <p>{log.join(' ')}</p>
+         </div>;
+       }`,
+      web(one(async (t) => {
+        await t.render();
+        await t.click('Go there');
+        t.expect((await t.focused()) === 'City', await t.focused());
+        await t.click('Leave');
+        t.expect((await t.text('p')) === 'in out', await t.text('p'));
+        await t.type('City', 'Oslo');
+        t.expect((await t.value('City')) === 'Oslo', await t.value('City'));
+      })),
+    ));
+
+  it('records a tap event in a spy, and keeps every part of console.error', () =>
+    passes(
+      `export default function App({ onTap }) { return <button onClick={(e) => { onTap(e); console.error('Failed', 404, 'x'); }}>Go</button>; }`,
+      web(one(async (t) => {
+        await t.render('App', { onTap: spy('tap') });
+        await t.click('Go');
+        t.expect(JSON.stringify(await t.calls('tap')) === '[["[event]"]]', JSON.stringify(await t.calls('tap')));
+        t.expect((await t.warnings()).includes('Failed 404 x'), (await t.warnings()).join());
+      })),
+    ));
+
+  it('sees a React Native Modal, and lets paddingTop beat padding in any order', () =>
+    passes(
+      `import { useState } from 'react';
+       import { Modal, Pressable, Text, View } from 'react-native';
+       export default function App() {
+         const [open, setOpen] = useState(false);
+         return <View testID="box" style={{ paddingTop: 70, padding: 20 }}>
+           <Pressable accessibilityRole="button" onPress={() => setOpen(true)}><Text>Open</Text></Pressable>
+           <Modal visible={open}><Text>Inside</Text></Modal>
+         </View>;
+       }`,
+      { env: 'rn', checks: one(async (t) => {
+        await t.render();
+        t.expect((await t.style('[data-testid=box]', 'padding-top')) === '70px', await t.style('[data-testid=box]', 'padding-top'));
+        t.expect((await t.style('[data-testid=box]', 'padding-left')) === '20px', 'left');
+        await t.click('Open');
+        t.expect((await t.text()).includes('Inside'), await t.text());
+      }) },
+    ));
 });

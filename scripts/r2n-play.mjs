@@ -4,6 +4,7 @@
  *
  *   node scripts/r2n-play.mjs --only react/render,rn/touch      some lessons
  *   node scripts/r2n-play.mjs --part ios                        one part
+ *   --base URL                                                  play another copy, like the live site
  *   --size phone|laptop   --theme light|dark   --shots dir      default: phone dark, no pictures
  *
  * Pictures: <lesson>-<step>-a.png when opened, -b.png when solved.
@@ -15,7 +16,9 @@ const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
   return i < 0 ? fallback : process.argv[i + 1];
 };
-const base = arg('base', 'http://localhost:5199');
+// Lessons (with their answers) are read from the dev server, also when playing a built copy.
+const source = arg('source', 'http://localhost:5199');
+const base = arg('base', source);
 const size = arg('size', 'phone');
 const theme = arg('theme', size === 'phone' ? 'dark' : 'light');
 const shots = arg('shots');
@@ -25,11 +28,15 @@ if (shots) mkdirSync(shots, { recursive: true });
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport, colorScheme: theme, reducedMotion: 'reduce', hasTouch: size === 'phone' });
 const setup = await context.newPage();
-await setup.goto(`${base}/react-to-native`);
+await setup.goto(`${source}/react-to-native`);
 const all = await setup.evaluate(async () => (await import('/src/r2n/curriculum.ts')).lessons.map((l) => ({ key: l.key, part: l.part })));
 const only = arg('only')?.split(',');
 const part = arg('part');
 const queue = all.filter((l) => (!only || only.includes(l.key)) && (!part || l.part === part)).map((l) => l.key);
+const lessons = {};
+for (const key of queue) {
+  lessons[key] = await setup.evaluate(async (k) => JSON.parse(JSON.stringify((await import(`/src/r2n/lessons/${k}.tsx`)).lesson)), key);
+}
 await setup.close();
 
 const problems = [];
@@ -47,10 +54,7 @@ async function play(key) {
   page.on('pageerror', (e) => say(at, `error: ${e.message.slice(0, 240)}`));
   await page.clock.install();
   await page.goto(`${base}/react-to-native#/${key}/1`);
-  const lesson = await page.evaluate(async (k) => {
-    const { lesson } = await import(`/src/r2n/lessons/${k}.tsx`);
-    return JSON.parse(JSON.stringify(lesson));
-  }, key);
+  const lesson = lessons[key];
   const main = page.locator('main');
   const settle = async () => {
     await main.locator('h1').waitFor();
@@ -58,7 +62,7 @@ async function play(key) {
   };
   const isDone = (n) => page.evaluate(([k, s]) => (JSON.parse(localStorage.getItem('react-to-native:v1:done') ?? '{}')[k] ?? []).includes(s), [key, n]);
   const check = async (n, tag) => {
-    const wide = await page.evaluate(() => {
+    const wide = await page.evaluate((solved) => {
       const over = document.documentElement.scrollWidth - innerWidth;
       if (over > 0) return `page scrolls sideways by ${over}px`;
       // Something cut off inside a box that can't scroll.
@@ -66,10 +70,26 @@ async function play(key) {
         const r = el.getBoundingClientRect();
         if (r.width && r.right > innerWidth + 1 && !el.closest('.overflow-auto,.overflow-x-auto,.sr-only,[inert],pre,svg,.r2n-editor')) return `<${el.tagName.toLowerCase()}> "${(el.textContent ?? '').slice(0, 40)}" sticks out ${Math.round(r.right - innerWidth)}px`;
       }
+      const words = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+      for (let node = words.nextNode(); node; node = words.nextNode()) {
+        if (/`|\*\*/.test(node.data) && !node.parentElement.closest('pre,code,.font-mono,[data-verbatim],.r2n-editor,.cm-editor,textarea')) return `raw marks: "${node.data.slice(0, 60)}"`;
+      }
+      for (const input of document.querySelectorAll('main [role=region] input')) {
+        if (input.scrollWidth > input.clientWidth + 2) return `gap cut off: "${input.value || input.placeholder}"`;
+      }
+      // Some starters crash on purpose, so this only counts once the answer is in.
+      if (solved && document.querySelector('main').textContent.includes('The preview stopped')) return 'the preview stopped';
       return null;
-    });
+    }, tag === 'b');
     if (wide) say(at, wide);
-    if (shots) await page.screenshot({ path: `${shots}/${key.replace('/', '-')}-${n}-${tag}.png`, fullPage: true });
+    if (shots) {
+      // A window as tall as the page: browsers don't draw a preview that is out of sight.
+      const tall = await page.evaluate(() => document.documentElement.scrollHeight);
+      await page.setViewportSize({ width: viewport.width, height: Math.max(viewport.height, tall) });
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: `${shots}/${key.replace('/', '-')}-${n}-${tag}.png` });
+      await page.setViewportSize(viewport);
+    }
   };
   const text = (rich) => rich.replace(/[`]|\*\*/g, '');
   const answer = async (questions) => {

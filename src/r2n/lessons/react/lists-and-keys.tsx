@@ -85,9 +85,6 @@ function Watch({ done }: WatchProps) {
   );
 }
 
-/** The checks type into fields. Without this, browsers log a warning when the hidden page takes focus. */
-const NO_FOCUS = 'HTMLElement.prototype.focus = () => undefined;';
-
 const DOGS: Record<string, string> = { 1: 'Rex', 2: 'Bella', 3: 'Max' };
 const AFTER = { 'Rex goes home': ['2'], 'The order flips': ['2', '1'], 'Max arrives first': ['3', '1', '2'] } as const;
 
@@ -274,7 +271,7 @@ export default function Trip() {
       wrong: { row: 'index', fresh: 'trip' },
       run: {
         env: 'web',
-        support: `${NO_FOCUS}
+        support: `
 const firstStops = [{ id: 11, name: 'Lake' }, { id: 12, name: 'Castle' }, { id: 13, name: 'Beach' }];
 function Note({ label }) {
   const [text, setText] = React.useState('');
@@ -381,7 +378,6 @@ export default Race;`,
       ],
       run: {
         env: 'web',
-        support: NO_FOCUS,
         preview: `
 const people = [{ id: 7, name: 'Sam' }, { id: 3, name: 'Mia' }, { id: 9, name: 'Sam' }];
 function Preview() {

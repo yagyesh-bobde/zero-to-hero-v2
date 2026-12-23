@@ -110,7 +110,7 @@ export function Preview({ runner, spec }: { runner: ReturnType<typeof useRunner>
           style={{ height: phone ? 440 : Math.min(420, Math.max(110, height)) }}
         />
         {blank && !crash && (
-          <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-soft">Your code shows up here once it is complete.</p>
+          <p className={cn('absolute inset-0 grid place-items-center p-6 text-center text-sm text-soft', phone && 'mx-auto max-w-[250px]')}>Your code shows up here once it is complete.</p>
         )}
         {crash && (
           <div className="absolute inset-0 grid place-items-center overflow-auto bg-card/95 p-4 text-center text-sm">

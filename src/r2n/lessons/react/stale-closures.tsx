@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { spy, type Driver } from '../../engine/driver';
+import { spy } from '../../engine/driver';
 import { Btn, Phone, Row, Side } from '../../kit';
 import { choice, codeStep, type CodeViewProps, type Lesson, type WatchProps } from '../../types';
 
@@ -78,13 +78,6 @@ function RunView({ values, index, isLast }: CodeViewProps<{ event: string; laps:
     </Phone>
   );
 }
-
-/**
- * Chrome logs a policy message when code moves the cursor inside the hidden checks page.
- * So the fields only note that they were asked for it, in `data-cursor`.
- */
-const watchCursor = (t: Driver) =>
-  t.eval("document.querySelectorAll('input').forEach((el) => { el.focus = () => { el.dataset.cursor = 'yes'; }; })");
 
 export const lesson: Lesson = {
   id: 'stale-closures',
@@ -275,7 +268,6 @@ function Preview() {
             name: 'It saves the newest text',
             run: async (t) => {
               await t.render('default', { onSave: spy('save') });
-              await watchCursor(t);
               await t.type('Once upon a time', 'A cat');
               await t.advance(5000);
               const saved = (await t.calls('save')).map((args) => args[0]);
@@ -288,7 +280,6 @@ function Preview() {
             name: 'It also saves while someone keeps typing',
             run: async (t) => {
               await t.render('default', { onSave: spy('save') });
-              await watchCursor(t);
               for (const text of ['A', 'A d', 'A dog']) {
                 await t.type('Once upon a time', text);
                 await t.advance(2000);

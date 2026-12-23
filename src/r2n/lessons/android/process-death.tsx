@@ -1,21 +1,10 @@
 import { useState } from 'react';
-import { spy, type Driver } from '../../engine/driver';
+import { spy } from '../../engine/driver';
 import { Btn, cn, Item, Note, Phone, Rich, Row, Side, Sides, Toggle } from '../../kit';
 import { choice, codeStep, type Lesson, type WatchProps } from '../../types';
 
 type Where = 'app' | 'away' | 'killed';
 const DRAFT = 'The tap in the kitchen is dripping';
-
-/** Types into a field without focusing it. The hidden sandbox may not take the focus. */
-async function typeInto(t: Driver, label: string, text: string) {
-  await t.value(label);
-  await t.eval(`(() => {
-    const field = document.querySelector('[aria-label="${label}"]');
-    const kind = field instanceof HTMLTextAreaElement ? HTMLTextAreaElement : HTMLInputElement;
-    Object.getOwnPropertyDescriptor(kind.prototype, 'value').set.call(field, ${JSON.stringify(text)});
-    field.dispatchEvent(new Event('input', { bubbles: true }));
-  })()`);
-}
 
 function Shelf({ name, sub, value, dead }: { name: string; sub: string; value: string; dead?: boolean }) {
   return (
@@ -503,7 +492,7 @@ export default function ReportScreen({ onSend }) {
             name: 'What you type is saved to disk',
             run: async (t) => {
               await t.render('default', { onSend: spy('send') });
-              await typeInto(t, 'What happened', 'Lamp is broken');
+              await t.type('What happened', 'Lamp is broken');
               await t.advance(1000);
               await t.eval(`phone.setAppState('background')`);
               await t.advance(0);
@@ -526,7 +515,7 @@ export default function ReportScreen({ onSend }) {
             name: 'Send gives the text to onSend, and empties the field',
             run: async (t) => {
               await t.render('default', { onSend: spy('send') });
-              await typeInto(t, 'What happened', 'Lamp is broken');
+              await t.type('What happened', 'Lamp is broken');
               await t.click('Send');
               const calls = await t.calls('send');
               t.expect(calls.length === 1, `\`onSend\` was called ${calls.length} times. It should be called once.`);
@@ -539,7 +528,7 @@ export default function ReportScreen({ onSend }) {
             name: 'A sent text doesn’t come back',
             run: async (t) => {
               await t.render('default', { onSend: spy('send') });
-              await typeInto(t, 'What happened', 'Lamp is broken');
+              await t.type('What happened', 'Lamp is broken');
               await t.advance(1000);
               await t.click('Send');
               await t.advance(1000);

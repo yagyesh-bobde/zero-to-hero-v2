@@ -32,7 +32,7 @@ export function Code({ step, onDone }: StepProps<CodeStep>) {
 
   const player = (
     <Card className="overflow-hidden">
-      <FileBar file={step.file} right={<span className="ml-auto text-[13px] text-soft tabular-nums">Step {at + 1} of {frames.length}</span>} />
+      <FileBar file={step.file} right={<span className="ml-auto shrink-0 text-[13px] whitespace-nowrap text-soft tabular-nums">Step {at + 1} of {frames.length}</span>} />
       <div className="grid gap-3 border-b p-4">
         <p aria-live="polite" className="min-h-[3.2em] text-[16px] sm:min-h-[3.2em]">
           <Rich>{frame.say}</Rich>

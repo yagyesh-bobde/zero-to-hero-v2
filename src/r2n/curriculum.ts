@@ -32,7 +32,7 @@ export const parts: Part[] = [
         title: 'Talking to the outside',
         lessons: [
           { id: 'effects', title: 'Effects and cleanup', blurb: 'Start something, then always stop it.', minutes: 12 },
-          { id: 'no-effect', title: 'When you don’t need an effect', blurb: 'The most common mistake in agent-written React.', minutes: 11 },
+          { id: 'no-effect', title: 'When you don’t need an effect', blurb: 'A plain line or a tap handler is often enough.', minutes: 11 },
           { id: 'refs', title: 'Refs', blurb: 'A box React doesn’t watch.', minutes: 10 },
           { id: 'stale-closures', title: 'Stale closures', blurb: 'A function that remembers an old world.', minutes: 12 },
           { id: 'fetch-races', title: 'Race conditions when fetching', blurb: 'The slow answer that arrives last and wins.', minutes: 12 },

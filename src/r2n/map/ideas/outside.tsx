@@ -24,9 +24,9 @@ export const ideas: Idea[] = [
     what: 'A small piece of your app that sits between the app icons. People read it without opening anything.',
     use: 'A beach app shows when the tide is low enough to walk to the island.',
     android: { since: 'Any version', effort: 'library' },
-    ios: { since: 'Any version', effort: 'library', note: 'The library makes the separate program for you.' },
+    ios: { since: 'Any version', effort: 'library', note: 'The library makes the separate program for you. `voltra` and `expo-widgets` need iOS 16.4.' },
     how: '`voltra` draws widgets for both from JSX. `react-native-android-widget` is for Android only. In an Expo project, `expo-widgets` does both.',
-    trap: 'It is a picture that gets swapped now and then, not a running screen. iOS often gives a widget 40 to 70 updates a day. Android’s own timer waits at least 30 minutes between two updates.',
+    trap: 'It is a picture that gets swapped now and then, not a running screen. On iOS, a widget people look at a lot gets about 40 to 70 updates a day. Android’s own timer waits at least 30 minutes between two updates.',
     makers: 'The size of the grid is different from phone to phone, so a widget must look good a bit smaller and a bit bigger.',
     docs: [
       { title: 'Android docs: app widgets', url: 'https://developer.android.com/develop/ui/views/appwidgets/overview' },
@@ -67,7 +67,7 @@ export const ideas: Idea[] = [
     android: { since: 'Any version', effort: 'library', note: 'Real checkboxes and switches came with Android 12.' },
     ios: { since: 'iOS 17', effort: 'library', note: 'Before iOS 17, a tap could only open the app.' },
     how: '`react-native-android-widget` calls your JS function when somebody taps. In an Expo project, `expo-widgets` has buttons for both platforms.',
-    trap: 'Only taps work. No typing, no dragging, no sideways swipe. On a locked iPhone the buttons wait until the person unlocks it.',
+    trap: 'Only taps work, and on Android also scrolling up and down. No typing, no dragging, no sideways swipe. On a locked iPhone the buttons do nothing until the person unlocks it.',
     docs: [
       { title: 'Apple docs: interactive widgets', url: 'https://developer.apple.com/documentation/widgetkit/adding-interactivity-to-widgets-and-live-activities' },
       { title: 'Android docs: kinds of widgets', url: 'https://developer.android.com/develop/ui/views/appwidgets/overview' },
@@ -113,12 +113,12 @@ export const ideas: Idea[] = [
     name: 'Widget on the lock screen',
     what: 'A tiny widget under the clock. People see it each time they look at the phone, before they unlock it.',
     use: 'A bus app shows how many minutes are left, so you know if you must run.',
-    android: { since: 'Android 16', effort: 'library', note: 'Only on some phones and tablets. It is your normal widget in a second place.' },
+    android: { since: 'Android 16', effort: 'library', note: 'Only on some phones and tablets. It is your normal widget, on a page next to the lock screen.' },
     ios: { since: 'iOS 16', effort: 'library', note: 'On iPad from iPadOS 17.' },
     how: 'iOS: make a small widget of the **accessory** kind with `voltra`, or with `expo-widgets` in an Expo project. Android: any widget you have can go there.',
     trap: 'iOS removes most colours, so think in one colour. And anybody who picks up the phone can read it: no bank balance, no private messages.',
     makers: 'Each Android maker decides if its phones have this, and when it shows, for example only while charging.',
-    unsure: 'Google wrote that phones get this in the first update after Android 16. We found no official list of phones that really have it.',
+    unsure: 'Google planned this for the first update after Android 16. News sites say Pixel phones got it with the second one, in December 2025. We found no official list of phones that have it.',
     docs: [
       { title: 'Apple docs: accessory widgets', url: 'https://developer.apple.com/documentation/widgetkit/creating-accessory-widgets-and-watch-complications' },
       { title: 'Android blog: widgets on the lock screen', url: 'https://android-developers.googleblog.com/2025/03/widgets-on-lock-screen-faq.html' },
@@ -166,7 +166,7 @@ export const ideas: Idea[] = [
     what: 'One card that keeps itself up to date while something is going on. On an unlocked phone it shrinks to a pill at the top.',
     use: 'A pizza place shows the rider coming closer, from the oven to your door.',
     android: { since: 'Android 16', effort: 'library', note: 'Called **Live Updates**: a notification with a small chip next to the clock. It has its own card under “Notifications”.' },
-    ios: { since: 'iOS 16.1', effort: 'library', note: 'Called a **Live Activity**. The pill needs an iPhone with a Dynamic Island.' },
+    ios: { since: 'iOS 16.1', effort: 'library', note: 'Called a **Live Activity**. The pill needs an iPhone with a Dynamic Island. `voltra` and `expo-widgets` need iOS 16.4.' },
     how: '`voltra` does both from JSX: Live Activities on iOS and Live Updates on Android. In an Expo project, `expo-widgets` does the iOS part.',
     trap: 'Only for things with a clear start and end. iOS stops it after 8 hours. The card can’t use the internet itself: your app or a push must send each change.',
     makers: 'Phone makers may add their own rules for which Android notifications become a Live Update.',
@@ -274,7 +274,7 @@ export const ideas: Idea[] = [
     gap: 'Android has the same idea in Quick Settings. It has its own card on this map.',
     ios: { since: 'iOS 18', effort: 'target', note: 'It lives in the same small program as your widgets.' },
     how: 'A `ControlWidget` in Swift plus an **app intent** that does the work. In an Expo project, `@bacons/apple-targets` makes the place for that code. `react-native-quick-settings-tile` (0.1) makes a button that only opens a link into your app.',
-    trap: 'People must add it themselves. It is one icon and a few words, not your own drawing. It can be used on a locked phone, so ask for Face ID before anything risky.',
+    trap: 'People must add it themselves. It shows one simple icon and a few words, not a free drawing. It can be used on a locked phone, so ask for Face ID before anything risky.',
     docs: [
       { title: 'Apple docs: creating controls', url: 'https://developer.apple.com/documentation/widgetkit/creating-controls-to-perform-actions-across-the-system' },
       { title: 'Apple docs: ControlWidget', url: 'https://developer.apple.com/documentation/swiftui/controlwidget' },
@@ -335,7 +335,7 @@ export const ideas: Idea[] = [
     use: 'A recipe box: see a cake on any website, press Share, and it is saved with the shopping list.',
     android: { since: 'Any version', effort: 'library', note: 'Sharing opens your real app.' },
     ios: { since: 'Any version', effort: 'library', note: 'Runs as a separate small program, a **share extension**.' },
-    how: 'All need Expo modules: `expo-share-intent` or `expo-sharing` for both platforms, `expo-share-extension` for your own iOS screen. `react-native-share-menu` had its last release in 2023.',
+    how: 'All need Expo modules: `expo-share-intent` or `expo-sharing` (this part is still an experiment) for both platforms, `expo-share-extension` for your own iOS screen. `react-native-share-menu` had its last release in 2022.',
     trap: 'On iOS some libraries jump straight into your app. Apple does not officially support that, says the Expo page, and it may stop working. Ask only for the kinds of files you can really use.',
     docs: [
       { title: 'Android docs: receive shared data', url: 'https://developer.android.com/training/sharing/receive' },
@@ -386,7 +386,7 @@ export const ideas: Idea[] = [
     name: 'People at the top of the share menu',
     what: 'Not only your app, but the exact person or group in it. One tap and the photo is in the right chat.',
     use: 'A family photo album: “Grandma” stands first in the row, with her face.',
-    android: { since: 'Android 10', effort: 'native', note: 'Called **Direct Share**.' },
+    android: { since: 'Any version', effort: 'native', note: 'Called **Direct Share**. Works best from Android 10.' },
     ios: { since: 'Any version', effort: 'target', note: 'Made for messaging apps. You need a share extension first.' },
     how: 'Android: tell the system about your chats with `ShortcutManagerCompat`. iOS: hand over an `INSendMessageIntent` each time somebody sends or gets a message.',
     trap: 'You suggest, the phone decides. It picks who is shown and in which order. Old chats count as stale on Android after 30 quiet days.',
@@ -404,7 +404,7 @@ export const ideas: Idea[] = [
       draw: (beat) => (
         <>
           <Phone os="android" view="bottom" cx={98}>
-                        <Sheet show={beat < 3} y={148}>
+            <Sheet show={beat < 3} y={148}>
               {[0, 1, 2].map((i) => (
                 <circle key={i} cx={24 + i * 36} cy={174} r={13} fill={C.line} opacity={0.6} />
               ))}
@@ -567,13 +567,14 @@ export const ideas: Idea[] = [
     use: 'A shopping list: “Put everything for pancakes on my list”, and the list is filled.',
     android: { since: 'Android 16', effort: 'native', note: 'Called **AppFunctions**. Still an experiment.' },
     ios: { since: 'iOS 18', effort: 'native', note: 'App intents with a **schema**: a kind of action that Apple already knows, like “create a note”.' },
-    how: 'Android: Kotlin functions with a good description. iOS: Swift app intents. `expo-app-functions` (0.1) and `expo-app-intents` (alpha) connect them to JS in Expo projects.',
-    trap: 'Too early to build a business on. Gemini only uses your functions after Google lets your app into a preview. And the AI can get it wrong: ask before you delete or pay.',
+    how: 'Android: Kotlin functions with a good description. In an Expo SDK 58 project, `expo-app-functions` (0.1, very new) writes that Kotlin from your TypeScript. iOS: Swift app intents. `expo-app-intents` (alpha) passes them on to your JS.',
+    trap: 'Too early to build a business on. Gemini only uses your functions after Google lets your app into a preview. In a store app, Siri’s AI only knows actions that fit an Apple schema. And the AI can get it wrong: ask before you delete or pay.',
     unsure: 'Apple’s page does not say on which iPhones, in which languages and from which iOS version Siri really uses each schema.',
     docs: [
       { title: 'Android docs: AppFunctions', url: 'https://developer.android.com/ai/appfunctions' },
       { title: 'Apple docs: Apple Intelligence and Siri AI', url: 'https://developer.apple.com/documentation/appintents/apple-intelligence-and-siri-ai' },
       { title: 'Apple docs: app schema domains', url: 'https://developer.apple.com/documentation/appintents/app-schema-domains' },
+      { title: 'Apple docs: Siri AI preview', url: 'https://developer.apple.com/documentation/appintents/siri-ai-developer-preview' },
       { title: 'expo-app-functions', url: 'https://github.com/uday8373/expo-app-functions' },
     ],
     lesson: 'possible/app-intents',
@@ -863,7 +864,7 @@ export const ideas: Idea[] = [
     what: 'Your app brings a Safari extension: a little helper that can read and change the web pages people visit.',
     use: 'An allergy app marks “nuts” and “milk” in red on every recipe site.',
     android: false,
-    gap: 'We found nothing like it on Android. Inside your own app, a web view can change the pages it shows.',
+    gap: 'Chrome on Android phones has no extensions. Firefox has them, but people get them from Mozilla’s add-on site, not with your app.',
     ios: { since: 'Any version', effort: 'target' },
     how: 'It is written in JavaScript, HTML and CSS, like an extension for a desktop browser. In an Expo project, `@bacons/apple-targets` can add it to your app.',
     trap: 'People must switch it on and say yes for each website, or for all. Ask for as few websites as you can: Apple checks that. It is not React Native code.',
@@ -927,7 +928,7 @@ export const ideas: Idea[] = [
     android: { since: 'Any version', effort: 'native', note: 'Called a **documents provider**.' },
     ios: { since: 'Any version', effort: 'native', note: 'Two lines in `Info.plist` are enough for files that are on the phone.' },
     how: 'iOS: set `UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace`. Android: a `DocumentsProvider` class in Kotlin. Files from your server also need a **File Provider extension** on iOS.',
-    trap: 'On iOS people then see, rename and delete everything in your `Documents` folder. Keep your database and other private files somewhere else before you switch it on.',
+    trap: 'On iOS, people and other apps can then open and change everything in your `Documents` folder. Keep your database and other private files somewhere else before you switch it on.',
     docs: [
       { title: 'Apple docs: File Provider, and sharing local files', url: 'https://developer.apple.com/documentation/fileprovider' },
       { title: 'Android docs: custom document provider', url: 'https://developer.android.com/guide/topics/providers/create-document-provider' },
@@ -997,13 +998,14 @@ export const ideas: Idea[] = [
     name: 'Show who is calling, or block it',
     what: 'An unknown number rings, and your app tells the phone whose number it is. Or it stops a spam call.',
     use: 'A vet’s app: when the clinic calls about your cat, you see “Vet” and not a strange number.',
-    android: { since: 'Android 10', effort: 'native', note: 'You decide while the phone waits, and have 5 seconds.' },
+    android: { since: 'Android 10', effort: 'native', note: 'You have 5 seconds to say “block it” or “let it ring”. The name shows on a screen your app opens.' },
     ios: { since: 'Any version', effort: 'target', note: 'You hand over a list of numbers before anybody calls.' },
     how: 'Android: a `CallScreeningService` in Kotlin. iOS: a **Call Directory extension** in Swift. In an Expo project, `@bacons/apple-targets` can make the empty iOS part.',
-    trap: 'People must choose your app for this, and Android allows only one such app at a time. On iOS you can’t ask your server during a call. Block only numbers that are surely spam.',
+    trap: 'People must choose your app for this, and Android allows only one such app at a time. On iOS your list is fixed before the call. Asking your server live is a different extension, from iOS 18, and Apple must say yes. Block only numbers that are surely spam.',
     docs: [
       { title: 'Android reference: CallScreeningService', url: 'https://developer.android.com/reference/android/telecom/CallScreeningService' },
       { title: 'Apple docs: identifying and blocking calls', url: 'https://developer.apple.com/documentation/callkit/identifying-and-blocking-calls' },
+      { title: 'Apple docs: Live Caller ID Lookup', url: 'https://developer.apple.com/documentation/identitylookup/getting-up-to-date-calling-and-blocking-information-for-your-app' },
       { title: 'Android reference: the call screening role', url: 'https://developer.android.com/reference/android/app/role/RoleManager#ROLE_CALL_SCREENING' },
     ],
     words: 'CallScreeningService CXCallDirectoryProvider CallKit spam blocker phone number Live Caller ID Lookup',

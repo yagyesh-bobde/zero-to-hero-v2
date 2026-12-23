@@ -334,7 +334,7 @@ export default function Water() {
     {
       kind: 'fill',
       title: 'Fill the gaps',
-      intro: 'A treasure game shows a dark cave. Around the finger there is a round light, **60 dots** in every direction. The light must be **solid**, so nobody can look through it. This is shader code (SkSL), not JavaScript. The picture shows what you type.',
+      intro: 'A treasure game shows a dark cave. Around the finger there is a round light. From the finger to its edge it is **60**, in the same units as a `width`. The light must be **solid**, so nobody can look through it. This is shader code (SkSL), not JavaScript. The picture shows what you type.',
       file: 'torch.sksl',
       lang: 'js',
       code: `
@@ -363,30 +363,32 @@ vec4 main([[kind]] pos) {
         },
         size: {
           answer: '60.0',
-          alts: ['60', '60.'],
+          alts: ['60', '60.', '60.00'],
           hint: 'The text above says how far the light reaches. In shaders we write numbers with a point, like `25.0`.',
-          say: (v) => (/^(30|30\.0|120|120\.0)$/.test(v) ? '`far` is measured from the middle to the edge, so take the number as it is.' : undefined),
+          say: (v) => (/^(30|30\.0|120|120\.0)$/.test(v) ? '`far` is measured from the middle to the edge, so take the number as it is.' : /[a-z%]/i.test(v) ? 'Only the number. A shader doesn’t know `px` or other units.' : undefined),
         },
         solid: {
           answer: '1.0',
-          alts: ['1', '1.'],
+          alts: ['1', '1.', '1.00'],
           hint: 'The fourth number says how solid the colour is. 0.0 is like clean glass. What is the other end?',
-          say: (v) => (/^(100|255)(\.0?)?$/.test(v) ? 'In a shader these numbers go from 0 to 1, not to 100 or 255.' : /^0(\.0?)?$/.test(v) ? 'With 0 you look straight through it, and there is no light.' : undefined),
+          say: (v) => (/^(100|255)(\.0?)?$/.test(v) ? 'In a shader these numbers go from 0 to 1, not to 100 or 255.' : /^0(\.0?)?$/.test(v) ? '0 means: not solid at all. You want the opposite.' : undefined),
         },
       },
       wrong: { kind: 'float', from: 'pos', size: '6.0', solid: '0.0' },
       View: Torch,
       passed: 'You wrote a shader. In the app, a gesture puts the finger into a shared value, and that goes in as the uniform `finger`.',
-      simulated: 'Your browser draws this with JavaScript, in big dots. The words are the real ones from SkSL.',
+      simulated: 'Your browser draws this with JavaScript, in big dots. The words are the real ones from SkSL. If you ever want a colour that is half see-through, Skia also wants its red, green and blue made smaller by the same amount.',
     },
     {
       kind: 'write',
       title: 'Now write it yourself',
-      task: 'Write a shader in JavaScript: a drop falls into a pool, and a **ring** grows. `dot(x, y, time)` runs for every dot. All three numbers go from 0 to 1, and the middle is at `0.5, 0.5`. Work out how far the dot is from the middle. If that is **less than 0.05 away from `time`**, the dot is on the ring: return white, `[1, 1, 1]`. Every other dot is water: return `[0, 0.3, 0.6]`. Then look at the preview.',
+      task: 'A drop falls into a pool, and a **ring** grows. Write it as a shader, but in JavaScript. `dot` runs for every dot, like `main`. `x`, `y` and `time` go from 0 to 1, and the middle is `0.5, 0.5`. How far is this dot from the middle? If that is **less than 0.05 away from `time`**, return white: `[1, 1, 1]`. If not, return water: `[0, 0.3, 0.6]`.',
       file: 'dot.js',
       starter: `export default function dot(x, y, time) {
-  // 1. how far is this dot from the middle (0.5, 0.5)?
-  // 2. is that nearly the same as time?
+  // 1. How far from the middle?
+  // Math.hypot(sideways, down)
+  // 2. Is that nearly time?
+  // Math.abs(-3) is 3
   return [0, 0.3, 0.6];
 }
 `,
@@ -442,7 +444,7 @@ export default dot;`,
 const SIZE = 48;
 function paint(canvas, time) {
   const context = canvas && canvas.getContext ? canvas.getContext('2d') : null;
-  if (!context || typeof dot !== 'function') return 'Your picture comes here.';
+  if (!context || typeof dot !== 'function') return 'Your picture comes here. The function must be called dot.';
   const image = context.createImageData(SIZE, SIZE);
   let bad = '';
   for (let i = 0; i < SIZE * SIZE; i += 1) {
@@ -482,7 +484,10 @@ const kindOf = (color) => {
   const same = (want) => want.every((part, i) => Math.abs(part - color[i]) < 0.01);
   return same([1, 1, 1]) ? 'white' : same([0, 0.3, 0.6]) ? 'water' : 'the colour [' + color.join(', ') + ']';
 };
-const look = (x, y, time) => kindOf(dot(x, y, time));`,
+const look = (x, y, time) => {
+  if (typeof dot !== 'function') throw new Error('We can’t find your function. Keep the name dot: export default function dot(x, y, time)');
+  return kindOf(dot(x, y, time));
+};`,
         checks: [
           {
             name: 'The ring is white',

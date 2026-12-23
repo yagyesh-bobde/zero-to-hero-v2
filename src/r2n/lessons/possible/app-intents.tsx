@@ -22,7 +22,7 @@ const WAYS: { id: Way; name: string; icon: typeof Mic }[] = [
 ];
 const FOUND: Record<Way, string> = {
   siri: 'Siri hears the phrase and finds the action',
-  search: 'Search finds the action by its title',
+  search: 'Search finds the app, and shows its action too',
   button: 'The owner chose this action for the button',
   android: 'Android reads the list of shortcuts',
 };
@@ -168,17 +168,33 @@ const ITEM = 'Milk';
 const clean = (text: string) => noComments(text);
 const intentOf = (text: string) => blockOf(clean(text), /struct\s+ReadLastPage\s*:[^{]*\bAppIntent\b[^{]*/);
 const performOf = (text: string) => blockOf(intentOf(text) ?? '', /func\s+perform\s*\(\s*\)[^{]*/);
-const NOT_IN = /guard\s+[\w.]*isSignedIn(?:\s*==\s*true)?\s+else\s*|if\s+(?:![\w.]*isSignedIn|[\w.]*isSignedIn\s*==\s*false)\s*/;
-/** What runs when nobody is signed in. */
-function signedOut(body: string): string | null {
-  const early = blockOf(body, NOT_IN);
-  if (early !== null) return early;
-  const yes = /if\s+[\w.]*isSignedIn(?:\s*==\s*true)?\s*(?=\{)/.exec(body);
-  if (!yes) return null;
-  const inside = blockOf(body, /if\s+[\w.]*isSignedIn(?:\s*==\s*true)?\s*/) ?? '';
-  if (!/lastPage/.test(inside)) return null;
+/** The login check in one shape: no extra brackets, no helper variable, no `== true`. */
+function plainLogin(body: string): string {
+  let out = body.replace(/[\w.]*\bisSignedIn\b/g, 'isSignedIn');
+  const saved = /(?:let|var)\s+(\w+)\s*(?::\s*Bool\s*)?=\s*(!?)\s*isSignedIn[^\n;]*/.exec(out);
+  if (saved && saved[1] !== 'isSignedIn') out = out.replace(saved[0], '').replace(new RegExp(`\\b${saved[1]}\\b`, 'g'), `${saved[2]}isSignedIn`);
+  for (let before = ''; before !== out; ) {
+    before = out;
+    out = out
+      .replace(/\(\s*(!*\s*isSignedIn(?:\s*[=!]=\s*(?:true|false))?)\s*\)/g, ' $1 ')
+      .replace(/isSignedIn\s*(?:==\s*true|!=\s*false)\b/g, 'isSignedIn')
+      .replace(/isSignedIn\s*(?:==\s*false|!=\s*true)\b/g, '!isSignedIn')
+      .replace(/!\s*!\s*/g, '');
+  }
+  return out.replace(/!\s*isSignedIn/g, '!isSignedIn');
+}
+/** What runs when nobody is signed in. `swapped`: the check is the wrong way round. `unclear`: we can’t read it. */
+function signedOut(source: string): { runs: string } | 'swapped' | 'unclear' {
+  const body = plainLogin(source);
+  const early = blockOf(body, /guard\s+isSignedIn\s+else\s*|if\s+!isSignedIn\s*(?=\{)/);
+  if (early !== null) return { runs: early };
+  if (/guard\s+!isSignedIn\s+else/.test(body)) return 'swapped';
+  const yes = /if\s+isSignedIn\s*(?=\{)/.exec(body);
+  if (!yes) return 'unclear';
+  const inside = blockOf(body, /if\s+isSignedIn\s*(?=\{)/) ?? '';
+  if (!/lastPage/.test(inside)) return 'swapped';
   const rest = body.slice(yes.index).split(inside).slice(1).join(inside).replace(/^\s*\}/, '');
-  return blockOf(rest, /^\s*else\s*/) ?? rest;
+  return { runs: blockOf(rest, /^\s*else\s*/) ?? rest };
 }
 const SHAPE = 'It is an app intent with a title';
 const LOCK = 'It needs an unlocked phone';
@@ -240,7 +256,7 @@ struct AddToList: AppIntent {
           { at: '@available', say: 'App intents exist since iOS 16. React Native 0.89 also runs on iOS 15.1, so this line says: only use this on iOS 16 or later.', vars: { 'app on screen': 'no' } },
           {
             at: 'static let title',
-            say: siri ? 'Someone says “Add to my list in Full Fridge”. The phone finds this action. **Title** is the name that people see.' : 'Someone made a shortcut in Apple’s Shortcuts app. They picked this action by its **title**.',
+            say: siri ? 'Someone says “Add to my list in Full Fridge”. A second small piece ties that phrase to this action. You see it in step 4. **Title** is the name that people see.' : 'Someone made a shortcut in Apple’s Shortcuts app. They picked this action by its **title**.',
             vars: { 'app on screen': 'no', item: siri ? 'not known' : `${ITEM} (typed before)` },
           },
           {
@@ -275,7 +291,7 @@ struct AddToList: AppIntent {
       ),
       more: {
         title: 'And my JavaScript?',
-        body: 'It may not be running, so you have three choices. **1.** Swift does all the work, like here. It reads a list that both sides can reach. **2.** The intent opens your app with a link, and your JavaScript handles it as below. From iOS 18 Apple has `OpenURLIntent` for this, and it needs universal links. **3.** The library `expo-app-intents` keeps each action in a queue until your JavaScript is awake. It is still an alpha, so it changes often. It needs the `expo` package, and you still write the intents in Swift.',
+        body: 'It may not be running, so you have three choices. **1.** Swift does all the work, like here. It reads a list that both sides can reach. **2.** The intent opens your app with a link, and your JavaScript handles it as below. From iOS 18 Apple has `OpenURLIntent` for this, and it needs universal links. **3.** The library `expo-app-intents` keeps each action in a queue until your JavaScript is awake. It is still an alpha, so it changes often. It needs the `expo` package, and Expo’s newest version (58) is made for React Native 0.88, not for 0.89. You still write the intents in Swift.',
         lang: 'js',
         code: `// The app was closed, and the link started it
 const first = await Linking.getInitialURL();
@@ -306,7 +322,7 @@ Linking.addEventListener('url', ({ url }) => {
           options: [
             ['The key, because it is the same app', 'It is the same app, but React state lives in running JavaScript. It is gone when the app is closed.'],
             ['An older key', 'State isn’t saved anywhere by itself. There is no old copy.'],
-            ['Nothing', 'Save the key in the **keychain**, the iPhone’s safe for secrets. Swift can read it there. And plan an answer for “not signed in”.'],
+            ['Nothing', 'Save the key in the **keychain**, the iPhone’s safe for secrets. Swift can read it there. Normally the safe opens only on an **unlocked** phone, so test that too. And plan an answer for “not signed in”.'],
           ],
         },
         {
@@ -322,7 +338,7 @@ Linking.addEventListener('url', ({ url }) => {
           ask: 'You want the same by voice on **Android**. An agent suggests Google’s “App Actions”. What do you say?',
           right: 1,
           options: [
-            ['Good, that is Google’s way to do it', 'It was. Google has retired App Actions, and takes no new apps.'],
+            ['Good, that is Google’s way to do it', 'It was. Now Google’s own page says **deprecated** (don’t use it any more), and no new apps can join.'],
             ['No. The new way is AppFunctions, and it isn’t ready for everybody', 'AppFunctions needs Android 16, and Google still calls it experimental. To work with Gemini, you must apply for a preview. Shortcuts on the icon work today.'],
             ['No, Android has nothing for this', 'There is something new, called AppFunctions. But it is early.'],
           ],
@@ -365,6 +381,8 @@ struct GymShortcuts: AppShortcutsProvider {
           say: (v) =>
             /^requestconfirmation$/i.test(v)
               ? 'Right word. Check the capital letters: only the C is big.'
+              : /^(try|await)\b/.test(v)
+                ? '`try await` is already there. Type only the name.'
               : v.includes('(')
                 ? 'The brackets are already there. Type only the name.'
                 : /^(confirm|ask|requestConfirm)$/i.test(v)
@@ -515,13 +533,21 @@ struct ReadLastPage: AppIntent {
         'Then `let page = try await DiaryStore.shared.lastPage()` and `return .result(dialog: "\\(page)")`.',
       ],
       checks: [
-        { name: 'The brackets match', test: (text) => balanced(clean(text)) || 'Not complete yet. A `{` or `(` has no partner.' },
+        {
+          name: 'Brackets and quotes are complete',
+          test: (text) => {
+            const code = clean(text);
+            if (/'[^'\n]*'/.test(code.replace(/"(?:[^"\\\n]|\\.)*"/g, ''))) return 'Swift writes text in double quotes: `"…"`. Single quotes don’t work.';
+            return balanced(code) || 'Not complete yet. A `{` or `(` has no partner.';
+          },
+        },
         {
           name: SHAPE,
           test: (text) => {
             const body = intentOf(text);
             if (body === null) return 'Keep the line `struct ReadLastPage: AppIntent { … }`.';
             const line = /static\s+(?:let|var)\s+title\b[^\n]*(?:\n[^\n]*"[^\n]*)?/.exec(body)?.[0];
+            if (!line && /\btitle\b[^\n]*=/.test(body)) return 'Write `static let` before `title`. It belongs to the whole action.';
             if (!line) return 'Add a title: `static let title: LocalizedStringResource = "Read my last page"`.';
             if (!/LocalizedStringResource/.test(line)) return 'The title needs its type: `LocalizedStringResource`. A plain text is not enough for Swift here.';
             return /read my last page/i.test(line) || 'The title should be “Read my last page”.';
@@ -532,6 +558,7 @@ struct ReadLastPage: AppIntent {
           test: (text) => {
             const body = intentOf(text) ?? '';
             const rule = /static\s+(?:let|var)\s+authenticationPolicy\b([^\n]*(?:\n\s*(?:return\s+)?[\w]*\.\w+)?)/.exec(body)?.[1];
+            if (rule === undefined && /\bauthenticationPolicy\b/.test(body)) return 'Write `static let` before `authenticationPolicy`. Without `static`, iOS doesn’t see the rule.';
             if (rule === undefined) return 'Right now the diary can be read aloud on a **locked** phone. Add `authenticationPolicy`.';
             if (!/IntentAuthenticationPolicy/.test(rule)) return 'The rule needs its type: `IntentAuthenticationPolicy`.';
             if (/alwaysAllowed/.test(rule)) return '`.alwaysAllowed` is the normal setting. It lets everybody in, also on a locked phone.';
@@ -544,10 +571,12 @@ struct ReadLastPage: AppIntent {
             const body = performOf(text);
             if (body === null) return 'Write the work inside `func perform() async throws -> some IntentResult & ProvidesDialog { … }`.';
             if (!/isSignedIn/.test(body)) return 'What if nobody is signed in? Check `DiaryStore.shared.isSignedIn` first.';
+            if (/isSignedIn\s*[=!]==/.test(body)) return 'Three signs, like `===`, are JavaScript. In Swift, write `!` in front: `if !DiaryStore.shared.isSignedIn { … }`';
             const out = signedOut(body);
-            if (out === null) return 'Your check is the wrong way round: people who **are** signed in get this answer. In Swift, `!` means “not”.';
-            if (!/return\s+\.result\s*\(\s*dialog\s*:/.test(out)) return 'Give an answer when nobody is signed in: `return .result(dialog: "…")`.';
-            return /sign in/i.test(out) || 'The answer should be “Open Night Pages and sign in first.”';
+            if (out === 'swapped') return 'Your check is the wrong way round: people who **are** signed in get this answer. In Swift, `!` means “not”.';
+            if (out === 'unclear') return 'We can’t read your check. Write it like this: `if !DiaryStore.shared.isSignedIn { … }`';
+            if (!/return\s+\.result\s*\(\s*dialog\s*:/.test(out.runs)) return 'Give an answer when nobody is signed in: `return .result(dialog: "…")`.';
+            return /sign in/i.test(out.runs) || 'The answer should be “Open Night Pages and sign in first.”';
           },
         },
         {
@@ -558,12 +587,21 @@ struct ReadLastPage: AppIntent {
             if (call < 0) return 'Get the text with `try await DiaryStore.shared.lastPage()`.';
             if (!/try\s+await\s+[\w.]*lastPage/.test(body)) return '`lastPage()` takes a moment and can fail. Write `try await` before it.';
             if (call < body.indexOf('isSignedIn')) return 'You read the page before you check the login. Turn that around.';
-            const name = /(?:let|var)\s+(\w+)[^=\n]*=\s*try\s+await\s+[\w.]*lastPage/.exec(body)?.[1];
-            if (!name) return /dialog\s*:\s*(?:IntentDialog\s*\()?\s*"\\\(\s*try\s+await/.test(body) || 'Keep the text in a variable: `let page = try await …`';
-            const replies = [...body.matchAll(/\.result\s*\(\s*dialog\s*:([^\n]*)/g)].map((m) => m[1]);
-            const reply = replies.find((r) => new RegExp(`\\b${name}\\b`).test(r.replace(/"(?:\\\([^)]*\)|[^"])*"/g, (s) => [...s.matchAll(/\\\(([^)]*)\)/g)].map((m) => m[1]).join(' '))));
-            if (!reply) return `You have the text in \`${name}\`, but you don’t give it back. Return it as the dialog.`;
-            return new RegExp(`^\\s*${name}\\b`).test(reply) ? `Swift doesn’t accept a plain variable as a dialog. Put it in quotes: \`"\\(${name})"\`` : true;
+            if (/\bconst\s/.test(body)) return 'Swift has no `const`. Write `let page = try await …`';
+            const saved = /(\w+)\s*(?::\s*\w+\s*)?=\s*try\s+await\s+[\w.]*lastPage/.exec(body)?.[1];
+            const replies = [...body.matchAll(/\.result\s*\(\s*dialog\s*:\s*([^\n]*)/g)].map(([, said]) => {
+              const name = /^(\w+)\s*\)/.exec(said)?.[1];
+              return (name && new RegExp(`(?:let|var)\\s+${name}\\s*:\\s*IntentDialog\\s*=\\s*([^\\n]*)`).exec(body)?.[1]) || said;
+            });
+            if (!saved) return replies.some((said) => /"[^"\n]*\\\(\s*try\s+await/.test(said)) || 'Keep the text in a variable: `let page = try await …`';
+            if (!new RegExp(`\\b(?:let|var)\\s+${saved}\\b`).test(body)) return `Swift needs \`let\` before a new name: \`let ${saved} = try await …\``;
+            const uses = new RegExp(`\\b${saved}\\b`);
+            // Inside quotes, only the parts in \( ) are code.
+            const codeIn = (said: string) => said.replace(/"(?:\\\([^)]*\)|[^"])*"/g, (words) => [...words.matchAll(/\\\(([^)]*)\)/g)].map((m) => m[1]).join(' '));
+            const reply = replies.find((said) => uses.test(codeIn(said)));
+            if (reply) return new RegExp(`^${saved}\\b`).test(reply) ? `Swift doesn’t accept a plain variable as a dialog. Put it in quotes: \`"\\(${saved})"\`` : true;
+            if (replies.some((said) => uses.test(said))) return `Inside quotes, Swift reads \`${saved}\` as a normal word. Write \`"\\(${saved})"\` to put the text there.`;
+            return `You have the text in \`${saved}\`, but you don’t give it back. Return it as the dialog: \`"\\(${saved})"\``;
           },
         },
       ],
@@ -587,7 +625,7 @@ struct ReadLastPage: AppIntent {
       title: 'An agent sent you this PR',
       pr: {
         title: 'Delete a run by voice',
-        body: 'Runners can now say “Delete my last run in Hill Runner”. It needs an unlocked phone, it handles an empty list, and it is **fast**: no extra questions.',
+        body: 'Runners can now say “Delete my last run in Hill Runner” (the phrase is in another file). It needs an unlocked phone, it handles an empty list, and it is **fast**: no extra questions.',
       },
       file: 'RunIntents.swift',
       lang: 'swift',
@@ -664,13 +702,14 @@ struct ReadLastPage: AppIntent {
     explain: {
       ask: 'Your boss saw the new Siri do things inside other apps, and asks: “Can people just talk to our app too?” What do you say?',
       answer:
-        'Partly. On every iPhone with iOS 16 or later, we can offer a few actions with fixed phrases, and they work right after installing. The new Siri understands free talk, but only on newer iPhones with iOS 27, in some languages, and not on iPhones in the European Union for now. In App Store apps it understands kinds of actions that Apple has prepared, like notes, messages or photos. Our own special actions are still in a preview for developers. So I would start with two or three App Shortcuts. The same Swift code is a good base for later.',
+        'Partly. On every iPhone with iOS 16 or later, we can offer a few actions with fixed phrases, and they work right after installing. The new Siri understands free talk, but only on newer iPhones with iOS 27, in some languages, and not on iPhones in the European Union for now. In App Store apps it understands kinds of actions that Apple has prepared, like notes, messages or photos. Our own special actions are still in a preview for developers. Apple plans to open that in spring. So I would start with two or three App Shortcuts. The same Swift code is a good base for later.',
     },
     sources: [
       { title: 'Apple: App Intents', url: 'https://developer.apple.com/documentation/appintents' },
       { title: 'Apple: App Shortcuts, design rules and the limit of 10', url: 'https://developer.apple.com/design/human-interface-guidelines/app-shortcuts' },
       { title: 'Apple: when an intent needs an unlocked phone', url: 'https://developer.apple.com/documentation/appintents/intentauthenticationpolicy' },
       { title: 'Apple: Siri AI Developer Preview', url: 'https://developer.apple.com/documentation/appintents/siri-ai-developer-preview' },
+      { title: 'Apple: Siri AI is open to all developers (November 2026)', url: 'https://developer.apple.com/news/?id=gdk2umrf' },
       { title: 'Apple Support: who can use Siri AI', url: 'https://support.apple.com/en-us/127893' },
       { title: 'Apple: your content in Spotlight', url: 'https://developer.apple.com/documentation/appintents/making-app-entities-available-in-spotlight' },
       { title: 'Expo: expo-app-intents (alpha)', url: 'https://docs.expo.dev/versions/latest/sdk/app-intents/' },
@@ -678,6 +717,6 @@ struct ReadLastPage: AppIntent {
       { title: 'Android: AppFunctions (experimental)', url: 'https://developer.android.com/ai/appfunctions' },
     ],
     versions:
-      'Checked in December 2026. App intents: iOS 16. More than 30 seconds in the background: iOS 27. **Siri AI** (beta): iOS 27 on iPhone 15 Pro, iPhone 16 or newer, in six languages. It isn’t on iPhones in the EU, and doesn’t work with Apple accounts from mainland China. It can also act on what is on the screen, if your app says what is there. Your own kinds of actions work there only in test builds, from iOS 27.3. **Android**: icon shortcuts from Android 7.1, AppFunctions from Android 16 and still experimental. App Actions are retired.',
+      'Checked in December 2026. App intents: iOS 16. More than 30 seconds in the background: iOS 27. **Siri AI** (beta): iOS 27 on iPhone 15 Pro, iPhone 16 or newer, in six languages. It isn’t on iPhones in the EU, and doesn’t work with Apple accounts from mainland China. It can also act on what is on the screen, if your app says what is there. Your own kinds of actions work there only in test builds, from iOS 27.3. Apple says that App Store apps can follow in spring 2027. And Siri AI may not show the dialog that you return. **Android**: icon shortcuts from Android 7.1, AppFunctions from Android 16 and still experimental. App Actions are deprecated.',
   },
 };

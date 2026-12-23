@@ -39,9 +39,9 @@ export const ideas: Idea[] = [
     name: 'Stars without leaving the app',
     what: 'The store’s own card with five stars opens on top of your app. People rate and keep going.',
     use: 'A puzzle app asks after the tenth solved puzzle, when you feel clever. Never in the middle of one.',
-    android: { since: 'Any version', effort: 'library' },
+    android: { since: 'Any version', effort: 'library', note: 'Needs the Google Play Store on the phone.' },
     ios: { since: 'Any version', effort: 'library', note: 'At most 3 times in 365 days.' },
-    how: '`expo-store-review` works in every React Native project that has the `expo` package. `react-native-in-app-review` does not need it, but its last release is from September 2025.',
+    how: '`expo-store-review` works in every React Native project that has the `expo` package. `react-native-in-app-review` does not need it, but its last free release is from September 2025. Its newer versions cost money.',
     trap: 'The store decides if the card shows, and you are not told. So never put it behind a “Rate us” button: link to the store page there. Don’t ask “Do you like us?” first.',
     docs: [
       { title: 'Android docs: in-app reviews', url: 'https://developer.android.com/guide/playcore/in-app-review' },
@@ -89,8 +89,8 @@ export const ideas: Idea[] = [
     android: { since: 'Any version', effort: 'library', note: 'Only when the app came from Google Play.' },
     ios: false,
     gap: 'iOS has nothing like it. Show your own message with a link to your App Store page. The two libraries can do that for you.',
-    how: '`expo-in-app-updates` or `sp-react-native-in-app-updates`. The soft way is called **flexible**, the strict way **immediate**. Your server can say which one is needed.',
-    trap: 'Asking at every start annoys people, so keep the strict one for real emergencies. After a soft download the app must restart: ask first, or someone loses their text.',
+    how: '`expo-in-app-updates` (needs Expo modules and React Native 0.88 or newer) or `sp-react-native-in-app-updates`. The soft way is called **flexible**, the strict way **immediate**. Your server can say which one is needed.',
+    trap: 'Asking at every start annoys people. Keep the strict one for real emergencies. After a soft download the app must restart, and `expo-in-app-updates` does that by itself. Set `autoComplete: false` and ask first, or someone loses their text.',
     docs: [
       { title: 'Android docs: in-app updates', url: 'https://developer.android.com/guide/playcore/in-app-updates' },
       { title: 'expo-in-app-updates', url: 'https://github.com/SohelIslamImran/expo-in-app-updates' },
@@ -165,12 +165,12 @@ export const ideas: Idea[] = [
   {
     id: 'ota-update',
     name: 'Fix the app without the store',
-    what: 'Your JS code and pictures travel straight to the phones. The fix is there at the next start.',
+    what: 'Your JS code and pictures travel straight to the phones. The fix is there after one or two restarts.',
     use: 'A library app has a button that does nothing. An hour later it works, and nobody had to update.',
     android: { since: 'Any version', effort: 'library' },
     ios: { since: 'Any version', effort: 'library' },
-    how: '`expo-updates` or `hot-updater`. Both work without the rest of Expo, but `expo-updates` needs the `expo` package. The old `react-native-code-push` is dead.',
-    trap: 'Only JS and pictures. New Kotlin, Swift or a new native library needs the store. An update for the wrong app version crashes at start. Never change what the app is for: stores forbid it.',
+    how: '`expo-updates` or `hot-updater` (with that one, you run the server). Both work without the rest of Expo, but `expo-updates` needs the `expo` package. The old `react-native-code-push` is dead.',
+    trap: 'Only JS and pictures. New Kotlin, Swift or a new native library needs the store. An update for the wrong app version can crash at start. Never change what the app is for: Apple forbids it, and Google’s rules also count for the new code.',
     docs: [
       { title: 'expo-updates', url: 'https://docs.expo.dev/versions/latest/sdk/updates/' },
       { title: 'hot-updater', url: 'https://github.com/gronxb/hot-updater' },
@@ -226,7 +226,7 @@ export const ideas: Idea[] = [
     android: { since: 'Any version', effort: 'js', note: 'No code. You pick the percent and raise it by hand.' },
     ios: { since: 'Any version', effort: 'js', note: 'No code. Apple goes from 1% to 100% in 7 days.' },
     how: 'It is a switch in Play Console and in App Store Connect, for updates only. An agent can press it through the store’s API. Watch your crash reports before you go on.',
-    trap: 'Stop is not undo. Who has the bad version keeps it until you send a newer one. On iOS anybody can still get the update by hand from the store page.',
+    trap: 'Stop is not undo. People who have the bad version keep it until you send a newer one. On iOS a pause lasts 30 days at most, and anybody can still get the update by hand from the store page.',
     docs: [
       { title: 'Google Play: staged rollouts', url: 'https://support.google.com/googleplay/android-developer/answer/6346149' },
       { title: 'Apple: release in phases', url: 'https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/' },
@@ -265,7 +265,7 @@ export const ideas: Idea[] = [
     use: 'A star app is small. Only people who tap “Sky in 3D” download that big part.',
     android: { since: 'Any version', effort: 'native', note: 'Needs Google Play.' },
     ios: false,
-    gap: 'iOS can’t load parts of the program later. Big files like sounds and 3D models can wait: look at Background Assets, from iOS 16.',
+    gap: 'iOS can’t load new native code later. Big files like sounds and 3D models can wait: look at Background Assets, from iOS 16.',
     how: 'Your agent puts the Kotlin code in a **feature module** and asks for it with `SplitInstallManager`. Your JS stays in the main app. Big files alone can come from your own server.',
     trap: 'A lot of setup, and worth it only for something really big that few people use. Show progress, and plan for no internet. Google Play may ask the person to agree first.',
     unsure: 'We found no maintained library for this, and no official React Native guide.',
@@ -385,9 +385,9 @@ export const ideas: Idea[] = [
     name: 'Codes for a free month',
     what: 'You print or send a code. People type it in, and the store gives them a free or cheaper start.',
     use: 'A yoga app puts a code on the paper cup of a café. Type it in and the first month is free.',
-    android: { since: 'Any version', effort: 'library', note: 'Called promo codes. For subscriptions, 3 to 90 free days.' },
+    android: { since: 'Any version', effort: 'library', note: 'Called promo codes. Always free, never just cheaper. For subscriptions, 3 to 90 free days.' },
     ios: { since: 'Any version', effort: 'library', note: 'For things that are not subscriptions: from iOS 16.3.' },
-    how: 'You make the codes in the stores. `openRedeemOfferCode` from `react-native-iap` opens the store’s own place to type one. Your app then gets a normal purchase.',
+    how: 'You make the codes in the stores. `openRedeemOfferCode` from `react-native-iap` opens Apple’s code screen, or the Play Store page on Android. A code with your own word, like “YOGA7”, doesn’t work on that Play page: it only works inside your app.',
     trap: 'A code can also be used in the store while your app is closed. So check for new purchases at every start. Your own unlock codes for digital things are not allowed on iOS.',
     docs: [
       { title: 'Apple docs: offer codes in your app', url: 'https://developer.apple.com/documentation/storekit/supporting-offer-codes-in-your-app' },
@@ -414,7 +414,7 @@ export const ideas: Idea[] = [
               </Words>
             </Move>
           </g>
-          <Phone os="android" cx={183}>
+          <Phone os="ios" cx={183}>
             <Words x={60} y={34} size={11} bold middle>
               Got a code?
             </Words>
@@ -447,16 +447,16 @@ export const ideas: Idea[] = [
     what: 'In some countries a button may take people out of the app, to pay for digital things on your site.',
     use: 'A comics app sells its yearly pass in the app and on its site. In the US it shows both buttons.',
     android: { since: 'Any version', effort: 'library', note: 'Only in some countries, after you join a Google program.' },
-    ios: { since: 'iOS 15.4', effort: 'library', note: 'Japan from iOS 26.2, Brazil from iOS 26.5. Elsewhere it differs.' },
-    how: '`react-native-iap` has calls for both stores. First you ask Apple or Google for permission. In the US App Store a normal link is enough, with no permission.',
-    trap: 'Each country has its own rules, and in the wrong one the store can reject your app. On iOS the country of the store account counts, not where people stand. You often still owe a fee.',
-    unsure: 'These rules change several times a year, and a US court case still moves them. We looked in December 2026. Read the official pages on the day you build it.',
+    ios: { since: 'Any version', effort: 'library', note: 'That is for the US. Some other countries: EU and South Korea from iOS 15.4, Japan 26.2, Brazil 26.5.' },
+    how: 'In the US App Store a normal link is enough, with no permission. In other countries that allow it, you ask Apple first. On Google Play you always join a program first, also in the US. `react-native-iap` has calls for both stores.',
+    trap: 'Each country has its own rules, and in the wrong one the store can reject your app. On iOS the country of the store account counts, not where people stand. Google still takes a fee for these sales. Outside the US you must report them to Apple.',
+    unsure: 'These rules change several times a year. We looked in December 2026. A US court case can still bring back an Apple fee there, and Google plans to add more countries on December 31. Read the official pages on the day you build it.',
     docs: [
       { title: 'Apple rules: chapter 3.1.1(a)', url: 'https://developer.apple.com/app-store/review/guidelines/#in-app-purchase' },
       { title: 'Apple docs: external purchase, by region', url: 'https://developer.apple.com/documentation/storekit/external-purchase' },
       { title: 'Google Play: payments rules', url: 'https://support.google.com/googleplay/android-developer/answer/9858738' },
       { title: 'Google Play: changes for the US', url: 'https://support.google.com/googleplay/android-developer/answer/15582165' },
-      { title: 'Android docs: external offers', url: 'https://developer.android.com/google/play/billing/external' },
+      { title: 'Google Play: which countries, and the rules', url: 'https://support.google.com/googleplay/android-developer/answer/17161464' },
     ],
     words: 'external purchase link alternative billing web checkout steering DMA EEA entitlement user choice',
     picture: {
@@ -508,7 +508,7 @@ export const ideas: Idea[] = [
     trap: 'For real things only: food, clothes, rides. Digital things usually need the store’s own purchase. Not every phone has a card in it, so always keep a second way to pay.',
     docs: [
       { title: 'Apple docs: Apple Pay', url: 'https://developer.apple.com/documentation/passkit/apple-pay' },
-      { title: 'Google docs: Google Pay for Android', url: 'https://developers.google.com/pay/api/android/overview' },
+      { title: 'Google docs: Google Pay for Android', url: 'https://developers.google.com/pay-wallet/products/payments/pay-api/android/discover' },
       { title: 'Stripe React Native', url: 'https://github.com/stripe/stripe-react-native' },
     ],
     words: 'checkout payment card face id PKPaymentRequest merchant one tap',
@@ -561,7 +561,7 @@ export const ideas: Idea[] = [
     use: 'A brass band sells tickets. When the hall changes, the ticket in your wallet changes too.',
     android: { since: 'Any version', effort: 'library' },
     ios: { since: 'Any version', effort: 'library' },
-    how: '`react-native-wallet-manager` or `@reeq/react-native-passkit` shows the button. The pass itself must be made and signed on **your server**. That is most of the work.',
+    how: '`@reeq/react-native-passkit` has the official button and adds the pass. `react-native-wallet-manager` also adds it, but you bring the button. The pass itself must be made and signed on **your server**. That is most of the work.',
     trap: 'You need two different passes: one for Apple, one for Google, each with its own account and keys. Never put the signing key in the app: anybody can take it out.',
     docs: [
       { title: 'Apple docs: Wallet Passes', url: 'https://developer.apple.com/documentation/walletpasses' },
@@ -609,7 +609,7 @@ export const ideas: Idea[] = [
     android: { since: 'Any version', effort: 'library', note: 'Google Play passes your text along.' },
     ios: { since: 'iOS 18', effort: 'js', note: 'Only with a special store page that you made before.' },
     how: 'Android: add `referrer=` to your Play link and read it with `react-native-play-install-referrer`. iOS: make a **custom product page** with a link into your app.',
-    trap: 'On iOS there is no way to pass a personal text like “invited by Mia”. Let people type a code. Guessing who it is from the phone’s details (**fingerprinting**) is forbidden.',
+    trap: 'On iOS we found no official way to pass a personal text like “invited by Mia”. Let people type a code. Guessing who it is from the phone’s details (**fingerprinting**) is forbidden.',
     unsure: 'Apple says the page works when people tap Open in the store. We could not confirm what happens if they start the app from the home screen.',
     docs: [
       { title: 'Android docs: Play Install Referrer', url: 'https://developer.android.com/google/play/installreferrer/library' },
@@ -682,7 +682,7 @@ export const ideas: Idea[] = [
     what: 'If you share data with ad companies to follow people across apps, iOS makes you ask first.',
     use: 'A bird radio app with adverts says why it asks. It works the same when you say no.',
     android: false,
-    ios: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library', note: 'In the EU the question can look different from iOS 27.2, and you may ask again after a year.' },
     gap: 'Android has no such question. People can delete their advertising ID in the settings, and then your app reads only zeros.',
     how: '`expo-tracking-transparency` or `react-native-permissions`. Put your reason in `Info.plist` under `NSUserTrackingUsageDescription`. Without it the app crashes when it asks.',
     trap: 'You can’t lock things or give presents to get a yes. After a no, another ID such as an email is also forbidden. No adverts and no shared data? Then don’t ask at all.',

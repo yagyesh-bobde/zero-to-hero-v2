@@ -59,7 +59,7 @@ function StartPhone({ label, scene, winter, picture, turn = 0, height = 230 }: S
           </div>
         )}
         {scene === 'home' && (
-          <div className="grid content-start gap-2 p-3 pt-5">
+          <div className="grid content-start gap-2 p-3 pt-5 text-left">
             <span className="text-[15px] font-semibold">Dinner ideas</span>
             {['Soup', 'Pancakes', 'Curry'].map((name) => (
               <div key={name} className="rounded-xl border bg-surface px-3 py-2 text-[13px]">{name}</div>
@@ -81,9 +81,40 @@ const SMOOTH_HOME = 1700;
 const PICTURE = 2000;
 const JUMP_HOME = 2400;
 const PHONES = ['Android', 'iPhone'] as const;
+type Os = (typeof PHONES)[number];
+/** Always on the page, so nobody has to read against the clock. The one that is happening now lights up. */
+const PHASES: { name: string; from: number; to: number; text: Record<Os, string> }[] = [
+  {
+    name: '1. The system',
+    from: 0,
+    to: NATIVE,
+    text: {
+      Android: 'It shows a picture from inside your app. None of your code runs yet. Android can move the icon by itself.',
+      iPhone: 'It shows a picture from inside your app. None of your code runs yet. On an iPhone, this picture stands still.',
+    },
+  },
+  {
+    name: '2. Your native code',
+    from: NATIVE,
+    to: JS,
+    text: {
+      Android: 'It can keep the splash there, and choose how it goes away.',
+      iPhone: 'It starts, but people still see the same still picture.',
+    },
+  },
+  {
+    name: '3. Your JavaScript',
+    from: JS,
+    to: SPAN,
+    text: {
+      Android: 'Left: a flash, a jump, and a wait for a picture from the internet. Right: it begins exactly like the first picture.',
+      iPhone: 'Left: a flash, a jump, and a wait for a picture from the internet. Right: it begins exactly like the first picture.',
+    },
+  },
+];
 
 function Watch({ done }: WatchProps) {
-  const [os, setOs] = useState<(typeof PHONES)[number]>('Android');
+  const [os, setOs] = useState<Os>('Android');
   const [saved, setSaved] = useState(true);
   const [now, setNow] = useState<number | null>(null);
   const [seen, setSeen] = useState<string[]>([]);
@@ -110,20 +141,7 @@ function Watch({ done }: WatchProps) {
   const scene = (second: Scene, home: number): Scene => (now === null ? 'icons' : at < JS ? 'system' : at < home ? second : 'home');
   const blocks = (list: Block[]) => (now === null ? [] : list);
   const turn = os === 'Android' && at < JS ? Math.round((at / JS) * 360) : 0;
-  const text =
-    now === null
-      ? 'Press **Start the app**.'
-      : at < NATIVE
-        ? `**The system draws.** None of your code runs yet. ${os === 'Android' ? 'Android can move the icon by itself.' : 'On an iPhone, this picture stands still.'}`
-        : at < JS
-          ? os === 'Android'
-            ? '**Your native code runs.** It can keep the splash there, and choose how it goes away.'
-            : '**Your app’s native code starts.** People still see the same still picture.'
-          : at < SMOOTH_HOME
-            ? '**Your JavaScript draws.** Left: a flash, a jump, and a picture that isn’t there. Right: it begins exactly like the first picture.'
-            : at < JUMP_HOME
-              ? 'Right: people already read recipes. Left: they wait for a picture from the internet.'
-              : 'Both apps are open. Which start felt better?';
+  const ended = at >= SPAN;
 
   return (
     <Sides>
@@ -149,9 +167,17 @@ function Watch({ done }: WatchProps) {
         </Row>
       </Side>
       <Side label="Who draws?">
-        <p aria-live="polite" className="min-h-[4.6em] text-[15px] leading-relaxed">
-          <Rich>{text}</Rich>
-        </p>
+        <ol className="grid gap-1.5">
+          {PHASES.map(({ name, from, to, text }) => {
+            const active = now !== null && !ended && at >= from && at < to;
+            return (
+              <li key={name} aria-current={active ? 'step' : undefined} className={cn('rounded-xl border px-3 py-2 text-sm leading-relaxed', active ? 'border-info-line bg-info-bg' : 'bg-surface')}>
+                <b className="font-semibold">{name}</b>
+                <span className="block">{text[os]}</span>
+              </li>
+            );
+          })}
+        </ol>
         <Choice label="The phone" options={PHONES} value={os} onChange={(next) => change(() => setOs(next))} />
         <Toggle label="The winter look was saved on the last visit" checked={saved} onChange={(next) => change(() => setSaved(next))} />
         <Lanes
@@ -162,7 +188,7 @@ function Watch({ done }: WatchProps) {
             { name: '1. The system', blocks: blocks([{ at: 0, len: NATIVE, text: 'first picture', tone: 'info' }]) },
             { name: '2. Your native code', blocks: blocks([{ at: NATIVE, len: JS - NATIVE, text: 'starts', tone: 'plain' }]) },
             {
-              name: '3. Your JavaScript, smooth start',
+              name: '3. Your JavaScript (the smooth start)',
               blocks: blocks([
                 { at: JS, len: SMOOTH_HOME - JS, text: 'your splash', tone: 'good' },
                 { at: SMOOTH_HOME, len: SPAN - SMOOTH_HOME, text: 'home', tone: 'plain' },
@@ -198,7 +224,7 @@ export const lesson: Lesson = {
   id: 'dynamic-splash',
   goal: 'say what can move or change in the first second of your app, and build a second splash that nobody notices is a second one.',
   words: [
-    ['Splash screen', 'The first picture after a tap on the app icon. Apple calls it the **launch screen**.'],
+    ['Splash screen', 'The first picture when an app starts from zero. Apple calls it the **launch screen**. If the app is still open in the background, there is no splash.'],
     ['Native code', 'The Kotlin or Swift part of your app. It starts before your JavaScript.'],
     ['Theme', 'On Android, a named list of looks in a file inside your app: colours, the splash icon and more.'],
     ['Animated vector', 'An Android drawing that can move. It is an XML file, not a video.'],
@@ -217,7 +243,7 @@ export const lesson: Lesson = {
     },
     codeStep({
       title: 'Here is the working code',
-      intro: 'The recipe app again. `BootSplash` is the library **react-native-bootsplash**. It keeps the system’s picture on the screen until you call `hide`. `SecondSplash` is our own screen. It begins with the same colour, and the same logo in the same place.',
+      intro: 'The recipe app again. `BootSplash` is the library **react-native-bootsplash**. It holds the first picture on top of your app until you call `hide`. `SecondSplash` is our own screen. It begins with the same colour, and the same logo in the same place.',
       file: 'App.jsx',
       lang: 'jsx',
       code: `
@@ -251,8 +277,8 @@ export default function App() {
         const hangs = recipes === 'Never answer';
         return [
           { at: "useState('wait')", say: 'The person tapped the icon a moment ago. The system’s picture is on the screen. Now JavaScript starts, and only now can we decide anything.', vars: { look: 'plain', step: 'wait' } },
-          { at: ['<SecondSplash', 'onEnd={'], say: 'We draw our own splash. Nobody sees it yet, because the system’s picture is still **on top**. That is good: ours has time to get ready.', vars: { look: 'plain', step: 'wait' } },
-          { at: 'const limit', say: 'A promise that is done after 3 seconds. It is our promise to the person: you never wait longer than this for a logo.', vars: { look: 'plain', step: 'wait' } },
+          { at: ['<SecondSplash', 'onEnd={'], say: 'We draw our own splash. Nobody sees it yet, because the first picture is still **on top**. That is good: ours has time to get ready.', vars: { look: 'plain', step: 'wait' } },
+          { at: 'const limit', say: 'A promise that is done after 3 seconds. It is our promise to the person: you never look at a logo longer than this. Shorter is even better.', vars: { look: 'plain', step: 'wait' } },
           {
             at: "getItem('look')",
             say: winter ? 'We read the look that we **saved on the last visit**. It is on the phone, so it is fast and works without internet.' : 'Nothing was saved. This is what happens on the very first start. So we use the plain look, and nobody misses anything.',
@@ -272,7 +298,7 @@ export default function App() {
                 : '`allSettled` waits until every job is over. Both are, so `race` goes on. We don’t wait for the 3 seconds.',
             vars: { look, step: 'wait', waited: hangs ? '3 s' : '0.5 s' },
           },
-          { at: 'BootSplash.hide()', say: 'The system’s picture goes away. Under it is our splash, and it looks **the same**. So the person sees no change at all.', vars: { look, step: 'wait' } },
+          { at: 'BootSplash.hide()', say: 'The first picture goes away. Under it is our splash, and it looks **the same**. So the person sees no change at all.', vars: { look, step: 'wait' } },
           { at: "setStep('play')", say: 'Now our splash may move. Keep it short. If **Reduce motion** is on, skip the movement. You can ask with `AccessibilityInfo.isReduceMotionEnabled()`.', vars: { look, step: 'play' } },
           { at: "setStep('done')", say: recipes === 'Arrive fast' ? 'The movement is over. Home takes its place, with the recipes.' : 'The movement is over, and Home opens. Home must say that the recipes are missing. The splash is not the place for that.', vars: { look, step: 'done' } },
         ];
@@ -284,7 +310,7 @@ export default function App() {
       },
       more: {
         title: 'How does the first picture get a moving icon, or a dark version?',
-        body: 'Android 12 and newer can play an animated vector as the splash icon. You name it in the splash theme. Google’s advice is at most 1,000 ms. The splash doesn’t wait for the end of it, so it must look fine when it is cut off. A second theme in the folder `values-night` is used when the phone is dark. An iPhone can’t move anything here. Its launch screen is a fixed layout without any code, but its colours and pictures can have a dark version.',
+        body: 'Android 12 and newer can play an animated vector as the splash icon. You name it in the splash theme. Google’s advice is at most 1,000 ms. The splash doesn’t wait for the end of it, so it must look fine when it is cut off. This theme is for Google’s helper library, which `expo-splash-screen` uses too. **bootsplash** has its own theme and soon puts a **still** copy on top, so there the icon moves only for a moment. A second theme in the folder `values-night` is used when the phone is dark. An iPhone can’t move anything here. Its launch screen is a fixed layout without any code, but its colours and pictures can have a dark version.',
         lang: 'xml',
         code: `<style name="Splash" parent="Theme.SplashScreen">
   <item name="windowSplashScreenBackground">
@@ -367,19 +393,19 @@ fun setWinterSplash(activity: Activity, on: Boolean) {
       gaps: {
         since: {
           answer: '31',
-          alts: ['Build.VERSION_CODES.S'],
+          alts: ['Build.VERSION_CODES.S', 'VERSION_CODES.S'],
           hint: 'The code wants the API number of Android 12, not the name.',
-          say: (v) => (v === '12' ? 'Android 12 is the name for people. The code compares API numbers.' : v === '33' ? 'That is Android 13. This already works one version earlier.' : undefined),
+          say: (v) => (v === '12' ? 'Android 12 is the name for people. The code compares API numbers.' : v === '33' || v === '32' ? 'That number came a bit later. Android 12 started with a smaller one. It is in the text above.' : undefined),
         },
         normal: {
           answer: 'ID_NULL',
           hint: 'The special id for “no choice”. It is in the text above.',
-          say: (v) => (v === 'null' || v === '0' ? 'The function wants a number with a name. Look for the special id in the text above.' : v.toUpperCase() === 'ID_NULL' ? 'Right name. It is written in capital letters.' : undefined),
+          say: (v) => (/^Resources\./.test(v) ? '`Resources.` is already there. Write only the part after the dot.' : v === 'null' || v === '0' ? 'The function wants a number with a name. Look for the special id in the text above.' : v.toUpperCase() === 'ID_NULL' ? 'Right name. It is written in capital letters.' : undefined),
         },
         choose: {
           answer: 'setSplashScreenTheme',
           hint: 'The function from the text above. It sets the theme of the splash screen.',
-          say: (v) => (v === 'setTheme' ? '`setTheme` changes the screen that is open now. We want the **splash** of the next start.' : v.toLowerCase() === 'setsplashscreentheme' ? 'Right name. Check the capital letters.' : undefined),
+          say: (v) => (v === 'setTheme' ? '`setTheme` changes the screen that is open now. We want the **splash** of the next start.' : /\(/.test(v) ? 'The brackets are already there. Write only the name.' : v.toLowerCase() === 'setsplashscreentheme' ? 'Right name. Check the capital letters.' : undefined),
         },
       },
       wrong: { since: '12', normal: 'ID_NULL', choose: 'setSplashScreenTheme' },
@@ -403,7 +429,7 @@ fun setWinterSplash(activity: Activity, on: Boolean) {
         </div>
       ),
       passed:
-        'The next start is winter, from the very first moment. Two limits: the theme must already be **in the app**, so you can’t download one. And never rename it. Android saves its name, and after an update it wouldn’t find it. iPhones have nothing like this.',
+        'The next start is winter, from the very first moment. Two limits: the theme must already be **in the app**, so you can’t download one. And never rename it. Android saves its name, and after an update it wouldn’t find it. **bootsplash** needs one more step: its `init` line in `MainActivity.kt` must get the same theme, or the normal look jumps in after the winter one. On an iPhone, your app can’t change its launch screen.',
       simulated: 'We compare your words with the right ones. Kotlin doesn’t run here. The snow stands for whatever is in your winter theme.',
     },
     {
@@ -493,8 +519,40 @@ function App() {
   return winter ? <Text>Happy winter</Text> : <Text>Welcome</Text>;
 }
 export default App;`,
+        `import { useEffect, useState } from 'react';
+import { Text } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import BootSplash from 'react-native-bootsplash';
+export default function App() {
+  const [look, setLook] = useState('plain');
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setReady(true), 2000);
+    const saved = AsyncStorage.getItem('look').then((v) => setLook(v)).catch(() => {});
+    const books = loadShelf().catch(() => {});
+    Promise.all([saved, books]).then(() => setReady(true));
+    return () => clearTimeout(id);
+  }, []);
+  useEffect(() => {
+    if (ready) BootSplash.hide();
+  }, [ready]);
+  return <Text>{look === 'winter' ? 'Happy winter' : 'Welcome'}</Text>;
+}`,
       ],
       wrong: [
+        `import { useEffect, useState } from 'react';
+import { Text } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import BootSplash from 'react-native-bootsplash';
+export default function App() {
+  const [look, setLook] = useState(null);
+  useEffect(() => {
+    const limit = new Promise((go) => setTimeout(go, 2000));
+    const work = Promise.allSettled([AsyncStorage.getItem('look').then(setLook), loadShelf()]);
+    Promise.race([work, limit]).then(() => BootSplash.hide());
+  });
+  return <Text>{look === 'winter' ? 'Happy winter' : 'Welcome'}</Text>;
+}`,
         `import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -599,7 +657,7 @@ function Preview() {
               await t.render('default');
               await t.advance(300);
               t.expect((await t.eval('shelf.calls.length')) === 1, `\`loadShelf()\` was called ${String(await t.eval('shelf.calls.length'))} times. Call it one time, inside the effect.`);
-              t.expect((await t.eval('boot.hides')) === 0, 'The books are not there yet, but the splash is already gone. Wait for `loadShelf()`.');
+              t.expect((await t.eval('boot.hides')) === 0, 'The books are not there yet, but the splash is already gone. Wait for `loadShelf()`. And look at your `then`: it needs `() =>` before `BootSplash.hide()`, or `hide` runs at once.');
               await t.eval('shelf.calls[0].resolve()');
               await t.advance(50);
               t.expect((await t.eval('boot.hides')) === 1, 'Both jobs are over, but the splash is still there. Don’t make people wait for the limit.');
@@ -636,7 +694,14 @@ function Preview() {
               await t.advance(1800);
               t.expect((await t.eval('boot.hides')) === 0, 'The server is slow, and the splash was gone before 2 seconds were over.');
               await t.advance(400);
-              t.expect((await t.eval('boot.hides')) === 1, 'The server never answers. More than 2 seconds are over, and people still look at the splash. Add a limit.');
+              if ((await t.eval('boot.hides')) === 0) {
+                await t.advance(8000);
+                t.fail(
+                  Number(await t.eval('boot.hides')) > 0
+                    ? 'The server never answers. Your limit works, but it comes later than 2 seconds. 2 seconds are `2000` milliseconds.'
+                    : 'The server never answers. More than 2 seconds are over, and people still look at the splash. Add a limit.',
+                );
+              }
             },
           },
           {
@@ -649,9 +714,12 @@ function Preview() {
               const late = Number(await t.eval('boot.hides'));
               t.expect(late === 1, `The limit was over first, and the books came later. \`hide\` was called ${late} times. It should be 1.`);
               await t.unmount();
-              await t.eval('void (boot.hides = 0)');
+              // With a saved look the screen draws again, so an effect without [] starts everything twice.
+              await t.eval("void (boot.hides = 0, shelf.calls = [], phone.storage.set('look', 'winter'))");
               await t.render('default');
               await t.advance(100);
+              const loads = Number(await t.eval('shelf.calls.length'));
+              t.expect(loads <= 1, `One start should load the shelf one time. It was loaded ${loads} times. Is the \`[]\` at the end of \`useEffect\` missing?`);
               await t.eval('shelf.calls.at(-1)?.resolve()');
               await t.advance(3000);
               const early = Number(await t.eval('boot.hides'));
@@ -660,7 +728,7 @@ function Preview() {
           },
         ],
       },
-      passed: 'All checks pass. Good internet, no internet, or a server that sleeps: people always get in. And the look from the last visit is there without any waiting.',
+      passed: 'All checks pass. Good internet, no internet, or a server that sleeps: people always get in. And the look from the last visit works without internet. In a real app, ask one more question: must people wait for the books at all? Often it is better to open at once and show grey shapes until they come.',
     },
     {
       kind: 'review',
@@ -719,19 +787,21 @@ function Preview() {
   recap: {
     points: [
       'Three phases: the system draws, then native code can run, then JavaScript draws.',
-      'iPhone: the first picture is a fixed layout. No code, no movement. It can have a light and a dark version.',
+      'iPhone: the first picture is a fixed layout. No code, no movement. It can have a light and a dark version. Apple wants it to look like the first screen of your app, without text or adverts.',
       'Android 12 and newer: the first icon can move. Your app can also pick another theme, but it counts for the **next** start.',
       'Everything else goes into a second splash. Same colour, same logo, same place, or people see a flash.',
       'Hide the splash when you are ready, after an error, **and** after a time limit.',
-      'Never make people wait for a logo, and respect Reduce motion.',
+      'Google’s advice: hold the splash only for small things that are already on the phone. For things from the internet, open the app and show grey shapes.',
+      'Is a second splash a good idea? Google would rather have only one. Apple allows one after the start. So use it to fill time that people wait anyway, keep it short, and respect Reduce motion.',
     ],
     explain: {
       ask: 'A teammate says: “Let’s show the new logo animation for three full seconds. It looks so good!”',
       answer:
-        'It looks good the first time. But people open our app five times a day, and each time they would wait three seconds for nothing. Apple even says that the launch screen is not a place for branding. Let’s play a short version while the app is loading anyway. When the app is ready, we stop it. And if someone has Reduce motion on, we don’t play it at all.',
+        'It looks good the first time. But people start our app again and again, and each time they would wait three seconds for nothing. Apple even says that the launch screen is not a place for branding. Let’s play a short version while the app is loading anyway. When the app is ready, we stop it. And if someone has Reduce motion on, we don’t play it at all.',
     },
     sources: [
       { title: 'Android docs: Splash screens', url: 'https://developer.android.com/develop/ui/views/launch/splash-screen' },
+      { title: 'Android docs: One splash, not two', url: 'https://developer.android.com/develop/ui/views/launch/splash-screen/migrate' },
       { title: 'Android reference: setSplashScreenTheme', url: 'https://developer.android.com/reference/android/window/SplashScreen' },
       { title: 'Apple: Specifying your app’s launch screen', url: 'https://developer.apple.com/documentation/xcode/specifying-your-apps-launch-screen' },
       { title: 'Apple’s design guide: Launching', url: 'https://developer.apple.com/design/human-interface-guidelines/launching' },
@@ -739,6 +809,6 @@ function Preview() {
       { title: 'Expo docs: expo-splash-screen', url: 'https://docs.expo.dev/versions/latest/sdk/splash-screen/' },
     ],
     versions:
-      'Checked in December 2026 with react-native-bootsplash 7.4 and expo-splash-screen 58. Use only one of the two. The Expo one needs the `expo` package. In bootsplash, `useHideAnimation` helps you place your second splash exactly over the first, and its tool makes dark pictures only with a paid key. On Android 11 and older, Google’s helper library shows the same splash, but the icon stands still.',
+      'Checked in December 2026 with react-native-bootsplash 7.4 and expo-splash-screen 58. Use only one of the two. The Expo one needs the `expo` package. In bootsplash, `useHideAnimation` helps you place your second splash exactly over the first, and its tool makes dark pictures only with a paid key. What we say about its still copy and its `init` line comes from its code, not from its docs. On Android 11 and older, Google’s helper library shows the same splash, but the icon stands still.',
   },
 };

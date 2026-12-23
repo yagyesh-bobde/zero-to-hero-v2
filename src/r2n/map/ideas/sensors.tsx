@@ -257,13 +257,13 @@ export const ideas: Idea[] = [
     use: 'A seed library: scan the paper packet and see in which month to plant it.',
     android: { since: 'Any version', effort: 'library', note: 'Google’s ready scanner needs **no camera permission**.' },
     ios: { since: 'Any version', effort: 'library', note: 'Apple’s ready scanner needs iOS 16 and an A12 chip or newer.' },
-    how: 'Your own screen: `react-native-vision-camera-barcode-scanner` (iOS 15.5 and up). The ready one: `CameraView.launchScanner()` from `expo-camera`, which needs Expo modules in your app.',
+    how: 'Your own screen: `react-native-vision-camera-barcode-scanner` (iOS 15.5 and up). The ready one, for one quick scan: `react-native-data-scanner`. It opens Google’s scanner on Android and Apple’s on iOS.',
     trap: 'On iPhone you always need the camera permission. Google’s scanner comes with Google Play services and may download first. And a code can hold anything: check it before you open a link or pay.',
     docs: [
       { title: 'Google docs: code scanner', url: 'https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner' },
       { title: 'Apple docs: DataScannerViewController', url: 'https://developer.apple.com/documentation/visionkit/datascannerviewcontroller' },
       { title: 'VisionCamera docs: barcode scanner', url: 'https://react-native-vision-camera.com/docs/barcode-scanner' },
-      { title: 'Expo docs: camera', url: 'https://docs.expo.dev/versions/latest/sdk/camera/' },
+      { title: 'VisionCamera docs: your own or the ready one', url: 'https://react-native-vision-camera.com/docs/visioncamera-vs-data-scanner' },
     ],
     words: 'QR barcode EAN ML Kit GmsBarcodeScanning DataScannerViewController launchScanner',
     picture: {
@@ -299,7 +299,7 @@ export const ideas: Idea[] = [
   {
     id: 'scan-documents',
     name: 'Scan paper into clean pages',
-    what: 'A ready scanner from the system finds the edges of a paper, makes it straight and takes away the shadows.',
+    what: 'A ready scanner finds the edges of a paper and makes it straight. On Android it can also take away shadows and stains.',
     use: 'A choir app: lay the old sheet music on the table, and everybody gets it as clean pages.',
     android: { since: 'Any version', effort: 'library', note: 'Needs Google Play services and 1.7 GB of memory. No camera permission.' },
     ios: { since: 'Any version', effort: 'library' },
@@ -440,7 +440,7 @@ export const ideas: Idea[] = [
     what: 'Through the camera you see something that isn’t there. It stays on its spot when you walk around it.',
     use: 'A lamp maker lets you stand the lamp next to your own sofa, in its real size.',
     android: { since: 'Any version', effort: 'library', note: 'Only phones on Google’s ARCore list.' },
-    ios: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library', note: 'Needs an A9 chip or newer.' },
     how: '`@reactvision/react-viro`: you build the scene with React components. It uses ARKit on iOS and ARCore on Android.',
     trap: 'Version 3.6 asks for React Native 0.88 and doesn’t accept 0.89 yet, so check before you upgrade. It needs the camera permission. And plain surfaces, like a white wall, may not be found.',
     docs: [
@@ -492,14 +492,14 @@ export const ideas: Idea[] = [
     what: 'Walk around with the phone. It finds the walls, doors and furniture, and makes a small 3D model with sizes.',
     use: 'A moving company checks if the big wardrobe fits, before the truck comes.',
     android: false,
-    ios: { since: 'iOS 16', effort: 'library', note: 'Only iPhones and iPads with LiDAR, a sensor that measures distance.' },
+    ios: { since: 'iOS 16', effort: 'library', note: 'Only with LiDAR, a sensor that measures distance: Pro iPhones from iPhone 12 Pro on, and newer iPad Pros.' },
     gap: 'Android has no ready room scanner. Google’s ARCore Depth API can measure how far things are, on phones that support it.',
-    how: '`expo-roomplan` opens Apple’s scan screen and gives you a 3D file and the sizes. It needs Expo modules in your app.',
+    how: '`expo-roomplan` opens Apple’s scan screen and gives you a 3D file and the sizes. It needs Expo modules in your app, and a camera reason text.',
     trap: 'Many iPhones don’t have LiDAR. Ask the phone first (`isSupported`), and let people type the sizes by hand as plan B.',
-    unsure: 'Apple’s RoomPlan page doesn’t list which models have LiDAR.',
     docs: [
       { title: 'Apple docs: RoomPlan', url: 'https://developer.apple.com/documentation/roomplan' },
       { title: 'Apple docs: is it supported?', url: 'https://developer.apple.com/documentation/roomplan/roomcapturesession/issupported' },
+      { title: 'Apple: which models have LiDAR (footnotes)', url: 'https://support.apple.com/en-us/121825' },
       { title: 'Google docs: ARCore depth', url: 'https://developers.google.com/ar/develop/depth' },
       { title: 'expo-roomplan on GitHub', url: 'https://github.com/fordat/expo-roomplan' },
     ],
@@ -555,10 +555,11 @@ export const ideas: Idea[] = [
     name: 'Hold the phone to a sticker',
     what: 'NFC is a tiny radio chip that needs no battery. Touch it with the phone and your app reads what is on it.',
     use: 'A botanical garden: touch the sign on a tree and hear which birds live in it.',
-    android: { since: 'Any version', effort: 'library', note: 'If the phone has NFC. A tag can also open your app.' },
-    ios: { since: 'Any version', effort: 'library', note: 'iPhone XS and newer can also read a tag with a link while your app is closed.' },
+    android: { since: 'Any version', effort: 'library', note: 'If the phone has NFC. A tag can also open your app. From Android 17, a tag with a web link shows a notification first.' },
+    ios: { since: 'Any version', effort: 'library', note: 'iPhone 7 or newer. From iPhone XS on, a tag with a link also works while your app is closed: people tap a notification.' },
     how: '`react-native-nfc-manager` reads and writes tags. On iOS you also switch on the NFC capability in Xcode and add a reason text.',
     trap: 'The phone must almost touch the tag. In your app, iPhones show Apple’s own scan window, and you can’t restyle it. Not every Android phone has NFC, so offer a second way, like a QR code on the same sign.',
+    unsure: 'Apple’s pages don’t say if any iPad can read tags. Ask the device first: the library has `isSupported()`.',
     docs: [
       { title: 'Android docs: NFC basics', url: 'https://developer.android.com/develop/connectivity/nfc/nfc' },
       { title: 'Apple docs: Core NFC', url: 'https://developer.apple.com/documentation/corenfc' },
@@ -613,10 +614,10 @@ export const ideas: Idea[] = [
     name: 'The phone is the card or the key',
     what: 'Hold the phone to a reader on a door or a gate. The reader thinks it is a plastic card.',
     use: 'A climbing hall opens its door for members, also at six in the morning when nobody works there.',
-    android: { since: 'Any version', effort: 'library', note: 'If the phone supports it. Works without opening the app.' },
+    android: { since: 'Any version', effort: 'library', note: 'If the phone supports it. It can work without opening the app.' },
     ios: { since: 'iOS 17.4', effort: 'library', note: 'iPhone XS or newer, people in the European Economic Area, and only with Apple’s yes.' },
     how: '`@icedevml/react-native-host-card-emulation` does both platforms. Your reader and your app must speak the same card language, so talk to the maker of the reader first.',
-    trap: 'For iPhones, Apple must approve you, and your organization must be based in the European Economic Area. In many other countries there is another way from iOS 18.1, with a contract with Apple. Start with that, not with code.',
+    trap: 'For iPhones, Apple must approve you, and your organization must be based in the European Economic Area. Many other countries have another way, from iOS 18.1 or later, with a contract and maybe fees. Start with that, not with code.',
     docs: [
       { title: 'Android docs: card emulation', url: 'https://developer.android.com/develop/connectivity/nfc/hce' },
       { title: 'Apple: card emulation in the EEA', url: 'https://developer.apple.com/support/hce-transactions-in-apps/' },
@@ -740,16 +741,17 @@ export const ideas: Idea[] = [
   {
     id: 'find-nearby',
     name: 'An arrow that points to a friend',
-    what: 'Two devices with an ultra-wideband chip can measure how far away the other one is, and often in which direction.',
-    use: 'A hide and seek game: after ten minutes, the phone starts pointing at the last hidden player.',
+    what: 'Two devices with an ultra-wideband chip can measure how far away the other one is, and sometimes in which direction.',
+    use: 'A picnic app: the park is full of blankets. When you are close, an arrow shows which one is your friends’.',
     android: { since: 'Android 12', effort: 'native', note: 'Only phones with the chip. Google says it is accurate to 10 cm.' },
-    ios: { since: 'Any version', effort: 'native', note: 'Only with the chip, such as iPhone 11 or newer.' },
+    ios: { since: 'Any version', effort: 'native', note: 'Only with the chip, such as iPhone 11 or newer. From iPhone 15 on, two phones can reach further.' },
     how: 'iOS: `NISession` in Swift. Android: the Jetpack UWB library in Kotlin. The one library we found for React Native is new and only finds special tags from an iPhone.',
-    trap: 'Both sides need the chip and an app that takes part. They must first find each other another way, like Bluetooth, and swap a secret. When your Android app goes to the background, the distances stop coming.',
+    trap: 'Both people need the chip, your app open, and must allow it. The phones first find each other another way, like Bluetooth. Apple says it works best within 9 metres. Walls, cars and people in between disturb it.',
     makers: 'Google says most Android phones have no hardware for the direction. They get the distance. For an arrow, your app must also use the camera.',
     unsure: 'We found no official page that says an iPhone and an Android phone can measure each other.',
     docs: [
       { title: 'Apple docs: Nearby Interaction', url: 'https://developer.apple.com/documentation/nearbyinteraction' },
+      { title: 'Apple docs: how far, and what disturbs it', url: 'https://developer.apple.com/documentation/nearbyinteraction/initiating-and-maintaining-a-session' },
       { title: 'Android docs: ultra-wideband', url: 'https://developer.android.com/develop/connectivity/uwb' },
     ],
     words: 'UWB ultra-wideband Nearby Interaction NISession ranging distance direction find precision',
@@ -760,8 +762,8 @@ export const ideas: Idea[] = [
       alt: 'A big arrow on the phone points at a friend while the number of meters gets smaller, until it says here.',
       draw: (beat) => {
         const near = [
-          { x: 250, y: 30, r: 9, turn: 68, far: '12 m' },
-          { x: 240, y: 62, r: 14, turn: 80, far: '6 m' },
+          { x: 250, y: 30, r: 9, turn: 68, far: '8 m' },
+          { x: 240, y: 62, r: 14, turn: 80, far: '4 m' },
           { x: 236, y: 86, r: 21, turn: 90, far: '1 m' },
           { x: 236, y: 86, r: 27, turn: 90, far: 'Here!' },
         ][beat];
@@ -796,11 +798,11 @@ export const ideas: Idea[] = [
     id: 'tilt-and-shake',
     name: 'Tilt or shake the phone to do something',
     what: 'The phone knows how it is held and moved. Your app can use that like a button.',
-    use: 'A cooking app: tilt the phone to go to the next step when your hands are full of flour.',
+    use: 'A cooking app: tilt the phone to go to the next step, so no dough gets on the glass.',
     android: { since: 'Any version', effort: 'library' },
     ios: { since: 'Any version', effort: 'library', note: '`expo-sensors` itself needs iOS 16.4.' },
-    how: '`DeviceMotion` or `Accelerometer` from `expo-sensors`. It needs Expo modules in your app. The same package reads steps and air pressure.',
-    trap: 'Always give a normal button too: not everybody can shake a phone, and it happens by accident. From Android 9, most sensors stop while your app is in the background. Turn them off when you leave the screen.',
+    how: '`DeviceMotion` or `Accelerometer` from `expo-sensors`. It needs Expo modules in your app, and Expo SDK 58 is made for React Native 0.88, not 0.89. The same package reads air pressure, and steps if people allow it.',
+    trap: 'Always give a normal button too: not everybody can shake a phone, and it happens by accident. From Android 9, these sensors stop while your app is in the background. Turn them off when you leave the screen.',
     docs: [
       { title: 'Android docs: motion sensors', url: 'https://developer.android.com/develop/sensors-and-location/sensors/sensors_motion' },
       { title: 'Apple docs: Core Motion', url: 'https://developer.apple.com/documentation/coremotion' },
@@ -974,7 +976,8 @@ export const ideas: Idea[] = [
     android: { since: 'Android 12', effort: 'library', note: 'The area is about 3 square kilometres.' },
     ios: { since: 'Any version', effort: 'library' },
     how: '`react-native-nitro-geolocation` or `expo-location`. To ask only for the area: leave out `ACCESS_FINE_LOCATION` on Android, and set `NSLocationDefaultAccuracyReduced` on iOS.',
-    trap: 'You can ask for the exact spot and still get only the area. Test that. From January 27, 2027, Google Play wants a form from every app that asks for the exact spot. With only the area, iOS can’t tell you when somebody arrives.',
+    trap: 'You can ask for the exact spot and still get only the area. Test that. From January 27, 2027, Google Play wants a form from every app that asks for the exact spot. With only the area, don’t count on knowing when somebody arrives.',
+    unsure: 'Apple’s pages disagree. One says an app with only the area can’t watch for arrivals. Another says it can, but less exactly.',
     docs: [
       { title: 'Android docs: asking for location', url: 'https://developer.android.com/develop/sensors-and-location/location/permissions/runtime' },
       { title: 'Apple docs: ask for the area only', url: 'https://developer.apple.com/documentation/bundleresources/information-property-list/nslocationdefaultaccuracyreduced' },
@@ -1028,12 +1031,14 @@ export const ideas: Idea[] = [
     name: 'A button that shares the place once',
     what: 'A button drawn by the system. One tap gives your app the exact place, only for this time.',
     use: 'A lost cat app: one tap adds the spot where you saw the cat.',
-    android: { since: 'Android 17', effort: 'native', note: 'On older phones Google’s library shows a button that asks in the old way.' },
+    android: { since: 'Android 17', effort: 'native', note: 'The first tap asks one question. On older phones Google’s library shows a button that asks in the old way.' },
     ios: { since: 'Any version', effort: 'native', note: 'The first tap still asks one question. After that it doesn’t.' },
-    how: 'A small native view: `LocationButton` from Jetpack on Android, `CLLocationButton` on iOS. We found no maintained library for it yet, so ask your agent for a native component.',
+    how: 'A small native view: `LocationButton` from Jetpack on Android, `CLLocationButton` on iOS. We found no maintained library yet, so ask your agent for a native component. On Android, put nothing on top of it, or taps do nothing.',
     trap: 'From January 27, 2027, Google Play **requires** it in apps made for Android 17 that need the exact place only now and then. You can change its colours, but the text comes from a fixed list. Google still calls its library experimental.',
+    unsure: 'Google says the January date may still change. And its pages disagree about the first tap: one says there is no question, a more exact one says there is.',
     docs: [
       { title: 'Android docs: location button', url: 'https://developer.android.com/guide/topics/permissions/private-alternatives/location-button' },
+      { title: 'Android docs: what the first tap does', url: 'https://developer.android.com/reference/android/app/permissionui/LocationButtonClient' },
       { title: 'Google Play: when you must use it', url: 'https://support.google.com/googleplay/android-developer/answer/17033915' },
       { title: 'Apple docs: CLLocationButton', url: 'https://developer.apple.com/documentation/corelocationui/cllocationbutton' },
     ],
@@ -1066,7 +1071,7 @@ export const ideas: Idea[] = [
             <rect x={10} y={213} width={100} height={22} rx={11} fill={C.blue} />
             <Icon of={MapPin} x={17} y={218} size={12} color={C.on} />
             <Words x={65} y={227} size={8} bold color={C.on} middle>
-              Share this place
+              Precise location
             </Words>
             <Tap x={104} y={230} on={beat === 1} />
           </Phone>
@@ -1090,11 +1095,11 @@ export const ideas: Idea[] = [
   {
     id: 'geofence',
     name: 'Wake up when you arrive somewhere',
-    what: 'You draw a circle on the map. When the person walks in or out, the phone wakes your app, even if it is closed.',
+    what: 'You draw a circle on the map. When the person walks in or out, the phone can wake your app, even in a pocket.',
     use: 'A library app reminds you of the two books in your bag, right when you walk past the library.',
     android: { since: 'Any version', effort: 'library', note: 'At most 100 circles for each app.' },
     ios: { since: 'Any version', effort: 'library', note: 'At most 20 circles for each app.' },
-    how: '`react-native-nitro-geolocation` or `expo-location`. `react-native-background-geolocation` does more, but you pay for release builds.',
+    how: '`react-native-nitro-geolocation` or `expo-location`. If people close your app on Android, `expo-location` doesn’t start it again. `react-native-background-geolocation` does more, but you pay for release builds.',
     trap: 'People must allow location **all the time**, and that is a lot to ask. Google Play checks this with a form and a video. Make circles 100 metres or bigger. Android may tell you some minutes late, and forgets the circles after a restart.',
     docs: [
       { title: 'Android docs: geofencing', url: 'https://developer.android.com/develop/sensors-and-location/location/geofencing' },
@@ -1135,13 +1140,14 @@ export const ideas: Idea[] = [
     what: 'The phone has one shared place for health numbers from watches and apps. People choose which ones you may read.',
     use: 'A sleep diary draws your nights next to the time of your last coffee.',
     android: { since: 'Android 9', effort: 'library', note: 'Part of the system from Android 14. Before that, people install the Health Connect app.' },
-    ios: { since: 'Any version', effort: 'library' },
-    how: 'Android: `react-native-health-connect` (version 6 needs React Native 0.89, and your app must drop Android 7). iOS: `@kingstinct/react-native-healthkit`. Two libraries, so two sets of code.',
-    trap: 'Only for real health or fitness features, never for ads. Google Play wants a health form. iOS doesn’t tell you when people say no: you only see no data. So write “no data yet”, not “you didn’t sleep”.',
+    ios: { since: 'Any version', effort: 'library', note: 'On iPads from iPadOS 17.' },
+    how: 'Android: `react-native-health-connect` (your app must drop Android 7). Version 6 needs React Native 0.89, so apps on Expo SDK 58 stay on version 5. iOS: `@kingstinct/react-native-healthkit`. Two libraries, so two sets of code.',
+    trap: 'Only for real health or fitness features, never for ads. Google Play wants a health form. Android shows only 30 days from before the yes, unless you ask for more. iOS doesn’t tell you about a no: you see no data. So write “no data yet”, not “you didn’t sleep”.',
     docs: [
       { title: 'Android docs: Health Connect', url: 'https://developer.android.com/health-and-fitness/health-connect/get-started' },
       { title: 'Apple docs: HealthKit and privacy', url: 'https://developer.apple.com/documentation/healthkit/protecting-user-privacy' },
       { title: 'Google Play: the health form', url: 'https://support.google.com/googleplay/android-developer/answer/14738291' },
+      { title: 'Health Connect library on GitHub', url: 'https://github.com/matinzd/react-native-health-connect' },
       { title: 'HealthKit library on GitHub', url: 'https://github.com/kingstinct/react-native-healthkit' },
     ],
     words: 'HealthKit Health Connect steps heart rate workout sleep fitness wearable watch pedometer',
@@ -1194,14 +1200,14 @@ export const ideas: Idea[] = [
     name: 'Find lamps and boxes on your Wi-Fi',
     what: 'Your app looks around in the home network, finds devices that say hello, and talks to them without the internet.',
     use: 'An aquarium app finds the light on the fish tank and dims it slowly when the sun goes down.',
-    android: { since: 'Any version', effort: 'library', note: 'Apps made for Android 17 must ask first.' },
+    android: { since: 'Any version', effort: 'library', note: 'Apps made for Android 17 must ask first, or use the system’s own window to pick one device.' },
     ios: { since: 'Any version', effort: 'library', note: 'The system asks people the first time.' },
-    how: '`react-native-zeroconf` finds the devices. Then you talk to them with `fetch` or a socket.',
-    trap: 'New React Native apps are made for Android 17. There the home network is **blocked** until people allow `ACCESS_LOCAL_NETWORK`, and it looks like a slow server. On iOS, list the services you look for in `Info.plist`.',
+    how: '`react-native-zeroconf` finds the devices, and its `checkLocalNetworkAccess()` asks for permission. Then you talk to them with `fetch` or a socket.',
+    trap: 'In new React Native apps, Android 17 **blocks** the home network until people allow it. Add `ACCESS_LOCAL_NETWORK` yourself: React Native has it only while you develop, so the store app would fail. On iOS, list the services in `Info.plist`.',
     docs: [
       { title: 'Android docs: local network permission', url: 'https://developer.android.com/privacy-and-security/local-network-permission' },
       { title: 'Apple docs: local network privacy', url: 'https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy' },
-      { title: 'The library on GitHub', url: 'https://github.com/Apercu/react-native-zeroconf' },
+      { title: 'The library on GitHub', url: 'https://github.com/balthazar/react-native-zeroconf' },
     ],
     words: 'mDNS Bonjour zeroconf NSD local network LAN smart home IoT ACCESS_LOCAL_NETWORK NSLocalNetworkUsageDescription',
     picture: {

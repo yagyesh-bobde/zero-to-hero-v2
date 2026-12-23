@@ -271,7 +271,7 @@ export default function PaintingScanner({ isOpen, setCode }) {
       View: Threads,
       more: {
         title: 'Do I need my own frame code at all?',
-        body: 'Often not. For one single scan, `react-native-data-scanner` opens the scanner that comes with the system. On Android that needs no camera permission. For codes in your own design, `useBarcodeScannerOutput` does the frame part for you. Write your own `onFrame` for faces, plants, hands or text, and let a native library do the looking. Is the work slower than 33 ms? Ask for an **async runner**: it says “busy” and you drop that picture.',
+        body: 'Often not. For one single scan, `react-native-data-scanner` opens the scanner that comes with the system. On Android that needs Google Play services, but no camera permission. On iPhone it needs iOS 16. The library is small and new (2026). For codes in your own design, `useBarcodeScannerOutput` does the frame part for you. Write your own `onFrame` for faces, plants, hands or text, and let a native library do the looking. Is the work slower than 33 ms? Ask for an **async runner**: it says “busy” and you drop that picture.',
         code: `const runner = useAsyncRunner();
 // inside onFrame:
 const taken = runner.runAsync(() => {
@@ -313,7 +313,7 @@ scheduleOnRN(setCodes, codes.map((c) => c.rawValue));`,
           ask: 'A visitor scans a code, and the page of the painting opens **on top of** the scanner. The scanner still has `isActive={true}`. What happens?',
           right: 0,
           options: [
-            ['The camera keeps running, and the phone gets warm', 'The scanner is still alive under the new page. It uses the battery, and the camera light can stay on. People find that scary.'],
+            ['The camera keeps running, and the phone gets warm', 'The scanner is still alive under the new page. It uses the battery, and the phone’s green “camera in use” dot stays on. People find that scary.'],
             ['The camera stops, because nobody can see it', 'It doesn’t know that. You must tell it, for example with `isActive={isFocused}`.'],
             ['The scanner is closed and starts from zero later', 'In a stack, the lower screen stays alive. So does everything in it.'],
           ],
@@ -323,7 +323,7 @@ scheduleOnRN(setCodes, codes.map((c) => c.rawValue));`,
           right: 1,
           options: [
             ['VisionCamera with my own `onFrame`', 'It works, but it is a lot of code to look after, for one scan.'],
-            ['The scanner of the system, for example with `react-native-data-scanner`', 'It opens, reads one code and closes. On Android the app doesn’t even need the camera permission.'],
+            ['The scanner of the system, for example with `react-native-data-scanner`', 'It opens, reads one code and closes. On Android the app doesn’t even need the camera permission. iPhones need iOS 16 for it, so plan something for older ones.'],
             ['A photo that we send to our server', 'Slow, needs internet, and a photo can show things that are private.'],
           ],
         },
@@ -375,7 +375,7 @@ export default function LeafFinder({ isOpen }) {
           answer: 'n % 10 === 0',
           alts: ['n % 10 == 0', '!(n % 10)'],
           hint: '`%` gives what is left after dividing. For 10, 20 and 30, nothing is left.',
-          say: (v) => (/%\s*10\s*!==?\s*0/.test(v) ? 'That is the other way round: it looks at 9 of 10 pictures and skips one.' : /^n\s*={2,3}\s*10$/.test(v) ? 'That is true only once, for picture number 10. It must also work for 20, 30 and so on.' : undefined),
+          say: (v) => (/%\s*10\s*!==?\s*0/.test(v) ? 'That is the other way round: it looks at 9 of 10 pictures and skips one.' : /^\(?n\s*%\s*10\)?$/.test(v) ? 'That is only what is left over: 1, 2, 3 and so on. Compare it with 0.' : /^n\s*={2,3}\s*10$/.test(v) ? 'That is true only once, for picture number 10. It must also work for 20, 30 and so on.' : undefined),
         },
         send: {
           answer: 'scheduleOnRN',
@@ -384,7 +384,7 @@ export default function LeafFinder({ isOpen }) {
         },
         free: {
           answer: 'frame.dispose()',
-          hint: 'Give the picture back to the camera. The word is in the list from the last step.',
+          hint: 'Give the picture back to the camera. You saw the word in step 2, inside `finally`.',
           say: (v) => (v === 'frame.dispose' ? 'Almost. Call it with `()`.' : undefined),
         },
         when: {
@@ -458,7 +458,7 @@ function Preview() {
     {
       kind: 'write',
       title: 'Now write it yourself',
-      task: 'Cameras make mistakes: one blurry picture can give a wrong code. Write the hook `useSteadyCode(onCode)`. It gives back a function. The scanner calls that function after **every look**, with a text, or with `null` when it saw nothing. Call `onCode(code)` only when the **same code came 3 times in a row**. And never report the same code **twice in a row**, no matter how long it stays in view. Remember things in refs, not in state: a look must not draw the screen again.',
+      task: 'Cameras make mistakes: one blurry picture can give a wrong code. Write the hook `useSteadyCode(onCode)`. It gives back a function. The scanner looks 3 times a second. It calls that function after **every look**, with a text, or with `null` when it saw nothing. Call `onCode(code)` only when the **same code came 3 times in a row**. And never report the same code **twice in a row**, no matter how long it stays in view. Remember things in refs, not in state: a look must not draw the screen again. A ref is a box from `useRef` that keeps its value between draws. You read and change it with `.current`.',
       file: 'useSteadyCode.js',
       starter: `import { useRef } from 'react';
 
@@ -584,6 +584,7 @@ function Probe() {
   return <RN.Text>Scanner</RN.Text>;
 }
 async function looks(list) {
+  if (typeof scan.see !== 'function') throw new Error('useSteadyCode gave back nothing to call. End it with: return function see(code) { … }');
   for (const code of list) scan.see(code);
 }
 const THINGS = [
@@ -689,7 +690,7 @@ function Preview() {
               await t.eval('scan.draw()');
               await t.eval("looks(['A'])");
               const got = (await t.eval('scan.got')) as string[];
-              t.expect(got.join() === 'A', 'The screen was drawn again after the second look, and your hook forgot its count. A normal variable starts again at each draw. A ref doesn’t.');
+              t.expect(got.join() === 'A', 'The screen was drawn again after the second look. Then the third look must still report the code, but it didn’t. A normal variable starts again at each draw. A ref doesn’t.');
               await t.eval('scan.draw()');
               await t.eval("looks(['A', 'A', 'A'])");
               t.expect(((await t.eval('scan.got')) as string[]).length === 1, 'After another draw, the same code was reported again. Keep the reported code in a ref too.');
@@ -707,7 +708,7 @@ function Preview() {
           },
         ],
       },
-      passed: 'The camera may look 30 times a second. Your app hears about it once. That is how a good scanner feels calm.',
+      passed: 'The scanner looks again and again. Your app hears about each code once. That is how a good scanner feels calm.',
     },
     {
       kind: 'review',
@@ -764,7 +765,7 @@ function Preview() {
     points: [
       'At 30 pictures a second you have about 33 ms for each. The work runs on the camera’s thread, not on the JS thread.',
       'Too slow means dropped pictures. Look at every 3rd or 10th one. People don’t notice.',
-      'Give **every** picture back with `frame.dispose()`, best in a `finally`.',
+      'Give **every** picture back with `frame.dispose()`, best in a `finally`. If you forget, an iPhone may write `Frame Dropped!` in the log. On Android, VisionCamera 5.2 says nothing.',
       'Send only small results to React, and only when the answer is new and steady.',
       'Ask for permission first, turn the camera off when the screen is not in front, and ask for no more pictures or detail than you need. A running camera makes a phone warm and empties the battery.',
     ],
@@ -783,6 +784,6 @@ function Preview() {
       { title: 'Worklets: createSynchronizable', url: 'https://docs.swmansion.com/react-native-worklets/docs/memory/createSynchronizable/' },
     ],
     versions:
-      'Checked with VisionCamera 5.2. In versions 1 to 4 this was `useFrameProcessor`, and older posts and agents still write that. Version 5 needs `react-native-vision-camera-worklets` and `react-native-worklets` for frames, and `react-native-vision-camera-barcode-scanner` for codes. The docs show no ready switch for “every Nth picture”, so we count ourselves.',
+      'Checked with VisionCamera 5.2. In versions 1 to 4 this was `useFrameProcessor`, and older posts and agents still write that. Version 5 needs `react-native-vision-camera-worklets` and `react-native-worklets` for frames, and `react-native-vision-camera-barcode-scanner` for codes. That scanner needs iOS 15.5 (React Native 0.89 itself starts at 15.1), and its docs say that it has no version for the iOS Simulator: test on a real iPhone. The docs show no ready switch for “every Nth picture”, so we count ourselves.',
   },
 };

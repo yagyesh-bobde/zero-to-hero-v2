@@ -160,32 +160,67 @@ defineModule('./specs/NativeQueueNote', {
 /* ---------- 5. write: reading Kotlin ---------- */
 
 const ARGS = String.raw`\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)`;
-/** Comments out, and texts like `val words = "..."` put where they are used. */
+/** Comments out, and values like `val words = "..."` or `val name = context.packageName` put where they are used. */
 const clean = (text: string) => {
   const code = noComments(text);
-  return [...code.matchAll(/\bval\s+(\w+)\s*(?::\s*String\s*)?=\s*("[^"\n]*")/g)].reduce(
-    (now, [, name, value]) => now.replace(new RegExp(`([(,]\\s*)${name}(?=\\s*[,)])`, 'g'), (_, before: string) => before + value),
-    code,
-  );
+  return [...code.matchAll(/\bva[lr]\s+(\w+)\s*(?::\s*String\s*)?=\s*([^\n;]+)/g)]
+    .filter(([, , value]) => /["'`]|ackageName/.test(value) && !/RemoteViews|Builder/.test(value))
+    .reduce((now, [, name, value]) => now.replace(new RegExp(`([(,]\\s*)${name}(?=\\s*[,)])`, 'g'), (_, before: string) => before + value.trim()), code);
+};
+/** Splits at a sign, but not inside quotes or brackets. */
+const splitAt = (text: string, sign: ',' | '+') => {
+  const parts = [''];
+  let depth = 0;
+  let quoted = false;
+  for (const char of text) {
+    if (char === '"') quoted = !quoted;
+    if (!quoted && char === '(') depth += 1;
+    if (!quoted && char === ')') depth -= 1;
+    if (char === sign && !quoted && depth === 0) parts.push('');
+    else parts[parts.length - 1] += char;
+  }
+  return parts.map((part) => part.trim());
 };
 const layoutOf = (text: string, name: string) => {
   const m = new RegExp(`\\bva[lr]\\s+${name}\\s*(?::\\s*RemoteViews\\s*)?=\\s*RemoteViews\\s*${ARGS}`).exec(clean(text));
   if (!m) return null;
-  const [pack = '', layout = ''] = m[1].split(',').map((part) => part.trim());
+  const [pack = '', layout = ''] = splitAt(m[1], ',');
   return { pack, layout };
 };
-/** What is passed to `small.setTextViewText(...)`, also when it is written inside `.apply { }`. */
+/** What is passed to `small.setTextViewText(...)`, also inside `.apply { }`, `.also { }`, `with(small) { }` or a loop over both. */
 const argsOf = (text: string, name: string, method: string): string[] | null => {
   const code = clean(text);
-  const block = blockOf(code, new RegExp(`\\bva[lr]\\s+${name}\\s*(?::\\s*RemoteViews\\s*)?=\\s*RemoteViews\\s*${ARGS}\\s*\\.\\s*apply\\s*(?=\\{)`)) ?? blockOf(code, new RegExp(`\\b${name}\\s*\\.\\s*apply\\s*(?=\\{)`));
-  const m = new RegExp(`\\b${name}\\s*\\.\\s*${method}\\s*${ARGS}`).exec(code) ?? (block ? new RegExp(`\\b${method}\\s*${ARGS}`).exec(block) : null);
-  return m ? m[1].split(',').map((part) => part.trim()) : null;
+  const direct = new RegExp(`\\b${name}\\s*\\.\\s*${method}\\s*${ARGS}`).exec(code);
+  if (direct) return splitAt(direct[1], ',');
+  const both = String.raw`(?:listOf|arrayOf|setOf)\s*\([^()]*\b${name}\b[^()]*\)`;
+  const places = [
+    `\\bva[lr]\\s+${name}\\s*(?::\\s*RemoteViews\\s*)?=\\s*RemoteViews\\s*${ARGS}\\s*\\.\\s*(?:apply|also)\\s*(?=\\{)`,
+    `\\b${name}\\s*\\.\\s*(?:apply|also|run|let)\\s*(?=\\{)`,
+    `\\bwith\\s*\\(\\s*${name}\\s*\\)\\s*(?=\\{)`,
+    `\\bfor\\s*\\(\\s*\\w+\\s+in\\s+${both}\\s*\\)\\s*(?=\\{)`,
+    `${both}\\s*\\.\\s*forEach\\s*(?=\\{)`,
+  ];
+  for (const place of places) {
+    const m = new RegExp(`\\b${method}\\s*${ARGS}`).exec(blockOf(code, new RegExp(place)) ?? '');
+    if (m) return splitAt(m[1], ',');
+  }
+  return null;
 };
 const inBuilder = (text: string, method: string) => {
   const chain = /NotificationCompat\s*\.\s*Builder[\s\S]*?\.\s*build\s*\(\s*\)/.exec(clean(text))?.[0] ?? '';
   return new RegExp(`\\.\\s*${method}\\s*${ARGS}`).exec(chain)?.[1].trim() ?? null;
 };
-const goodText = (args: string[] | null) => !!args && args[0] === 'R.id.title' && /\bfree\b/.test((args[1] ?? '').replace(/ lanes free/, '')) && / lanes free/.test(args[1] ?? '');
+/** Reads `"$free lanes free"` and other ways to build the same text. */
+const checkWords = (name: string, [id, value = '']: string[]): true | string => {
+  if (id !== 'R.id.title') return `First say which text you mean in \`${name}\`: \`R.id.title\`.`;
+  if (/^['`]/.test(value)) return 'A text in Kotlin needs double quotes, like `"$free lanes free"`.';
+  const parts = splitAt(value.replace(/^"%d([^"]*)"\s*\.\s*format\s*\(\s*free\s*\)$/, '"$free$1"'), '+');
+  if (parts.length > 1 && parts[0] === 'free') return 'Kotlin can’t add a text to a number. Put it inside the text: `"$free lanes free"`.';
+  const said = parts.map((part) => (/^(free(\.toString\(\))?|String\.valueOf\(free\))$/.test(part) ? '#' : part.replace(/^"|"$/g, '').replace(/\$free\b|\$\{\s*free(\.toString\(\))?\s*\}/g, '#'))).join('');
+  if (said.includes('# lanes free')) return true;
+  if (/\bfree lanes free/.test(said)) return `\`${name}\` would show the word “free”, not the number. Put a \`$\` in front: \`"$free lanes free"\`.`;
+  return `The text of \`${name}\` should use \`free\` and end with “ lanes free”, like \`"$free lanes free"\`.`;
+};
 
 const LAYOUTS = 'It makes both layouts';
 const FILLED = 'It fills in the words and the bar';
@@ -514,8 +549,41 @@ function Preview() {
     .build()
   NotificationManagerCompat.from(context).notify(4, note)
 }`,
+        `fun showPool(context: Context, free: Int, tap: PendingIntent) {
+  val app = context.packageName
+  val words = free.toString() + " lanes free"
+  val small = RemoteViews(app, R.layout.pool_small)
+  val big = RemoteViews(app, R.layout.pool_big)
+  for (layout in listOf(small, big)) {
+    layout.setTextViewText(R.id.title, words)
+  }
+  with(big) { setProgressBar(R.id.bar, 8, free, false) }
+  val note = NotificationCompat.Builder(context, "pool")
+    .setSmallIcon(R.drawable.ic_wave)
+    .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+    .setCustomContentView(small)
+    .setCustomBigContentView(big)
+    .setContentIntent(tap)
+    .build()
+  NotificationManagerCompat.from(context).notify(4, note)
+}`,
       ],
       wrong: [
+        `fun showPool(context: Context, free: Int, tap: PendingIntent) {
+  val small = RemoteViews(context.packageName, R.layout.pool_small)
+  small.setTextViewText(R.id.title, "free lanes free")
+  val big = RemoteViews(context.packageName, R.layout.pool_big)
+  big.setTextViewText(R.id.title, "free lanes free")
+  big.setProgressBar(R.id.bar, 8, free, false)
+  val note = NotificationCompat.Builder(context, "pool")
+    .setSmallIcon(R.drawable.ic_wave)
+    .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+    .setCustomContentView(small)
+    .setCustomBigContentView(big)
+    .setContentIntent(tap)
+    .build()
+  NotificationManagerCompat.from(context).notify(4, note)
+}`,
         `fun showPool(context: Context, free: Int, tap: PendingIntent) {
   val small = RemoteViews(context.packageName, R.layout.pool_small)
   small.setTextViewText(R.id.title, "$free lanes free")
@@ -571,7 +639,8 @@ function Preview() {
             for (const name of ['small', 'big']) {
               const words = argsOf(text, name, 'setTextViewText');
               if (!words) return `\`${name}\` has no words yet. Use \`setTextViewText(R.id.title, …)\` on it.`;
-              if (!goodText(words)) return `The text of \`${name}\` should use \`free\` and end with “ lanes free”, like \`"$free lanes free"\`, in \`R.id.title\`.`;
+              const said = checkWords(name, words);
+              if (said !== true) return said;
             }
             const bar = argsOf(text, 'big', 'setProgressBar');
             if (!bar) return 'The bar is missing in `big`. Use `setProgressBar(R.id.bar, …)`.';
@@ -689,7 +758,7 @@ function Preview() {
   recap: {
     points: [
       'On Android you can draw the inside of a notification. Since Android 12 the frame always belongs to the system.',
-      'You need two layouts: small (sometimes only 48 dp high) and opened. Use Android’s text styles, so dark mode and big text work.',
+      'You need two layouts: small (sometimes only 48 dp high) and opened. Ask for Android’s own text styles (the names start with `TextAppearance.Compat`), so the text can be read in dark mode too.',
       'On iPhone, your own drawing shows only after a long press. It is a separate program: a notification content extension.',
       'The push must have only `data` on Android, with high priority. Then your JS runs, even with a closed app, and calls Kotlin.',
       'First ask if a ready style is enough: big picture, long text, progress bar, chat. Those look right on every phone. And Live Updates refuse your own layout.',
@@ -708,6 +777,6 @@ function Preview() {
       { title: 'React Native Firebase: Background messages', url: 'https://rnfirebase.io/messaging/usage' },
     ],
     versions:
-      'Checked in December 2026 with Android 17 and iOS 27. **The icon on the card:** the docs call it the “app icon”. Android 17 has a new wish, `EXTRA_PREFER_SMALL_ICON`, for “the small icon instead of the launcher app icon”. The docs don’t list which phone shows which one, and phone makers change the shade. So make both icons good, and look at several real phones. Android 17 also checks more strictly how much memory the pictures in your layout use. Keep them small.',
+      'Checked in December 2026 with Android 17 and iOS 27. **The icon on the card:** the docs call it the “app icon”. Android 17 has a new wish, `EXTRA_PREFER_SMALL_ICON`, for “the small icon instead of the launcher app icon”. The docs don’t list which phone shows which one, and phone makers change the shade. So make both icons good, and look at several real phones.',
   },
 };

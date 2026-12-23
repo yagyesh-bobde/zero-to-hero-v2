@@ -225,6 +225,7 @@ function FerryView({ look, old, ready }: { look: Look; old: boolean; ready: bool
 const support = `
 const live = {
   cards: [],
+  lost: '',
   watchers: new Set(),
   tell() { live.watchers.forEach((fn) => fn()); },
   async start(data) {
@@ -235,7 +236,10 @@ const live = {
   },
   find(id) {
     const card = live.cards.find((one) => one.id === id);
-    if (!card) throw new Error('There is no Live Activity with the id ' + String(id) + '. Did you wait for live.start?');
+    if (!card) {
+      live.lost = 'There is no Live Activity with the id “' + String(id) + '”. Did you wait for live.start with await?';
+      throw new Error(live.lost);
+    }
     return card;
   },
   async update(id, data) {
@@ -394,7 +398,7 @@ const token = await trip.getPushToken();`,
           options: [
             ['A `setInterval` in your JavaScript asks the server', 'Your JavaScript is paused with the app. It works on your desk, while the app is open, and fails in a pocket.'],
             ['The card loads the new time by itself', 'A Live Activity can’t use the internet. It only shows what it gets.'],
-            ['Your server sends a push to the token of this Live Activity', 'iOS takes the push and draws the card again. Your app doesn’t have to run.'],
+            ['Your server sends a push to the token of this Live Activity', 'iOS takes the push and draws the card again. Your app doesn’t have to run. Every push also carries its **time**, so old news that arrives late can’t replace newer news.'],
           ],
         },
         {
@@ -421,7 +425,7 @@ const token = await trip.getPushToken();`,
       kind: 'fill',
       title: 'Fill the gaps',
       intro:
-        'Now Android 16 and newer. A tram app wants its notification at the top, with a small label next to the clock, called a **chip**. Android asks for two things. The notification must be **ongoing** (still going on). And you must request to be **promoted** (lifted to the top). Tram 7 was already shown with `notify(7, …)`. Change that one, don’t add a second.',
+        'Now Android 16 and newer. A tram app wants its notification at the top, with a small label next to the clock, called a **chip**. Two lines ask for that. The notification must be **ongoing** (still going on). And you must request to be **promoted** (lifted to the top). Tram 7 was already shown with `notify(7, …)`. Change that one, don’t add a second.',
       file: 'TramNotifier.kt',
       lang: 'kotlin',
       code: `
@@ -442,17 +446,17 @@ manager.notify([[id]], note)`,
         stay: {
           answer: 'Ongoing',
           hint: 'The word for “still going on”. It is in the text above. Start it with a capital letter.',
-          say: (v) => (v === 'ongoing' ? 'Right word. In the middle of a name it needs a capital letter: `setOngoing`.' : v === 'Promoted' ? 'That is the other wish. First say that the ride is still going on.' : undefined),
+          say: (v) => (v === 'ongoing' ? 'Right word. In the middle of a name it needs a capital letter: `setOngoing`.' : /^set/.test(v) ? '`set` is already there. Write only the word after it.' : v === 'Promoted' ? 'That is the other wish. First say that the ride is still going on.' : undefined),
         },
         lift: {
           answer: 'Promoted',
           hint: 'The word for “lifted to the top”. It is in the text above. Start it with a capital letter.',
-          say: (v) => (v === 'promoted' ? 'Right word. Give it a capital letter.' : /^promot(e|ion)$/i.test(v) ? 'Almost. We ask to **be** lifted up, so the word ends in “ed”.' : undefined),
+          say: (v) => (v === 'promoted' ? 'Right word. Give it a capital letter.' : v === 'Ongoing' ? 'That word already comes right after this gap. What do you ask for?' : /^promot(e|ion)$/i.test(v) ? 'Almost. We ask to **be** lifted up, so the word ends in “ed”.' : undefined),
         },
         id: {
           answer: '7',
           hint: 'Which number did the first message for this tram use? The same number means: replace it.',
-          say: (v) => (/^\d+$/.test(v) ? 'Another number makes a **second** notification. The first message used a different number.' : undefined),
+          say: (v) => (/^\d+$/.test(v) ? 'Another number makes a **second** notification. The first message used a different number.' : /^["']/.test(v) ? 'It is a number, so it needs no quotes.' : undefined),
         },
       },
       wrong: { stay: 'Ongoing', lift: 'Promoted', id: '8' },
@@ -486,7 +490,13 @@ manager.notify([[id]], note)`,
             </Side>
             <Side label="Older Android">
               <LivePhone os="android" label="Older Android phone" height={210}>
-                <Message title="Tram 7 to the zoo" sub="4 minutes away" />
+                <div className="grid gap-2 rounded-xl border bg-card px-2.5 py-2 leading-tight">
+                  <div>
+                    <div className="text-[13px] font-medium">Tram 7 to the zoo</div>
+                    <div className="text-xs text-soft">4 minutes away</div>
+                  </div>
+                  <Bar percent={60} />
+                </div>
                 {old}
               </LivePhone>
             </Side>
@@ -494,7 +504,7 @@ manager.notify([[id]], note)`,
         );
       },
       passed:
-        'The chip is there. Older phones show a normal notification without the bar, and that is fine. Two more things: the manifest needs `POST_PROMOTED_NOTIFICATIONS`, and people must allow notifications, as always. A layout you drew yourself is never promoted.',
+        'The chip is there. Older phones show a normal notification with a plain bar, and that is fine. Two more things: the manifest needs `POST_PROMOTED_NOTIFICATIONS`, and people must allow notifications, as always. A layout you drew yourself is never promoted.',
       simulated: 'We compare your words with the right ones. No notification is sent. `Builder` and `ProgressStyle` are parts of `NotificationCompat`. Phone makers can add their own rules for who gets the chip.',
     },
     {
@@ -561,6 +571,23 @@ export async function trackWalk(walk) {
   });`,
       ],
       wrong: [
+        `export async function trackWalk(walk) {
+  const id = await live.start({ text: 'Walk starts' });
+  let newest = 0;
+  const stop = walk.onNews((news) => {
+    if (news.time < newest) return;
+    newest = news.time;
+    live.update(id, { text: news.text });
+  });
+  try {
+    await walk.finished;
+  } catch {
+    await live.end(id, { text: 'The walk was stopped' });
+  } finally {
+    stop();
+    await live.end(id, { text: 'Rex is home' });
+  }
+}`,
         `export async function trackWalk(walk) {
   const id = await live.start({ text: 'Walk starts' });
   let newest = 0;
@@ -661,11 +688,14 @@ function Preview() {
               await t.eval(BEGIN);
               await t.advance(0);
               t.expect((await t.eval('live.cards.length')) === 1, `One walk needs one card, but there are ${String(await t.eval('live.cards.length'))}. Call \`live.start\` one time.`);
+              t.expect((await t.eval('live.cards[0].ended')) === false, 'The card ended right after the start. Wait for the end of the walk first: `await walk.finished`, without brackets.');
               t.expect((await t.eval('live.cards[0].text')) === 'Walk starts', `At the start the card says “${String(await t.eval('live.cards[0].text'))}”. It should say “Walk starts”.`);
               await t.eval("walks[0].send({ time: 10, text: 'In the park' })");
               await t.advance(0);
               await t.eval("walks[0].send({ time: 20, text: 'Playing with a ball' })");
               await t.advance(0);
+              const lost = String(await t.eval('live.lost'));
+              t.expect(!lost, lost);
               const text = String(await t.eval('live.cards[0].text'));
               t.expect(text === 'Playing with a ball', `The newest news is “Playing with a ball”, but the card says “${text}”.`);
               t.expect((await t.eval('live.cards.length')) === 1, 'News made a second card. Use `live.update` with the id of the first one.');
@@ -710,6 +740,7 @@ function Preview() {
               t.expect(await t.eval('live.cards[0].ended'), 'The walk failed, and the card is still live. The owner looks at old news for hours. End it in `catch` or `finally`.');
               const text = String(await t.eval('live.cards[0].text'));
               t.expect(text === 'The walk was stopped', `The walk failed, but the card says “${text}”. It should say “The walk was stopped”.`);
+              t.expect((await t.eval('live.cards[0].ends')) === 1, 'The walk failed, and you ended the card two times, with two different texts. Call `live.end` one time.');
             },
           },
           {
@@ -731,7 +762,7 @@ function Preview() {
         ],
       },
       passed:
-        'All checks pass. The card is always true, and it always ends. The real systems think the same way: every push for a Live Activity carries a `timestamp`, and iOS ignores one that is older than what it shows.',
+        'All checks pass. The card is always true, and it always ends. The real systems think the same way: every push for a Live Activity carries a `timestamp`, so iOS can always show the newest one.',
     },
     {
       kind: 'review',
@@ -756,10 +787,11 @@ function Preview() {
 +   }, 60_000);
   }`,
       bug: {
-        line: 'setInterval(() => {',
+        line: ['setInterval(() => {', '60_000'],
         why: 'This timer lives in your JavaScript. When the person locks the phone, iOS soon pauses the app, and the timer stops. But that is the moment when people look at the card.',
         miss: 'That line does its job. Think about **where** this code runs, and what happens there when the phone goes into a pocket.',
         missAt: {
+          'server.sendEveryMinute': 'That line is gone now. Fewer pushes can be fine, if something else keeps the card right. Look at what does that job now.',
           'server.sendWhenReady': 'A push when the order is ready is good. It works even when the app sleeps.',
           'Math.max(0': 'Good: it never shows minus one. But will this line run at all in a pocket?',
           'live.update(id': 'The call is right. The question is who makes it run every minute.',
@@ -791,10 +823,10 @@ function Preview() {
   recap: {
     points: [
       'Use it for something that happens **now**, that has an end, and that the person asked for. Never for ads.',
-      'iPhone: a widget extension draws it in up to four looks. Fixed data and changing data together fit in 4 KB.',
-      'Your app can start it only while it is open. From iOS 17.2 a push can start it too. Updates mostly come from your server.',
+      'iPhone: a widget extension draws it. You must make all four looks. Fixed data and changing data together fit in 4 KB.',
+      'Normally your app can start it only while it is open. From iOS 17.2 a push can start it too, and from iOS 26 your app can plan one for later. Updates mostly come from your server.',
       'Always end it, also after an error. If nobody does, an old card can stay for up to 12 hours. Set a stale time, and show that the news is old.',
-      'Android 16 and newer: an ongoing notification that asks to be promoted. Older phones show a normal notification.',
+      'Android 16 and newer: an ongoing notification that asks to be promoted. Older phones show a normal notification with a plain bar.',
       'People can switch live cards off for your app. So the app must work without them.',
     ],
     explain: {
@@ -811,6 +843,6 @@ function Preview() {
       { title: 'Voltra docs', url: 'https://use-voltra.dev/' },
     ],
     versions:
-      'Checked in December 2026. Live Activities: iOS 16.1. Stale time: iOS 16.2. Start by push: iOS 17.2. Channels: iOS 18. Android live updates: Android 16, with `androidx.core` 1.17 or newer. The manifest permission was added in Android 16’s update 36.1. expo-widgets (version 58) needs iOS 16.4. Voltra is at version 2.9.',
+      'Checked in December 2026. Live Activities: iOS 16.1. Stale time: iOS 16.2. Start by push: iOS 17.2. Channels: iOS 18. Planned start: iOS 26. Android live updates: Android 16, with `androidx.core` 1.17 or newer. The docs list the request and its permission only from Android 16’s update 36.1. They don’t say what a phone without that update shows, so test it. expo-widgets (version 58) needs iOS 16.4. Voltra is at version 2.9.',
   },
 };

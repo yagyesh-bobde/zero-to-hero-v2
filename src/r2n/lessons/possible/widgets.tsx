@@ -100,7 +100,7 @@ function Watch({ done }: WatchProps) {
           head={['', 'iPhone', 'Android']}
           rows={[
             [<b key="a" className="font-medium">Home screen</b>, 'Yes', 'Yes'],
-            [<b key="b" className="font-medium">Lock screen</b>, 'iOS 16 and up', 'Some phones, from Android 16'],
+            [<b key="b" className="font-medium">Lock screen</b>, 'iOS 16 and up', 'Some tablets and phones'],
             [<b key="c" className="font-medium">Buttons</b>, 'iOS 17 and up', 'Yes'],
             [<b key="d" className="font-medium">Made with</b>, 'SwiftUI', 'RemoteViews or Glance'],
           ]}
@@ -209,7 +209,7 @@ struct FerryProvider: TimelineProvider {
         if (box === 'Nothing yet')
           return [
             ...start,
-            { at: 'let all = box?', say: 'The box is empty. Maybe the person added the widget, but never opened the app. `?? []` means: then use an empty list.', vars: { all: 'empty', pictures: '0' } },
+            { at: 'let all = box?', say: 'The box is empty. Maybe the person opened the app once, but never picked a ferry. `?? []` means: then use an empty list.', vars: { all: 'empty', pictures: '0' } },
             { at: 'if next.isEmpty', say: 'No ferries. This is the **empty state**, and many people see it first. So it needs its own picture.', vars: { next: 'empty', pictures: '0' } },
             { at: 'let hello', say: 'One picture without a ferry. The drawing code turns it into “Open the app to pick a ferry”.', vars: { next: 'empty', pictures: '1' } },
             { at: 'policy: .never', say: '`.never` means: don’t ask again by yourself. Our app will say “please redraw” when there is something to show.', vars: { pictures: '1', 'asks again': 'when the app says so' } },
@@ -238,7 +238,7 @@ struct FerryProvider: TimelineProvider {
       },
       more: {
         title: 'Can I do this without Swift and Kotlin?',
-        body: 'Mostly, yes. These libraries were all updated in 2026. **expo-widgets** (iPhone, and Android if you turn it on) and **voltra** (both, also without Expo) let you write the layout in JSX and make real native widgets from it. You use their special parts, not `View` and `Text`. **react-native-android-widget** draws your layout as an image and shows that. **@bacons/apple-targets** is for Expo projects: it adds the iPhone program, and you still write the Swift. Below is the same list of pictures with expo-widgets. Lists for later work only on iPhone there. On Android you send one picture with `updateSnapshot`.',
+        body: 'Mostly, yes. These libraries were all updated in 2026. **expo-widgets** (iPhone, and Android if you turn it on; it needs the `expo` package) and **voltra** (both, also without Expo) let you write the layout in JSX and make real native widgets from it. You use their special parts, not `View` and `Text`. **react-native-android-widget** draws your layout as an image and shows that. **@bacons/apple-targets** is for Expo projects: it adds the iPhone program, and you still write the Swift. Below is the same list of pictures with expo-widgets. Lists for later work only on iPhone there. On Android you send one picture with `updateSnapshot`.',
         lang: 'js',
         code: `FerryWidget.updateTimeline([
   { date: new Date(), props: { ferry: '9:00' } },
@@ -285,7 +285,7 @@ struct FerryProvider: TimelineProvider {
           options: [
             ['It makes one picture for every second', 'Apple asks for about 5 minutes between two pictures. Seconds are far too close.'],
             ['You give the phone the end time, and the phone counts', 'SwiftUI has a special text for times. It keeps moving in a widget while your code sleeps.'],
-            ['It uses `setInterval`', 'There is no running JS in the widget that could count.'],
+            ['It uses `setInterval`', 'No JS keeps running in the widget, so nothing could count.'],
           ],
         },
       ],
@@ -311,17 +311,17 @@ struct FerryProvider: TimelineProvider {
         resize: {
           answer: 'vertical',
           hint: '`horizontal` means to the side. What is the word for up and down?',
-          say: (v) => (/^(down|both|height)$/i.test(v) ? 'Good idea, but Android has its own word. It is the opposite of `horizontal`.' : v === 'horizontal' ? 'That one is already there. Which way is still missing?' : undefined),
+          say: (v) => (v !== 'vertical' && v.toLowerCase() === 'vertical' ? 'Right word. Android wants small letters.' : /^(up|down|both|height)$/i.test(v) ? 'Good idea, but Android has its own word. It is the opposite of `horizontal`.' : v === 'horizontal' ? 'That one is already there. Which way is still missing?' : undefined),
         },
         period: {
           answer: '1800000',
           hint: 'The name ends with “Millis”. 30 minutes, times 60 seconds, times 1000.',
-          say: (v) => (v === '30' ? 'That is 30 milliseconds, less than a blink. Count in thousandths of a second.' : v === '1800' ? 'Those are seconds. Android wants milliseconds, so three more zeros.' : /_|,/.test(v) ? 'Only digits here, nothing between them.' : v === '60000' ? 'That is one minute. Android would ignore it. Take 30 minutes.' : undefined),
+          say: (v) => (v === '30' ? 'That is 30 milliseconds, less than a blink. Count in thousandths of a second.' : v === '1800' ? 'Those are seconds. Android wants milliseconds, so three more zeros.' : /[*x×]/.test(v) ? 'Right idea, but this file can’t calculate. Write the result.' : v === '180000' ? 'Almost. That is 3 minutes, so one zero is missing.' : /_|,/.test(v) ? 'Only digits here, nothing between them.' : v === '60000' ? 'That is one minute. Android would ignore it. Take 30 minutes.' : undefined),
         },
         place: {
           answer: 'not_keyguard',
           hint: 'The word for “never on the lock screen”: `not_` and then Android’s name for the lock screen.',
-          say: (v) => (v === 'keyguard' ? 'That says **yes** to the lock screen. Everybody who picks up the phone could read the pill.' : /lock/i.test(v) ? 'Android calls the lock screen `keyguard`.' : undefined),
+          say: (v) => (v !== 'not_keyguard' && /^not[-_ ]?keyguard$/i.test(v) ? 'Right word. Write it in small letters, with a `_` in the middle.' : v === 'keyguard' ? 'That says **yes** to the lock screen. Everybody who picks up the phone could read the pill.' : /lock/i.test(v) ? 'Android calls the lock screen `keyguard`.' : undefined),
         },
       },
       wrong: { resize: 'vertical', period: '1800', place: 'keyguard' },
@@ -334,7 +334,7 @@ struct FerryProvider: TimelineProvider {
           <Item title="On the lock screen" sub={right.place ? 'Never' : 'Anybody could read it'} tone={right.place ? 'good' : 'bad'} />
         </Phone>
       ),
-      passed: 'Right. On phones with lock screen widgets, people can put **any** widget there, unless it says no. Older versions don’t know the word `not_keyguard`. So this file goes in `xml-v36`, and a copy without that word goes in `xml`.',
+      passed: 'Right. On phones with lock screen widgets, people can put **any** widget there, unless it says no. Older versions don’t know the word `not_keyguard`. So this file goes in `xml-v36`, and a copy without that word goes in `xml`. And 30 minutes is the fastest you can ask for. Google’s advice is once an hour or less, to save battery.',
       simulated: 'We compare your words with the right ones. The home screen is a drawing.',
     },
     {
@@ -532,7 +532,7 @@ function Preview() {
               t.expect(first === 1, `One change should cost one redraw. It cost ${first}.`);
               await t.call('updateWidget', ADA, [...BOOKS].reverse());
               const again = Number(await t.eval('box.redraws'));
-              t.expect(again === first, 'The card is the same as before, but you asked for a new picture. Compare it with `box.read()` first.');
+              t.expect(again === first, 'The card is the same as before, but you asked for a new picture. Compare the title and the link with `box.read()` first. Two objects are never `===`, even when they look the same.');
             },
           },
           {
@@ -616,7 +616,7 @@ function Preview() {
       'A widget is a picture that the phone shows. Your React app isn’t running in it.',
       'The app puts data in a **shared box** (an App Group on iPhone, the app’s own storage on Android), and then says “please redraw”.',
       'New pictures are limited: about 40 to 70 a day on iPhone, and every 30 minutes at most with `updatePeriodMillis` on Android.',
-      'Plan the sad moments: before the first start, after logging out, and with no internet.',
+      'Plan the sad moments: when nothing is picked yet, after logging out, and with no internet.',
       'Think of the lock screen. Hide private things: `.privacySensitive()` on iPhone, `not_keyguard` on Android 16 and up.',
       'A tap must open the screen that fits the picture, with a deep link.',
       'A bad idea: a widget that is only an advert or a big logo. People remove it.',
@@ -639,6 +639,6 @@ function Preview() {
       { title: 'react-native-android-widget', url: 'https://saleksovski.github.io/react-native-android-widget/docs' },
     ],
     versions:
-      'Checked in December 2026. iPhone: home screen since iOS 14, lock screen since iOS 16, buttons since iOS 17. Android: lock screen widgets came to Pixel tablets first. Press reports and library docs say that Pixel phones got them with an Android 16 update (QPR2), switched off at first. Google’s own pages don’t give a list of phones, and other makers decide for themselves.',
+      'Checked in December 2026. iPhone: home screen since iOS 14, lock screen since iOS 16, buttons since iOS 17. Android: lock screen widgets came to Pixel tablets first. Google wrote that phones can have them with an update after Android 16. Press reports say that Pixel phones got them with an Android 16 update (QPR2), switched off at first. Google’s own pages don’t give a list of phones, and other makers decide for themselves. `expo-widgets` 58 belongs to Expo SDK 58, which uses React Native 0.88. For 0.89, wait for SDK 59.',
   },
 };

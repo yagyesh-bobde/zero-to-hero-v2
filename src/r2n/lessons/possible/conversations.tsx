@@ -366,7 +366,7 @@ val reply = NotificationCompat.Action
           right: 1,
           options: [
             ['An extra line in the JS handler', 'iOS draws the banner before your JS could change it.'],
-            ['A small extra program that runs before the banner shows', 'It is a **notification service extension**. It tells iOS who wrote and gives it the photo. The app also needs the capability “Communication Notifications”. Works from iOS 15.'],
+            ['A small extra program that runs before the banner shows', 'It is a **notification service extension**. It tells iOS who wrote and gives it the photo. The app also needs the capability “Communication Notifications”, and the push must say `mutable-content: 1`, or this program never runs. Works from iOS 15.'],
             ['Nothing. iOS finds the photo by itself', 'iOS doesn’t guess what your values mean.'],
           ],
         },
@@ -744,6 +744,8 @@ function Preview() {
               t.expect(run !== 'failed: nobody listens', 'Nobody listens for the answer yet. Call `notifee.onBackgroundEvent(…)` at the top level.');
               t.expect(!run.startsWith('failed'), `Your handler stopped with an error: ${run.replace('failed: ', '')}.`);
               const sent = (await t.eval('api.messages')) as { groupId?: string; text?: string; ticket?: string }[];
+              const said = String(((await t.eval('card()')) as Note)?.body);
+              t.expect(sent.length > 0 || !said.startsWith('Not sent'), 'The internet works, but your code jumped to `catch` before the server got anything. So a line inside `try` has an error. Do `groupId` and `ticket` come from `notification.data`?');
               t.expect(sent.length > 0, 'Someone typed “Count me in”, but the server got nothing. Call `api.send`.');
               t.expect(sent[0].groupId === '7' && sent[0].text === 'Count me in', `The server got the group “${sent[0].groupId}” and the text “${sent[0].text}”. It should be group “7” and “Count me in”.`);
             },
@@ -779,6 +781,7 @@ function Preview() {
               const note = (await t.eval('card()')) as Note;
               t.expect(note?.body === 'Not sent: Count me in', `Sending failed, but the notification says “${note?.body ?? 'nothing'}”. It should say “Not sent: Count me in”.`);
               t.expect(canReply(note), 'It failed, and the Reply button is gone. Keep `android` as it was, so people can try again.');
+              t.expect(note?.data?.ticket === 'ticket-51', 'It failed, and the ticket is no longer in `data`. Without it, a second try can’t work. Copy `data` from the old notification.');
             },
           },
           {
@@ -804,7 +807,7 @@ function Preview() {
               await t.advance(500);
               t.expect(Number(await t.eval('api.messages.length')) === 0, 'Someone swiped the notification away, and your code sent a message. Look at `type` first.');
               const state = String(await t.eval('shade.run'));
-              t.expect(!state.startsWith('failed'), `Someone swiped the notification away, and your handler stopped with an error: ${state.replace('failed: ', '')}.`);
+              t.expect(!state.startsWith('failed'), `Someone swiped the notification away, and your handler stopped with an error: ${state.replace('failed: ', '')}. A swipe has no button, so look at \`type\` first.`);
               await t.eval("shade.fire(2, { id: 'read' }, undefined)");
               await t.advance(500);
               t.expect(Number(await t.eval('api.messages.length')) === 0, 'Someone pressed another button, “Mark as read”, and your code sent a message. Look at `pressAction.id`.');
@@ -860,7 +863,7 @@ function Preview() {
           right: 1,
           options: [
             ['The message. Only the reply button is grey', 'Android doesn’t repair it like that.'],
-            ['No notification at all', 'We looked in the code of Android 15 and 16: it refuses the whole notification with the error “Not posted”. The docs say it too: a direct reply needs a mutable one.'],
+            ['No notification at all', 'We looked in the code of Android 15 and 16: `notify` throws the error “Not posted”. If nobody catches it, the app can even crash. The docs say it too: a direct reply needs a mutable one.'],
             ['Everything works, but slower', 'Speed has nothing to do with it. The words have no place to go.'],
           ],
         },
@@ -892,7 +895,7 @@ function Preview() {
       'On Android, always show the notification again after a reply: when it worked **and** when it failed. That stops the spinner.',
       'Put a ticket in the `data` of the notification. The server keeps each ticket once, so a second try is safe.',
       'Android: messaging style gives the face. A long-lived shortcut brings the chat into the Conversations section, from Android 11. With that, a chat can also become a **bubble** that floats over other apps.',
-      'iPhone: buttons come from a **category** that you register at the start. A face needs iOS 15, a notification service extension and the capability “Communication Notifications”.',
+      'iPhone: buttons come from a **category** that you register at the start. A face needs iOS 15, a notification service extension and the capability “Communication Notifications”. In the library, look for `communicationInfo`.',
       'Use the chat style only for real talks between people. For news or offers it annoys, and people turn all your notifications off.',
     ],
     explain: {
@@ -906,11 +909,12 @@ function Preview() {
       { title: 'Android docs: When a PendingIntent must be mutable', url: 'https://developer.android.com/guide/components/intents-filters' },
       { title: 'Apple docs: Buttons on notifications', url: 'https://developer.apple.com/documentation/usernotifications/declaring-your-actionable-notification-types' },
       { title: 'Apple docs: Communication notifications', url: 'https://developer.apple.com/documentation/usernotifications/implementing-communication-notifications' },
+      { title: 'Apple docs: Notification service extension', url: 'https://developer.apple.com/documentation/usernotifications/modifying-content-in-newly-delivered-notifications' },
       { title: 'Notify Kit: Buttons and text input', url: 'https://docs.page/marcocrupi/react-native-notify-kit/react-native/android/interaction' },
       { title: 'Notify Kit: Events', url: 'https://docs.page/marcocrupi/react-native-notify-kit/react-native/events' },
       { title: 'React Native docs: Headless JS', url: 'https://reactnative.dev/docs/headless-js-android' },
     ],
     versions:
-      'Checked in December 2026 with Android 17, iOS 27 and `react-native-notify-kit` 10.11 (a maintained copy of Notifee, New Architecture only). Its team lists React Native 0.88 as the newest version it tested, so try it well with 0.89. `@notifee/react-native` itself is archived. On iPhone the system starts your app hidden in the background for a reply, so your first component may run there too. Two Android pages don’t agree about the Conversations section: one says Android 11, one says Android 14. Try it on both.',
+      'Checked in December 2026 with Android 17, iOS 27 and `react-native-notify-kit` 10.11 (a maintained copy of Notifee, New Architecture only). Its team lists React Native 0.88 as the newest version it tested, so try it well with 0.89. `@notifee/react-native` itself is archived. On iPhone the system starts your app hidden in the background for a reply, so your first component may run there too. Android’s docs say chats look and act differently on “many phones”, so not on all of them.',
   },
 };

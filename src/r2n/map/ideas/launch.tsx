@@ -54,6 +54,7 @@ export const ideas: Idea[] = [
     trap: 'Google says: at most 1 second. The splash goes away when the app is ready, so the movement can be cut off. No video or GIF: only an animated vector.',
     docs: [
       { title: 'Android docs: splash screens', url: 'https://developer.android.com/develop/ui/views/launch/splash-screen' },
+      { title: 'Apple design guide: launching', url: 'https://developer.apple.com/design/human-interface-guidelines/launching' },
       { title: 'Android reference: the SplashScreen library', url: 'https://developer.android.com/reference/androidx/core/splashscreen/SplashScreen' },
     ],
     lesson: 'possible/dynamic-splash',
@@ -162,7 +163,7 @@ export const ideas: Idea[] = [
     android: { since: 'Any version', effort: 'library' },
     ios: { since: 'Any version', effort: 'library' },
     how: '`react-native-bootsplash` keeps the splash up until you say so. Its `useHideAnimation` draws the same picture in React, so you can move it with normal animation code.',
-    trap: 'If your first screen waits for the internet, people stare at a logo. Hide the splash early and show grey shapes. Also test dark mode: a white splash at night hurts.',
+    trap: 'If your first screen waits for the internet, people stare at a logo. Hide the splash early and show grey shapes. Test dark mode too: a white splash at night hurts. Apple’s guide wants a logo here only if your first screen has it too.',
     docs: [
       { title: 'react-native-bootsplash', url: 'https://github.com/zoontek/react-native-bootsplash' },
       { title: 'Apple design guide: launching', url: 'https://developer.apple.com/design/human-interface-guidelines/launching' },
@@ -309,10 +310,11 @@ export const ideas: Idea[] = [
     android: { since: 'Android 8', effort: 'library', note: 'Often only a dot, and only while a notification is waiting.' },
     ios: { since: 'Any version', effort: 'library', note: 'You choose the number.' },
     how: 'A notification library, for example `react-native-notify-kit`. On iOS you set the number yourself. On Android the phone makes the mark from your notifications.',
-    trap: 'On iOS people must allow it first. Never use it as an advert: a red number that means nothing makes people switch it off. Clear it when they have read things.',
+    trap: 'On iOS people must allow it first. Never use it as an advert: a red number that means nothing makes people switch it off. Clear it when they have read things. On iOS, 0 also removes your old notifications from the list.',
     makers: 'The home screen app decides if people see a number, only a dot, or nothing.',
     docs: [
       { title: 'Android docs: notification badges', url: 'https://developer.android.com/develop/ui/views/notifications/badges' },
+      { title: 'Apple design guide: notifications and badges', url: 'https://developer.apple.com/design/human-interface-guidelines/notifications' },
       { title: 'Apple docs: setBadgeCount', url: 'https://developer.apple.com/documentation/usernotifications/unusernotificationcenter/setbadgecount(_:withcompletionhandler:)' },
       { title: 'react-native-notify-kit', url: 'https://github.com/marcocrupi/react-native-notify-kit' },
     ],
@@ -360,7 +362,7 @@ export const ideas: Idea[] = [
     how: '`expo-quick-actions` sets the menu from JS. It also works in a plain React Native project after you add the `expo` package. A fixed menu needs only native files.',
     trap: 'Show at most four. Put the best one first. Most people never look here, so it must be a fast way to something, never the only way.',
     makers: 'How many fit differs per phone. Android can tell your app the limit.',
-    unsure: 'The version table of `expo-quick-actions` stops before Expo 58. We could not confirm that it works with the newest one.',
+    unsure: 'The version table of `expo-quick-actions` ends at Expo 57, and the version it names for that (6.1.0) is not on npm. We could not confirm that it works with Expo 57 or newer.',
     docs: [
       { title: 'Android docs: app shortcuts', url: 'https://developer.android.com/develop/ui/views/launch/shortcuts' },
       { title: 'Apple docs: Home Screen quick actions', url: 'https://developer.apple.com/documentation/uikit/add-home-screen-quick-actions' },

@@ -24,7 +24,7 @@ const SPOTS: { id: Spot; button: string; name: string; owner: string; answer: st
     tone: 'info',
     why: 'You may fill the box. But the phone cuts its shape, and decides when it changes. On iPhone it is a small extra program, not a React Native screen.',
   },
-  { id: 'other', button: 'Another app', name: 'Another app', owner: 'Somebody else', answer: 'No', tone: 'bad', why: 'Each app lives in its own closed room. No library can open that door, and an agent can’t either.' },
+  { id: 'other', button: 'Another app', name: 'Another app', owner: 'Somebody else', answer: 'No', tone: 'bad', why: 'Each app lives in its own closed room. No library can open that door. An Android app may float a bubble **on top**, if the person allows it. The app below stays as it is.' },
 ];
 const PINK = { background: 'var(--part-possible)' };
 
@@ -140,6 +140,7 @@ export const lesson: Lesson = {
     ['Release notes', 'The official list of what is new, changed or broken in one version.'],
     ['Fallback', 'What people get when their phone can’t do the new thing.'],
     ['Deprecated', 'The makers say: don’t use this any more.'],
+    ['New Architecture', 'The way React Native talks to the phone today. Since version 0.82 it is the only way, so a library must support it.'],
   ],
   steps: [
     {
@@ -283,12 +284,12 @@ Android 12L API 32    Android 16  API 36
     {
       kind: 'fill',
       title: 'Is this library still alive?',
-      intro: 'An agent wants to install `react-native-star-rain` (a made-up name). Ask npm three things first: **when** did it change, did the makers **give up** on it, and which **React Native** does it ask for? Fill in the words after `npm view`.',
+      intro: 'An agent wants to install `react-native-star-rain` (a made-up name). If npm answers `E404`, there is no library with that name: agents sometimes make one up. If it exists, ask three things: **when** did its versions come out, did the makers **give up** on it, and which **React Native** does it ask for?',
       file: 'Terminal',
       lang: 'sh',
       code: `
-# When did something last change?
-npm view react-native-star-rain time.[[when]]
+# On which day did each version come out?
+npm view react-native-star-rain [[when]]
 
 # Do the makers say: stop using it?
 npm view react-native-star-rain [[gone]]
@@ -297,13 +298,23 @@ npm view react-native-star-rain [[gone]]
 npm view react-native-star-rain [[needs]]`,
       gaps: {
         when: {
-          answer: 'modified',
-          hint: 'Another word for “changed”. It starts with m.',
-          say: (v) => (v === 'created' ? 'That is the **first** day of the library. We want the last change.' : /^(changed|updated|latest|last)$/i.test(v) ? 'Good idea, but npm uses another word. It starts with m.' : undefined),
+          answer: 'time',
+          alts: ['time --json'],
+          hint: 'A clock shows it. Four letters, and it starts with t.',
+          say: (v) =>
+            /^(time\.)?modified$/.test(v)
+              ? 'Careful: that day also moves when no new version came out, sometimes years later. Ask for the whole list. The word is shorter.'
+              : /^versions?$/.test(v)
+                ? 'That gives you the numbers, but not the days.'
+                : /^(time\.)?created$/.test(v)
+                  ? 'That is only the **first** day of the library. We want the day of every version.'
+                  : /^(dates?|days?|updated|latest|last|when|released?|published)$/i.test(v)
+                    ? 'Good idea, but npm uses another word. A clock shows it.'
+                    : undefined,
         },
         gone: {
           answer: 'deprecated',
-          hint: 'The word for “don’t use this any more”. It is in the word list of this lesson, and starts with d.',
+          hint: 'The word for “don’t use this any more”. It starts with `de` and ends with `ated`.',
           say: (v) => (/^depreciated$/i.test(v) ? 'Almost. Without the i: `deprecated`.' : /^(archived|dead|old)$/i.test(v) ? 'npm uses another word. It starts with d.' : undefined),
         },
         needs: {
@@ -312,28 +323,28 @@ npm view react-native-star-rain [[needs]]`,
           say: (v) => (v === 'dependencies' ? 'Those are the things it brings along. React Native is already in your app, so it is a **peer**.' : /^peerdependenc(y|ies)$/i.test(v) ? 'Almost. Check the capital D and the ending: `peerDependencies`.' : undefined),
         },
       },
-      wrong: { when: 'created', gone: 'deprecated', needs: 'dependencies' },
+      wrong: { when: 'versions', gone: 'deprecated', needs: 'dependencies' },
       View: ({ right, passed }) => {
         const lines: LogLine[] = [];
-        if (right.when) lines.push({ text: '$ …time.modified', tone: 'info' }, { text: '2022-03-14T09:12:40.000Z', tone: 'bad' });
+        if (right.when) lines.push({ text: '$ …time', tone: 'info' }, "'1.4.1': '2021-11-02T15:40:08.000Z'", { text: "'1.4.2': '2022-03-14T09:12:40.000Z'", tone: 'bad' });
         if (right.gone) lines.push({ text: '$ …deprecated', tone: 'info' }, '(prints nothing: that is good)');
         if (right.needs) lines.push({ text: '$ …peerDependencies', tone: 'info' }, { text: "{ 'react-native': '*' }", tone: 'warn' });
         return (
           <div className="grid gap-3">
-            <Log label="What npm answers" lines={lines} empty="Fill a gap to get an answer." height={170} />
-            <Item title="Would I use it?" sub={passed ? 'More than 4 years old, and * proves nothing' : 'We don’t know enough yet'} right={<Badge tone={passed ? 'bad' : 'plain'}>{passed ? 'No' : '?'}</Badge>} className="[&_.truncate]:whitespace-normal" />
+            <Log label="What npm answers" lines={lines} empty="Fill a gap to get an answer." height={190} />
+            <Item title="Would I use it?" sub={passed ? 'The last version is more than 4 years old' : 'We don’t know enough yet'} right={<Badge tone={passed ? 'bad' : 'plain'}>{passed ? 'No' : '?'}</Badge>} className="[&_.truncate]:whitespace-normal" />
           </div>
         );
       },
       passed:
-        'Three facts in one minute. `*` means “any version”: the makers never checked. Now open **reactnative.directory** and the GitHub page. Look for New Architecture support, an example app, answers to recent issues, and who takes care of it.',
-      simulated: 'The answers are made up, but look like real ones. A change can also be something small, without a new version. `npm view <name> time` lists every version with its day.',
+        'Three facts in one minute. `*` means “any version”. Good libraries write that too, so it tells you nothing. Now open **reactnative.directory** and the GitHub page. Look for support of the **New Architecture** (the only way React Native talks to the phone since version 0.82), an example app, answers to recent issues, and who takes care of it.',
+      simulated: 'The answers are made up and cut short, but look like real ones. In the real list, the newest version is on the last line.',
     },
     {
       kind: 'write',
       title: 'Write your own library judge',
       task:
-        'Write `judge(library)`. It gets an object like `{ deprecated: false, newArch: \'yes\', monthsOld: 2 }` and returns one word. **1.** `\'no\'` if `deprecated` is true, or if `newArch` is `\'no\'`. **2.** `\'careful\'` if `newArch` is `\'unknown\'`, or if `monthsOld` is more than 12. **3.** `\'yes\'` for the rest. If more than one rule fits, the **first** one wins.',
+        'Turn those checks into code. Write `judge(library)`. It gets an object like `{ deprecated: false, newArch: \'yes\', monthsOld: 2 }` and returns one word. **1.** `\'no\'` if `deprecated` is true, or if `newArch` is `\'no\'`. **2.** `\'careful\'` if `newArch` is `\'unknown\'`, or if `monthsOld` is more than 12. **3.** `\'yes\'` for the rest. If more than one rule fits, the **first** one wins.',
       file: 'judge.js',
       starter: `// newArch is 'yes', 'no' or 'unknown'
 // monthsOld: months since the last version
@@ -446,6 +457,8 @@ function Preview() {
             run: async (t) => {
               const both = await t.call('judge', { deprecated: true, newArch: 'unknown', monthsOld: 40 });
               t.expect(both === 'no', `Deprecated **and** 40 months old: you returned ${JSON.stringify(both) ?? 'nothing'}. “no” is the stronger rule, so check it first.`);
+              const arch = await t.call('judge', { deprecated: false, newArch: 'no', monthsOld: 40 });
+              t.expect(arch === 'no', `\`newArch\` is “no” **and** it is 40 months old: you returned ${JSON.stringify(arch) ?? 'nothing'}. “no” is the stronger rule, so check it first.`);
             },
           },
         ],
@@ -513,12 +526,12 @@ function Preview() {
       '**Do the stores allow it?** Apple’s review guidelines and Google Play’s policies can say no to things that work.',
       '**Who builds it?** A living library, your own native code, or a separate small program, like a widget.',
       '**Then test small.** One screen, one button, on a real phone. Also on an old one.',
-      '**Hear about new things:** Google I/O in May, WWDC in June, and the three blogs from step 2. The map in this course is a good start too.',
+      '**Hear about new things:** Google I/O in May, WWDC in June, and the three pages from step 2. The map in this course is a good start too.',
     ],
     explain: {
       ask: 'You want your parking app to show the time that is left on the lock screen. What do you write to your agent, before it builds anything?',
       answer:
-        'Don’t build anything yet. I want to show the parking time that is left on the lock screen, in a bare React Native 0.89 app, on iPhone and Android. First tell me if it is possible, partly possible, or not, for each system. For each one, give me the link to the official page, the lowest version, the permissions, and store rules that matter. Which libraries do it? Show me their last release and if they support the New Architecture. If there is none: do we need native code or a separate program? What do people with older phones see? Say clearly what you are not sure about. Then plan the smallest test that I can try on my own phone.',
+        'Don’t build anything yet. I want to show the parking time that is left on the lock screen, in a React Native 0.89 app without Expo, on iPhone and Android. First tell me if it is possible, partly possible, or not, for each system. For each one, give me the link to the official page, the lowest version, the permissions, and store rules that matter. Which libraries do it? Show me their last release and if they support the New Architecture. If there is none: do we need native code or a separate program? What do people with older phones see? Say clearly what you are not sure about. Then plan the smallest test that I can try on my own phone.',
     },
     sources: [
       { title: 'Apple: what’s new, every year from June', url: 'https://developer.apple.com/whats-new/' },

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Badge, Btn, cn, Note, Phone, Rich, useTimeouts } from '../../kit';
+import type { Driver } from '../../engine/driver';
 import { choice, codeStep, type CodeViewProps, type Lesson, type WatchProps } from '../../types';
 
 /* ---------- watch ---------- */
@@ -151,6 +152,11 @@ const server = {
 };
 `;
 
+/** Without this, a check on an unfinished answer talks about “undefined” instead of the real problem. */
+async function writing(t: Driver) {
+  t.expect(Number(await t.eval('lab.jobs.length')) > 0, 'The button was pressed, but nobody started to write. Call `write` in `start`.');
+}
+
 export const lesson: Lesson = {
   id: 'on-device-ai',
   goal: 'plan a feature with AI on the phone that is also good on phones without it.',
@@ -187,9 +193,10 @@ export async function shorten(note, show, signal) {
   }
   const result = streamText({
     model: apple(),
-    system: 'Write one short sentence. Add nothing new.',
+    instructions: 'Write one short sentence. Add nothing new.',
     prompt: note,
     abortSignal: signal,
+    onError: () => show('That did not work.'),
   });
   let text = '';
   for await (const piece of result.textStream) {
@@ -212,15 +219,16 @@ export async function shorten(note, show, signal) {
         if (phone !== 'iPhone 17') {
           return [
             check,
-            { at: "!== 'available'", say: 'Everything that is not `\'available\'` goes to plan B. That also covers “still downloading” and “turned off in the settings”.', vars: { 'plan B': 'yes' } },
+            { at: "!== 'available'", say: 'Everything that is not `\'available\'` goes to plan B. That also covers “still downloading” and, on iOS 26, “turned off in the settings”.', vars: { 'plan B': 'yes' } },
             { at: 'askServer(', say: 'Our own server does the work. The person gets the same feature. But now the note **leaves the phone**, so the app must say that.', vars: { 'plan B': 'yes', words: '6' } },
           ];
         }
         return [
           check,
           { at: "!== 'available'", say: 'It is `\'available\'`, so we go on. No server is needed.', vars: { 'plan B': 'no' } },
-          { at: 'system:', say: 'Small models need small, clear jobs. “Make this shorter” works well. Hard maths or facts about the world don’t.', vars: { words: '0' } },
-          { at: 'abortSignal: signal', say: 'With this signal, a **Stop** button can end the work. Without it, the phone goes on writing, and that costs battery.', vars: { words: '0' } },
+          { at: 'instructions:', say: 'Small models need small, clear jobs. “Make this shorter” works well. Hard maths or facts about the world don’t.', vars: { words: '0' } },
+          { at: 'abortSignal: signal', say: 'The signal comes from a `new AbortController()`. A **Stop** button calls its `abort()`, and the work ends. Without it, the phone goes on writing, and that costs battery.', vars: { words: '0' } },
+          { at: 'onError:', say: 'The model can break in the middle. `textStream` doesn’t throw an error then, it only ends. So without this line, nobody would know.', vars: { words: '0' } },
           { at: 'text += piece', say: 'The answer comes in small pieces. We add each one to the text we already have.', vars: { words: '3', piece: ' 8.' } },
           { at: 'show(text)', say: 'The person can start to read right away. That feels much faster than waiting for the full answer.', vars: { words: '8' } },
         ];
@@ -228,7 +236,7 @@ export async function shorten(note, show, signal) {
       View: Answer,
       more: {
         title: 'And on Android?',
-        body: 'The model there is **Gemini Nano**. It lives in a system part called AICore, and only some newer phones have it, mostly the pricier ones. The sister library is `@react-native-ai/android`. It has one more state: `\'downloadable\'`. Then your app may start the download with `prepare()`. The model works only **while your app is in front**, and it can say “busy” or “enough for today”. The part for free questions (the Prompt API) is finished. Google still calls the ready-made one for summaries a beta.',
+        body: 'The model there is **Gemini Nano**. It lives in a system part called AICore, and only some newer phones have it, mostly the pricier ones. The sister library is `@react-native-ai/android`. It needs **Android 8**, so your app can’t run on Android 7 any more. It has other states, like `\'downloadable\'`: then your app may start the download with `prepare()`. The model is made for apps that are **in front**, and it can say “busy” or “enough for today”. The part for free questions (once called the Prompt API) is finished. Google still calls the ready-made one for summaries a beta.',
         code: `import { android } from '@react-native-ai/android';
 
 const info = await android.getModelInfo();
@@ -255,7 +263,7 @@ if (info.availability === 'downloadable') {
           ask: 'You want the **same** model on Android and iOS, so you ship your own with `react-native-executorch`. The file has about 810 MB. What does that mean for people?',
           right: 0,
           options: [
-            ['One long download, then it works offline', 'Ask before you start it, best on Wi-Fi. The model also needs a lot of memory while it runs, so test on a cheap phone.'],
+            ['One long download, then it works offline', 'Ask before you start it, best on Wi-Fi. The model also needs a lot of memory while it runs, so test on a cheap phone. This library needs iOS 17 or Android 8.'],
             ['Nothing, the file comes with the phone', 'That is true for the models from Apple and Google. Your own file must be downloaded first.'],
             ['Each question downloads a part of it', 'The whole file must be on the phone before the first question. After that it stays there.'],
           ],
@@ -265,7 +273,7 @@ if (info.availability === 'downloadable') {
           right: 1,
           options: [
             ['It takes longer, but it works', 'There is a hard limit, not only a slow answer.'],
-            ['An error: it doesn’t fit', 'On many phones only about 4,000 tokens fit, the answer included. That is around 3,000 English words. Ask for one week at a time.'],
+            ['An error: it doesn’t fit', 'With iOS 26, and on many Android phones, only about 4,000 tokens fit, the answer included. Newer iPhones with iOS 27 can take about 8,000, still far too few for a year. Ask for one week at a time.'],
             ['The model reads only the last part', 'It doesn’t cut the text for you. You get an error and must cut it yourself.'],
           ],
         },
@@ -320,8 +328,9 @@ export default function FriendlyButton({ onPress }) {
       gaps: {
         state: {
           answer: 'info.availability',
+          alts: ['info?.availability'],
           hint: '`info` is an object. The word you need was in the code of the last steps: `info?.…`',
-          say: (v) => (v === 'info' ? 'That is the whole object. You need the one text inside it.' : v.includes('available') && !v.includes('.') ? 'Then every phone would look the same. Use what the phone answered.' : undefined),
+          say: (v) => (v === 'info' ? 'That is the whole object. You need the one text inside it.' : v === 'availability' ? 'Nearly. It is a part of `info`, so say that first.' : v.includes('available') && !v.includes('.') ? 'Then every phone would look the same. Use what the phone answered.' : undefined),
         },
         after: {
           answer: "'available'",
@@ -335,8 +344,9 @@ export default function FriendlyButton({ onPress }) {
         },
         nothing: {
           answer: 'null',
+          alts: ['undefined', 'false', '<></>'],
           hint: 'What does a component return when it wants to show nothing?',
-          say: (v) => (/<|false|undefined/.test(v) ? 'Give back the usual word for “show nothing”: four letters, without quotes.' : undefined),
+          say: (v) => (/<\w/.test(v) ? 'That still puts something on the screen. This phone can never do it, so show nothing at all.' : /^['"]/.test(v) ? 'That is a text. Give back the usual word for “show nothing”: four letters, without quotes.' : undefined),
         },
       },
       wrong: { state: "'available'", after: "'downloadable'", offer: "'downloading'", nothing: '<Text>Error</Text>' },
@@ -410,12 +420,12 @@ function Preview() {
         ],
       },
       passed: 'Four states, four honest screens. The download starts only after a tap, because it is big and it is the person’s data plan.',
-      simulated: 'The library is a small stand-in. The names and the states are the real ones. A real app also handles a download that fails.',
+      simulated: 'The library is a small stand-in. The names and the states are the real ones. There is a fifth one, `\'unknown\'`: the phone gave no answer. Then this button stays away too. A real app also handles a download that fails.',
     },
     {
       kind: 'write',
       title: 'Now write it yourself',
-      task: 'Write `start` and `stop` for this component. `start` asks `await model.check()`. If the answer is `\'available\'`, call `model.write(note, onText, signal)`. For **any other** answer, call `server.write(note, onText, signal)`. Both call `onText` with the **whole text so far**, again and again, and you can `await` them. Show that text as it grows. The button says **Make it short**, and **Stop** while the work runs. `stop` ends the work, and the words that are already there **stay**. If the work breaks for another reason, show **That did not work.**',
+      task: 'Write `start` and `stop`. First `await model.check()`. If it says `\'available\'`, the phone writes: `model.write(note, onText, signal)`. For **any other** answer: `server.write(note, onText, signal)`. Both call `onText` with the **whole text so far**. Show it as it grows. While the work runs, the button says **Stop**, and then **Make it short** again. After Stop, the words **stay**. If the work breaks, show **That did not work.**',
       file: 'ShortNote.jsx',
       starter: `import { useRef, useState } from 'react';
 import { Button, Text, View } from 'react-native';
@@ -426,7 +436,11 @@ export default function ShortNote({ note }) {
   const stopper = useRef(null);
 
   async function start() {
-    // new AbortController() has a signal, and abort() to end the work
+    // job = new AbortController()
+    // write(...) wants job.signal
+    // job.abort() ends the work:
+    // await throws an error, and
+    // job.signal.aborted is true
   }
 
   function stop() {
@@ -650,7 +664,7 @@ function Preview() {
               await t.advance(20);
               const jobs = (await t.eval('lab.jobs.map((j) => [j.who, j.note])')) as [string, string][];
               t.expect(jobs.length === 1, `After one press, ${jobs.length} writers were started. It should be 1.`);
-              t.expect(jobs[0][0] === 'phone', 'The phone has a model that is ready, but the server got the work.');
+              t.expect(jobs[0][0] === 'phone', 'The phone has a model that is ready, but the server got the work. Did you `await` the check?');
               t.expect(jobs[0][1] === 'A long note', 'The writer didn’t get the `note` from the props.');
             },
           },
@@ -660,7 +674,10 @@ function Preview() {
               await t.render('default', { note: 'A long note' });
               await t.click('Make it short');
               await t.advance(20);
-              t.expect((await t.text()).includes('Stop'), 'While the work runs, the button should say “Stop”.');
+              await writing(t);
+              const during = await t.text();
+              t.expect(!during.includes('did not work'), 'The writer broke at once. Look at the three things you give to `write`: the note, a function, and the `signal` (not the whole controller).');
+              t.expect(during.includes('Stop'), 'The writer is still working, but the button doesn’t say “Stop”. Set `busy` first, and `await` the `write`.');
               await t.eval("lab.jobs[0].say('Lake')");
               const one = await t.text();
               t.expect(one.includes('Lake'), 'The first word is there, but the screen doesn’t show it yet. Show the text while it grows.');
@@ -693,6 +710,7 @@ function Preview() {
               await t.render('default', { note: 'A long note' });
               await t.click('Make it short');
               await t.advance(20);
+              await writing(t);
               await t.eval("lab.jobs[0].say('Lake at 8')");
               await t.click('Stop');
               await t.advance(20);
@@ -709,6 +727,7 @@ function Preview() {
               await t.render('default', { note: 'A long note' });
               await t.click('Make it short');
               await t.advance(20);
+              await writing(t);
               await t.click('Stop');
               await t.advance(20);
               await t.click('Make it short');
@@ -722,6 +741,7 @@ function Preview() {
               await t.render('default', { note: 'A long note' });
               await t.click('Make it short');
               await t.advance(20);
+              await writing(t);
               await t.eval('lab.jobs[0].fail()');
               await t.advance(20);
               const text = await t.text();
@@ -756,16 +776,16 @@ function Preview() {
   }, [entry]);`,
       bug: {
         line: "if (next === 'background' && !entry.summary) {",
-        why: 'Gemini Nano works only for the app that is **in front**. In the background, the call is blocked with the error `BACKGROUND_USE_BLOCKED`. So this code asks at the one moment when the answer is always no.',
+        why: 'Gemini Nano is for the app that is **in front**. Google says: a call from the background may be blocked, with the error `BACKGROUND_USE_BLOCKED`. So this code asks at the worst moment.',
         miss: 'That line is fine. Think about **when** this code runs now, and who is allowed to use the model at that moment.',
         missAt: {
-          '.catch(() => showFullEntry(entry.id));': 'A plan B is good. But it also hides the problem: nobody sees that it fails every time.',
+          '.catch(() => showFullEntry(entry.id));': 'A plan B is good. But it also hides the problem: nobody sees how often it fails.',
           'return () => sub.remove();': 'This cleans up the listener. It is right.',
         },
       },
       questions: [
         {
-          ask: 'What do people see after this update?',
+          ask: 'The phone blocks the call. What do people see after this update?',
           right: 1,
           options: [
             ['The app crashes when they leave it', 'The `catch` takes the error. Nothing crashes.'],
@@ -778,7 +798,7 @@ function Preview() {
           right: 0,
           options: [
             ['Start when the entry opens, show the words as they come, and save the result', 'The first words are there soon, and the next time nothing must be written at all.'],
-            ['Ask the model again and again in the background', 'It is blocked each time. That only costs battery.'],
+            ['Ask the model again and again in the background', 'It can be blocked each time. That only costs battery.'],
             ['Show an empty screen until the summary is ready', 'Then the wait feels longer. The full entry is already there, so show it.'],
           ],
         },
@@ -803,13 +823,16 @@ function Preview() {
       { title: 'Apple: Foundation Models', url: 'https://developer.apple.com/documentation/foundationmodels' },
       { title: 'Apple: Detecting available models', url: 'https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models' },
       { title: 'Google: ML Kit GenAI APIs', url: 'https://developers.google.com/ml-kit/genai' },
-      { title: 'Google: Prompt API, get started', url: 'https://developers.google.com/ml-kit/genai/prompt/android/get-started' },
+      { title: 'Google: Direct model access, get started', url: 'https://developers.google.com/ml-kit/genai/prompt/android/get-started' },
       { title: 'Google: ML Kit text recognition', url: 'https://developers.google.com/ml-kit/vision/text-recognition/v2' },
       { title: 'React Native AI: Apple', url: 'https://react-native-ai.dev/docs/apple/getting-started' },
       { title: 'React Native AI: Android', url: 'https://react-native-ai.dev/docs/android/getting-started' },
+      { title: 'React Native AI: Errors', url: 'https://react-native-ai.dev/docs/apple/errors' },
+      { title: 'AI SDK: Generating text', url: 'https://ai-sdk.dev/docs/ai-sdk-core/generating-text' },
       { title: 'React Native ExecuTorch', url: 'https://docs.swmansion.com/react-native-executorch/docs/fundamentals/getting-started' },
+      { title: 'React Native ExecuTorch: Benchmarks', url: 'https://docs.swmansion.com/react-native-executorch/docs/benchmarks' },
     ],
     versions:
-      'Checked in December 2026 with version 0.13 of both `@react-native-ai` libraries. Phone lists and limits change often. On iOS 26 a talk has 4,096 tokens. Some phones get about 8,000 with iOS 27, so read the limit in the app and don’t write it into your code. We found no official number for how much memory your own model needs, so measure it.',
+      'Checked in December 2026 with version 0.13 of both `@react-native-ai` libraries and AI SDK 7. In AI SDK 6, `instructions` was called `system`. Phone lists and limits change often. On iOS 26 a talk has 4,096 tokens. Most iPhones with this AI get about 8,000 from iOS 27.2, so read `contextSize` in the app and don’t write the number into your code. The ExecuTorch page shows measured memory for many models, but only as a guide. Version 1.0 of that library needs a helper (`react-native-worklets` below 0.14) that doesn’t list React Native 0.89 yet.',
   },
 };

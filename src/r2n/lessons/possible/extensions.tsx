@@ -50,7 +50,7 @@ function Watch({ done }: WatchProps) {
     small: 'The browser is still there, behind the sheet. This sheet is a **small program** that is shipped inside Soup Box. Soup Box itself is closed. Press **Save**.',
     saved: 'The small program put the link in the **shared box**, and ended. You are still in the browser. Soup Box doesn’t know anything yet. Now open it.',
     app: ios
-      ? 'Soup Box starts, looks in the shared box, and takes the link out. Now try the same on **Android**.'
+      ? 'Soup Box starts and finds the link in the shared box. It saves the recipe, and only **then** takes the link out. Now try the same on **Android**.'
       : 'No small program here! Android opened **your own app** and gave it the link. The browser is behind it. If something bigger is shared, like a photo, you get a `content://` link. Copy the photo right away: that link stops working soon.',
   };
   const box = place === 'saved' ? '1 link' : 'empty';
@@ -135,7 +135,7 @@ function Watch({ done }: WatchProps) {
           rows={[
             ['Widget', 'A picture of your app on the home screen'],
             ['Notification service', 'A photo in a push, or a secret message made readable'],
-            ['Keyboard', 'Your own keyboard, in every app'],
+            ['Keyboard', 'Your own keyboard, in almost every app (not for passwords)'],
             ['Content blocker', 'Web pages in Safari without adverts'],
             ['App Clip', 'A tiny version of your app that opens without installing it'],
           ]}
@@ -328,17 +328,17 @@ class ShareViewController: UIViewController {
         open: {
           answer: 'true',
           hint: '`exported` answers this question: may other apps open this screen? `true` or `false`.',
-          say: (v) => (v === 'false' ? 'Then only your own app may open it. The gallery is another app.' : /^yes$/i.test(v) ? 'Right idea. Android writes yes as `true`.' : undefined),
+          say: (v) => (v === 'false' ? 'Then only your own app may open it. The gallery is another app.' : v !== 'true' && v.toLowerCase() === 'true' ? 'Right word. Android wants small letters.' : /^yes$/i.test(v) ? 'Right idea. Android writes yes as `true`.' : undefined),
         },
         action: {
           answer: 'SEND',
           hint: 'The short name is in the text above. It is about sending, seen from the other app.',
-          say: (v) => (v === 'SEND_MULTIPLE' ? 'That one is for several things at once. It needs its own filter. We start with one photo.' : v === 'VIEW' ? '`VIEW` is for opening links. Sharing has another name.' : v === 'SHARE' ? 'You would think so! Android calls it `SEND`.' : v.toUpperCase() === 'SEND' ? 'Right word. Android wants it in capital letters.' : v === 'ACTION_SEND' ? 'That is its name in Kotlin. In the manifest you leave out `ACTION_`.' : undefined),
+          say: (v) => (v === 'SEND_MULTIPLE' ? 'That one is for several things at once. It needs its own filter. We start with one photo.' : v === 'VIEW' ? '`VIEW` is for opening links. Sharing has another name.' : v.toUpperCase() === 'SHARE' ? 'You would think so! Android calls it `SEND`.' : v.toUpperCase() === 'SEND' ? 'Right word. Android wants it in capital letters.' : v === 'ACTION_SEND' ? 'That is its name in Kotlin. In the manifest you leave out `ACTION_`.' : undefined),
         },
         type: {
           answer: 'image/*',
           hint: 'Two parts with a `/` between them: what it is, and which kind. A star means “any kind”.',
-          say: (v) => (v === '*/*' ? 'That says “I take everything”. Then you are in the list for songs and contacts too, and can’t help.' : /^image\/(png|jpe?g)$/.test(v) ? 'That is only one kind of photo. A star takes all kinds.' : /^(photo|picture)/.test(v) ? 'Android’s word for photos is `image`.' : v === 'image' ? 'Good start. Now add the second part: any kind.' : undefined),
+          say: (v) => (v === '*/*' ? 'That says “I take everything”. Then you are in the list for songs and contacts too, and can’t help.' : /^image\/(png|jpe?g)$/.test(v) ? 'That is only one kind of photo. A star takes all kinds.' : /^(photo|picture|images|img|pic)/i.test(v) ? 'Android’s word for photos is `image`.' : v === 'image' ? 'Good start. Now add the second part: any kind.' : undefined),
         },
       },
       wrong: { open: 'true', action: 'SHARE', type: '*/*' },
@@ -365,13 +365,18 @@ class ShareViewController: UIViewController {
     {
       kind: 'write',
       title: 'Now write it yourself',
-      task: 'The app side. Shared links wait in the box. Write `Inbox`: empty the box when the screen **opens**, and each time the app becomes **active** again. For each item: `await upload(item)`, then `await box.remove(item.id)`, then show its `url` in a `Text`. If an upload **fails**, leave that item in the box and go on with the next one. Never upload an item twice, even if the app becomes active while an upload is still running. Stop listening when the screen closes.',
+      task: 'The app side. Shared links wait in the box. Write `Inbox`: empty the box when the screen **opens**, and each time the app becomes **active** again. For each item: `await upload(item)`, then `await box.remove(item.id)`, then show its `url` in a `Text`, under the earlier ones. If an upload **fails**, leave that item in the box and go on with the next one. Never upload an item twice, even if the app becomes active while an upload is still running. Stop listening when the screen closes.',
       file: 'Inbox.jsx',
       starter: `${HEAD}
 // Given to you:
 //   await box.list()       [{ id: 'a1', url: '...' }, ...]
 //   await box.remove(id)
 //   await upload(item)     throws an error when it fails
+// The phone tells you when the app is active again:
+//   const sub = AppState.addEventListener('change', (next) => {
+//     // next is 'active', 'inactive' or 'background'
+//   });
+//   sub.remove()           stops listening
 
 export default function Inbox() {
   const [saved, setSaved] = useState([]);
@@ -452,6 +457,30 @@ export default function Inbox() {
 `,
       ],
       wrong: [
+        `${HEAD}
+export default function Inbox() {
+  const [saved, setSaved] = useState([]);
+  const busy = useRef(false);
+  useEffect(() => {
+    const emptyBox = async () => {
+      if (busy.current) return;
+      busy.current = true;
+      for (const item of await box.list()) {
+        try {
+          await upload(item);
+          await box.remove(item.id);
+          setSaved([...saved, item.url]);
+        } catch {}
+      }
+      busy.current = false;
+    };
+    emptyBox();
+    const sub = AppState.addEventListener('change', (next) => { if (next === 'active') emptyBox(); });
+    return () => sub.remove();
+  }, []);
+  return <View>{saved.map((url) => <Text key={url}>{url}</Text>)}</View>;
+}
+`,
         `${HEAD}
 export default function Inbox() {
   const [saved, setSaved] = useState([]);
@@ -538,7 +567,7 @@ export default function Inbox() {
       hints: [
         'Write one async function, `emptyBox`, inside a `useEffect` with `[]`. Call it once there, and again from an `AppState` listener when the new state is `active`.',
         'Go through the items with `for (const item of await box.list())`. Put `try { … } catch { }` **inside** the loop, so one failure doesn’t stop the others.',
-        'The order matters: first `upload`, then `remove`. If you remove first and the upload fails, the link is lost.',
+        'The order matters: first `upload`, then `remove`. If you remove first and the upload fails, the link is lost. Last: `setSaved((old) => [...old, item.url])`, so the earlier links stay on the screen.',
         'Against doing it twice: `const busy = useRef(false)`. If `busy.current` is true, return. Set it to `true` at the start and to `false` at the end.',
       ],
       run: {
@@ -610,7 +639,9 @@ function Preview() {
               await leave(t);
               await t.eval("box.items.push({ id: 'b2', url: 'soups.example/pea' })");
               await comeBack(t);
-              t.expect((await t.text()).includes('soups.example/pea'), 'The person shared a second link and came back. It isn’t on the screen.');
+              const text = await t.text();
+              t.expect(text.includes('soups.example/pea'), 'The person shared a second link and came back. It isn’t on the screen.');
+              t.expect(text.includes('soups.example/tomato'), 'The second link is on the screen, but the first one is gone. Your effect still sees the old, empty list. Write `setSaved((old) => [...old, item.url])`.');
             },
           },
           {
@@ -751,10 +782,11 @@ function Preview() {
       { title: 'Android: Receive data from other apps', url: 'https://developer.android.com/training/sharing/receive' },
       { title: 'Android: Direct Share targets', url: 'https://developer.android.com/training/sharing/direct-share-targets' },
       { title: 'Android: Short-lived rights to a file', url: 'https://developer.android.com/training/secure-file-sharing/share-file' },
+      { title: 'Apple: Limits of a custom keyboard (older guide)', url: 'https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/CustomKeyboard.html' },
       { title: 'React Native: App extensions', url: 'https://reactnative.dev/docs/app-extensions' },
       { title: 'Expo: Sharing to your app', url: 'https://docs.expo.dev/versions/latest/sdk/sharing/' },
     ],
     versions:
-      'Checked in December 2026. Libraries for Expo projects: `expo-sharing` can now also receive (still marked experimental), `expo-share-intent` does both phones, `expo-share-extension` puts React inside the iPhone sheet, and `@bacons/apple-targets` adds the target for you. The first two open your app from the iPhone sheet, which Apple doesn’t officially support. `react-native-share-menu` had its last release in 2023. Without Expo, plan a little native code on both sides.',
+      'Checked in December 2026. Libraries for Expo projects: `expo-sharing` can now also receive (still marked experimental), `expo-share-intent` does both phones, `expo-share-extension` puts React inside the iPhone sheet (its page names Expo SDK 54 as the newest), and `@bacons/apple-targets` adds the target for you. The first two open your app from the iPhone sheet, which Apple doesn’t officially support. `react-native-share-menu` had its last release in May 2022. Expo SDK 58 uses React Native 0.88, so for 0.89 wait for SDK 59. Without Expo, plan a little native code on both sides.',
   },
 };

@@ -106,7 +106,7 @@ export const ideas: Idea[] = [
     name: 'A vibration you design yourself',
     what: 'You draw the feeling: soft, then strong, then soft again. A heartbeat, rain, a spring.',
     use: 'A breathing app swells in your hand while you breathe in. You can keep your eyes closed.',
-    android: { since: 'Android 11', effort: 'library', note: 'Smooth waves need Android 16 and the right motor.' },
+    android: { since: 'Android 8', effort: 'library', note: 'Finer from Android 11. Smooth waves need Android 16 and the right motor.' },
     ios: { since: 'Any version', effort: 'library', note: 'iPhones only.' },
     how: '`react-native-pulsar` plays patterns you write in JS, and can follow a finger live. `react-native-haptic-feedback` can play a list of taps too.',
     trap: 'You can’t judge it on a simulator or in a video. Try it on real phones, also on a cheap one. Ask the library what the phone can do, and have a simple tap ready.',
@@ -151,7 +151,7 @@ export const ideas: Idea[] = [
     android: { since: 'Android 8', effort: 'library', note: 'Smoother from Android 12. Phones with little memory may not have it.' },
     ios: { since: 'Any version', effort: 'library' },
     how: '`react-native-video` with `enterPictureInPictureOnLeave`, or `expo-video`. Android also needs one line in the manifest. iOS needs the background audio setting.',
-    trap: 'On Android your whole screen shrinks, not only the video: hide your buttons and text. Apple rejects apps that start the small window when the person didn’t ask for it.',
+    trap: 'On Android your whole screen shrinks, not only the video: hide your buttons and text. Apple may reject an app that starts the small window when nobody asked. By itself is fine only for the main video.',
     docs: [
       { title: 'Android docs: picture-in-picture', url: 'https://developer.android.com/develop/ui/views/picture-in-picture' },
       { title: 'Apple docs: picture in picture in your own player', url: 'https://developer.apple.com/documentation/avkit/adopting-picture-in-picture-in-a-custom-player' },
@@ -194,7 +194,7 @@ export const ideas: Idea[] = [
     use: 'A plant shop: the little fern in the list grows into the big photo on its own page.',
     android: { since: 'Any version', effort: 'library' },
     ios: { since: 'Any version', effort: 'library', note: 'iOS 18 has its own zoom, which you can grab with a finger.' },
-    how: 'Reanimated 4.8 and up: give both photos the same `sharedTransitionTag` and wrap each screen in a `SharedTransitionBoundary`. For Apple’s own zoom: `Link.AppleZoom` in Expo Router (alpha).',
+    how: 'Reanimated 4.8: give both photos the same `sharedTransitionTag`, and wrap each screen in a `SharedTransitionBoundary`. Expo SDK 58 still brings 4.7, where you must switch it on with a flag. Apple’s own zoom: `Link.AppleZoom` in Expo Router (alpha).',
     trap: 'Both photos must be there when the page changes. If the next page still loads its data, nothing flies. On Android it also can’t fly into a `Modal`.',
     docs: [
       { title: 'Reanimated docs: shared element transitions', url: 'https://docs.swmansion.com/react-native-reanimated/docs/shared-element-transitions/overview/' },
@@ -284,10 +284,10 @@ export const ideas: Idea[] = [
     name: 'Effects drawn dot by dot',
     what: 'A tiny program runs for every dot on the screen: water, fire, glitter, paper that turns to dust.',
     use: 'A secret diary: the page you delete turns to dust and blows away.',
-    android: { since: 'Any version', effort: 'library', note: 'Version 3 of the library needs Android 8.' },
+    android: { since: 'Any version', effort: 'library', note: 'Version 3 of the library needs Android 8 and Vulkan 1.1, a newer way to draw.' },
     ios: { since: 'Any version', effort: 'library' },
-    how: '`react-native-skia` (the new name of `@shopify/react-native-skia`). You or your agent write the effect in a small language called **SkSL**. For heavy 3D or maths there is `react-native-webgpu`.',
-    trap: 'It runs millions of times per picture, so a heavy effect makes the phone warm and slow. Test on an old phone, and stop the effect when nobody sees it.',
+    how: '`react-native-skia`. You or your agent write the effect in a small language called **SkSL**. Version 2, which Expo SDK 58 installs, also runs on older Android phones. For heavy 3D or maths: `react-native-webgpu`.',
+    trap: 'It runs millions of times per picture, so a heavy effect makes the phone warm and slow. Stop it when nobody sees it. And with version 3, Google Play hides your whole app from phones without Vulkan 1.1.',
     docs: [
       { title: 'Skia docs: shading language', url: 'https://wcandillon.github.io/react-native-skia/docs/shaders/overview/' },
       { title: 'Android docs: AGSL', url: 'https://developer.android.com/develop/ui/views/graphics/agsl' },
@@ -383,7 +383,7 @@ export const ideas: Idea[] = [
     use: 'A book club: hold a book to read its first lines, then save or share it. You never leave the list.',
     android: { since: 'Any version', effort: 'library', note: 'A menu, without the peek.' },
     ios: { since: 'Any version', effort: 'library' },
-    how: '`@react-native-menu/menu` or `react-native-context-menu-view` for the menu. For a peek at the next page on iOS: `Link.Preview` in Expo Router.',
+    how: '`@react-native-menu/menu` for the menu. With `shouldOpenOnLongPress` it opens when you hold, not when you tap. For a peek at the next page on iOS: `Link.Preview` in Expo Router.',
     trap: 'Nothing on the screen says that you can hold a row. So everything in this menu must also be somewhere else, for example on the page itself.',
     docs: [
       { title: 'Apple docs: context menus', url: 'https://developer.apple.com/documentation/uikit/adding-context-menus-in-your-app' },
@@ -436,6 +436,79 @@ export const ideas: Idea[] = [
     },
   },
   {
+    id: 'bottom-sheet',
+    name: 'A sheet you pull up from the bottom',
+    what: 'A page slides up over the bottom of the screen. You pull it higher or lower, and it stops at fixed heights.',
+    use: 'A picnic app: the map stays open, and a sheet with the best spots waits at the bottom. Pull it up for the whole list.',
+    android: { since: 'Any version', effort: 'library', note: 'Three stops at most.' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: 'React Navigation’s native stack or Expo Router: `presentation: "formSheet"` and `sheetAllowedDetents: [0.25, 0.5, 1]`. A **detent** is a stop: here a quarter, half and full. Without navigation: `@lodev09/react-native-true-sheet`.',
+    trap: 'Write the stops from small to big. The page behind goes dim and can’t be touched, unless you set `sheetLargestUndimmedDetentIndex`. The little handle on top is a setting only on iOS: on Android you draw your own.',
+    makers: 'On Android the sheet can’t show the native title bar or hold another stack of pages. Put your own title inside.',
+    docs: [
+      { title: 'React Navigation: form sheet', url: 'https://reactnavigation.org/docs/native-stack-navigator' },
+      { title: 'Expo docs: modals and sheets', url: 'https://docs.expo.dev/router/advanced/modals/' },
+      { title: 'Apple docs: sheets with stops', url: 'https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller' },
+      { title: 'Android docs: BottomSheetBehavior', url: 'https://developer.android.com/reference/com/google/android/material/bottomsheet/BottomSheetBehavior' },
+      { title: 'react-native-true-sheet', url: 'https://github.com/lodev09/react-native-true-sheet' },
+    ],
+    words: 'bottom sheet modal detents formSheet UISheetPresentationController BottomSheetBehavior ModalBottomSheet grabber drawer half',
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A map with a small sheet at the bottom. A finger pulls the sheet up: it stops at half, then at full height. Labels beside the phone show the three stops.',
+      draw: (beat) => {
+        const stop = [0, 0, 1, 2][beat];
+        const top = [188, 122, 24][stop];
+        return (
+          <>
+            {['A quarter', 'Half', 'Full'].map((name, i) => {
+              const y = 10 + [188, 122, 24][i] * 0.64;
+              return (
+                <g key={name} opacity={stop === i ? 1 : 0.6} style={{ transition: 'opacity .4s ease' }}>
+                  <path d={`M154 ${y} H190`} stroke={stop === i ? C.blue : C.soft} strokeWidth={stop === i ? 3 : 1.5} strokeDasharray="4 4" />
+                  <Words x={196} y={y + 4} size={12} bold={stop === i} color={stop === i ? C.blue : C.soft}>
+                    {name}
+                  </Words>
+                </g>
+              );
+            })}
+            <Phone os="ios" view="whole" cx={106}>
+              <Block x={0} y={0} w={SCREEN.w} h={SCREEN.h} r={0} fill={C.green} opacity={0.35} />
+              <path d="M-5 70 Q50 60 62 110 T130 160 M40 -5 Q36 60 62 110 T40 255" fill="none" stroke={C.paper} strokeWidth={9} />
+              {[
+                [30, 48],
+                [88, 86],
+                [34, 146],
+              ].map(([x, y]) => (
+                <g key={x}>
+                  <circle cx={x} cy={y} r={10} fill={C.rose} />
+                  <circle cx={x} cy={y} r={4} fill={C.on} />
+                </g>
+              ))}
+              <Move y={top} ms={700}>
+                <Block x={0} y={0} w={SCREEN.w} h={SCREEN.h} r={16} fill={C.paper} line={C.line} />
+                <Block x={46} y={6} w={28} h={4.5} r={2.2} fill={C.soft} />
+                <Words x={12} y={32} size={14} bold>
+                  Picnic spots
+                </Words>
+                {[C.sky, C.amber, C.violet, C.sky].map((sky, i) => (
+                  <g key={i}>
+                    <Photo x={12} y={44 + i * 44} w={40} h={34} sky={sky} />
+                    <Lines x={62} y={52 + i * 44} w={[46, 32]} gap={11} h={5} />
+                  </g>
+                ))}
+                <Move scale={1.6} origin={[60, 10]}>
+                  <Tap x={60} y={10} on={beat > 0} />
+                </Move>
+              </Move>
+            </Phone>
+          </>
+        );
+      },
+    },
+  },
+  {
     id: 'keyboard-drag',
     name: 'Pull the keyboard down with a finger',
     what: 'The keyboard sticks to your finger. Pull it half down to peek at a message, then let it come back.',
@@ -447,7 +520,7 @@ export const ideas: Idea[] = [
     docs: [
       { title: 'React Native docs: keyboardDismissMode', url: 'https://reactnative.dev/docs/scrollview#keyboarddismissmode' },
       { title: 'Android docs: software keyboard', url: 'https://developer.android.com/develop/ui/views/layout/sw-keyboard' },
-      { title: 'KeyboardGestureArea', url: 'https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/keyboard-gesture-area' },
+      { title: 'KeyboardGestureArea', url: 'https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/views/keyboard-gesture-area' },
     ],
     words: 'keyboard interactive dismiss WindowInsetsAnimation keyboardLayoutGuide KeyboardAvoidingView chat',
     picture: {
@@ -483,6 +556,65 @@ export const ideas: Idea[] = [
     },
   },
   {
+    id: 'edge-to-edge',
+    name: 'Draw behind the clock and the back bar',
+    what: 'Your page fills the whole screen, also behind the clock on top and the bar at the bottom. Only buttons and text stay clear of them.',
+    use: 'A hiking guide: the photo of the mountain runs from edge to edge, and the button floats above the bar.',
+    android: { since: 'Any version', effort: 'library', note: 'Apps made for Android 16 can’t turn it off there.' },
+    ios: { since: 'Any version', effort: 'library', note: 'It always works like this.' },
+    how: 'New React Native apps have it on: `edgeToEdgeEnabled=true` in `gradle.properties`. `useSafeAreaInsets()` from `react-native-safe-area-context` tells how much room the bars take. Add that room to buttons, not to photos.',
+    trap: 'Forget the room, and your button lies under the bar, where people can’t tap it well. Agents often still set a colour for the Android status bar: React Native 0.87 took that out. Test with the three back buttons too.',
+    makers: 'With the thin line at the bottom, the bar is see-through. With the three old buttons, Android puts a strip behind them that you can only half see through.',
+    docs: [
+      { title: 'Android docs: edge-to-edge', url: 'https://developer.android.com/develop/ui/views/layout/edge-to-edge' },
+      { title: 'Android 16: you can’t say no', url: 'https://developer.android.com/about/versions/16/behavior-changes-16' },
+      { title: 'Apple docs: the safe area', url: 'https://developer.apple.com/documentation/uikit/positioning-content-relative-to-the-safe-area' },
+      { title: 'React Native 0.86: edge-to-edge', url: 'https://reactnative.dev/blog/2026/06/11/react-native-0.86' },
+    ],
+    lesson: 'rn/safe-areas',
+    words: 'edge-to-edge edge to edge insets safe area status bar navigation bar notch enableEdgeToEdge SafeAreaView full screen immersive',
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'Two phones with a photo of a mountain. On the left, grey strips cut it off. On the right the photo grows behind the clock and the bottom bar, and the button moves up to stay clear.',
+      draw: (beat) => {
+        const full = beat >= 1;
+        return (
+          <>
+            {[false, true].map((right) => {
+              const open = right && full;
+              const button = open && beat === 1 ? 222 : 186;
+              return (
+                <Phone key={String(right)} os="android" view="whole" cx={right ? 202 : 78} wall={open ? 'dark' : 'plain'}>
+                  <Photo x={0} y={0} w={SCREEN.w} h={SCREEN.h} r={0} sky={C.violet} land={C.blue} />
+                  <Move show={!open} y={open ? -22 : 0} ms={600}>
+                    <Block x={0} y={0} w={SCREEN.w} h={20} r={0} fill={C.line} />
+                  </Move>
+                  <Move show={!open} y={open ? 24 : 0} ms={600}>
+                    <Block x={0} y={228} w={SCREEN.w} h={22} r={0} fill={C.line} />
+                  </Move>
+                  <Words x={12} y={46} size={17} bold color={C.on}>
+                    Blue Peak
+                  </Words>
+                  <Move show={right && beat >= 2}>
+                    <rect x={5} y={21} width={110} height={206} rx={10} fill="none" stroke={C.on} strokeWidth={2} strokeDasharray="6 5" />
+                  </Move>
+                  <Move y={button} ms={600}>
+                    <Button x={16} y={0} w={88} h={30} size={13} fill={C.night} color={C.onNight} label="Show way" />
+                  </Move>
+                  <Block x={36} y={238} w={48} h={4.5} r={2.2} fill={open ? C.onNight : C.ink} />
+                  <Move scale={1.6} origin={[88, 203]}>
+                    <Tap x={88} y={203} on={right && beat === 3} />
+                  </Move>
+                </Phone>
+              );
+            })}
+          </>
+        );
+      },
+    },
+  },
+  {
     id: 'predictive-back',
     name: 'See where Back goes before you let go',
     what: 'Swipe from the edge and the page moves with your finger. You already see the page behind it.',
@@ -491,7 +623,7 @@ export const ideas: Idea[] = [
     ios: { since: 'Any version', effort: 'library', note: 'Between pages inside your app.' },
     how: 'iOS: the native stack of React Navigation does it for you. Android: React Native’s own `ReactActivity` catches every Back first, so the peek needs a change in Kotlin.',
     trap: 'Code that stops Back (“Are you sure?”) and this peek don’t go together well. Stop Back only while there is something to lose.',
-    unsure: 'We read the Android part in the code of React Native 0.89, not in its docs. The team of `react-native-screens` is working on this for a new stack. We could not confirm when it is ready.',
+    unsure: 'We read the Android part in the code of React Native 0.89, not in its docs. A change that opens the way is waiting on React Native’s GitHub (number 59292). In December 2026 it was not in yet.',
     docs: [
       { title: 'Android docs: predictive back', url: 'https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture' },
       { title: 'Android 16: on by default', url: 'https://developer.android.com/about/versions/16/behavior-changes-16' },
@@ -513,7 +645,7 @@ export const ideas: Idea[] = [
               <Lines x={29} y={43.5 + i * 23} w={[[58, 44, 64][i]]} />
             </g>
           ))}
-          <Move x={[0, 0, 44, 130][beat]} scale={beat >= 2 ? 0.86 : 1} origin={[60, 60]} ms={700}>
+          <Move x={[0, 0, 44, 130][beat]} scale={beat >= 2 ? 0.86 : 1} origin={[60, 60]} show={beat < 3} ms={beat ? 700 : 1}>
             <Block x={0} y={0} w={SCREEN.w} h={SCREEN.h} r={beat >= 2 ? 14 : 0} fill={C.violet} />
             <Words x={12} y={33} size={11} bold color={C.on}>
               Tax form
@@ -531,6 +663,58 @@ export const ideas: Idea[] = [
           </Move>
         </Phone>
       ),
+    },
+  },
+  {
+    id: 'drag-between-apps',
+    name: 'Drag a photo from one app into another',
+    what: 'Hold a photo, pull it over to the app next to it, and let go. That app now has a copy.',
+    use: 'A travel diary: pull holiday photos out of your gallery, straight into today’s page.',
+    android: { since: 'Any version', effort: 'library', note: 'With both apps on the screen at the same time.' },
+    ios: { since: 'Any version', effort: 'library', note: 'Best on an iPad. On an iPhone you must change apps while you hold the photo.' },
+    how: '`expo-drag-drop-content-view` makes a view that gives things away, takes them, or both. A bare React Native app needs Expo modules for it. Text fields can often do it already.',
+    trap: 'Nobody can see that a photo can be dragged, and some people can’t hold and pull. So also have a normal Add or Share button. The app gets a copy: the photo stays where it was.',
+    unsure: 'The library’s last release is from June 2026. We could not confirm that it works with React Native 0.89.',
+    docs: [
+      { title: 'Apple docs: drag and drop', url: 'https://developer.apple.com/documentation/uikit/drag-and-drop' },
+      { title: 'Android docs: drag and drop between apps', url: 'https://developer.android.com/develop/ui/views/touch-and-input/drag-drop/multi-window' },
+      { title: 'expo-drag-drop-content-view', url: 'https://github.com/AlirezaHadjar/expo-drag-drop-content-view' },
+    ],
+    words: 'drag and drop split screen multi-window UIDragInteraction UIDropInteraction startDragAndDrop DropHelper drop target',
+    hidden: true,
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'Two apps side by side on a tablet. A finger pulls a photo from the gallery on the left and drops it on the diary page on the right.',
+      draw: (beat) => {
+        const at = [
+          { x: 60, y: 34, scale: 1 },
+          { x: 60, y: 30, scale: 1.12 },
+          { x: 118, y: 52, scale: 1.12 },
+          { x: 134, y: 42, scale: 1.7 },
+        ][beat];
+        return (
+          <Frame x={24} y={18} w={232} h={144} r={10} edge={7}>
+            <Words x={12} y={22} size={11} bold>
+              Photos
+            </Words>
+            {[C.amber, C.sky, C.sky, C.violet, C.rose, C.amber].map((sky, i) => (
+              <Photo key={i} x={12 + (i % 2) * 48} y={34 + Math.floor(i / 2) * 36} w={42} h={30} sky={sky} />
+            ))}
+            <rect x={112} y={0} width={5} height={144} fill={C.ink} />
+            <Block x={117} y={0} w={115} h={144} r={0} fill={beat === 2 ? C.fill : C.paper} />
+            <Words x={128} y={22} size={11} bold>
+              My diary
+            </Words>
+            <rect x={130} y={38} width={80} height={59} rx={8} fill="none" stroke={beat === 2 ? C.blue : C.line} strokeWidth={2} strokeDasharray="5 4" opacity={beat === 3 ? 0 : 1} />
+            <Lines x={130} y={108} w={[84, 70, 78]} gap={10} h={4} />
+            <Move x={at.x} y={at.y} scale={at.scale} ms={700}>
+              <Photo x={0} y={0} w={42} h={30} sky={C.sky} />
+              <Tap x={26} y={20} on={beat === 1 || beat === 2} />
+            </Move>
+          </Frame>
+        );
+      },
     },
   },
   {
@@ -647,7 +831,7 @@ export const ideas: Idea[] = [
     what: 'Many phones can draw 120 pictures a second, not 60. Moving things look smoother and feel closer to your finger.',
     use: 'A map of hiking paths that sticks to your finger, even when you swipe fast.',
     android: { since: 'Android 11', effort: 'js', note: 'Only on a 90 or 120 Hz screen. The phone picks the speed.' },
-    ios: { since: 'Any version', effort: 'js', note: 'iPhone 13 Pro and later Pro phones, and all from iPhone 17 on.' },
+    ios: { since: 'Any version', effort: 'js', note: 'iPhone 13 Pro and later Pro phones, iPhone Air, iPhone 17 and later (not the cheaper 17e), iPad Pro.' },
     how: 'iOS: one line in `Info.plist`, `CADisableMinimumFrameDurationOnPhone`. New React Native apps have it. Look if your older app has it too. Android: the system speeds up by itself while things move.',
     trap: 'You get half the time for each picture: 8 milliseconds, not 16. Slow code shows more. It also costs battery, and a hot phone or Low Power Mode turns it off.',
     unsure: 'The docs don’t say how fast a React Native app runs on each Android phone. Measure it on the phones your people have.',
@@ -693,8 +877,8 @@ export const ideas: Idea[] = [
     what: 'A digital pen tells you how hard it presses and how it leans. Press harder and the line gets thicker.',
     use: 'A letter-writing course shows where you press too hard when you practise with ink.',
     android: { since: 'Any version', effort: 'library', note: 'You draw the line yourself. The fastest line needs Kotlin.' },
-    ios: { since: 'Any version', effort: 'library', note: 'Apple’s pen works on iPads. On an iPhone you draw with a finger.' },
-    how: 'iOS: `react-native-pencil-kit` gives you Apple’s whole drawing page, with pens and eraser. Android: `react-native-gesture-handler` gives pressure and tilt, and `react-native-skia` draws the line.',
+    ios: { since: 'Any version', effort: 'library', note: 'Apple’s pen works on iPads and iPhone Duo. The USB-C one feels how it leans, but not how hard it presses.' },
+    how: 'iOS: `react-native-pencil-kit` gives you Apple’s whole drawing page, with pens and eraser. You add `PencilKit` in Xcode by hand. Android: `react-native-gesture-handler` gives pressure and tilt, and `react-native-skia` draws the line.',
     trap: 'The line must stick to the tip of the pen. If it comes a little late, it feels wrong at once. Also decide what a resting hand on the screen does.',
     docs: [
       { title: 'Apple docs: PencilKit', url: 'https://developer.apple.com/documentation/pencilkit' },
@@ -739,11 +923,11 @@ export const ideas: Idea[] = [
   {
     id: 'follow-settings',
     name: 'An app that follows the person’s settings',
-    what: 'Somebody set big letters, bold text or less motion on their phone. Your app can see that and change with it.',
+    what: 'Somebody set big letters, more contrast or less motion on their phone. Your app can see that and change with it.',
     use: 'A bus app: with big letters the buses go under each other, and nothing slides around any more.',
     android: { since: 'Any version', effort: 'js', note: 'Letters up to twice as big from Android 14.' },
-    ios: { since: 'Any version', effort: 'js' },
-    how: 'Letters grow by themselves in `Text`. `useWindowDimensions().fontScale` tells how big, so you can change the layout. `AccessibilityInfo` tells about less motion, bold text, more contrast and screen readers.',
+    ios: { since: 'Any version', effort: 'js', note: 'Only here your app can also ask about bold text.' },
+    how: 'Letters grow by themselves in `Text`. `useWindowDimensions().fontScale` tells how big, so you can change the layout. `AccessibilityInfo` tells about less motion and screen readers. For contrast, each phone has its own question.',
     trap: 'Agents like to add `allowFontScaling={false}` when a layout breaks. That takes the big letters away from people who need them. Fix the layout instead.',
     docs: [
       { title: 'React Native docs: AccessibilityInfo', url: 'https://reactnative.dev/docs/accessibilityinfo' },
@@ -801,7 +985,7 @@ export const ideas: Idea[] = [
     android: { since: 'Android 13', effort: 'library' },
     ios: { since: 'Any version', effort: 'library' },
     how: 'List your languages: `CFBundleLocalizations` in `Info.plist`, `locale_config.xml` on Android. Then `react-native-localize` tells you the language. On Android it can also open that settings page.',
-    trap: 'Forget the list, and Android shows no choice for your app. On Android the language can change while your app is open: read it again when the person comes back.',
+    trap: 'Forget the list, and Android shows no choice for your app. On Android the language can change while your app is open: the hook `useLocalize()` notices that.',
     unsure: 'We could not find a page for developers where Apple says which iOS version brought this, or when the choice shows up in Settings.',
     docs: [
       { title: 'Android docs: per-app language', url: 'https://developer.android.com/guide/topics/resources/app-languages' },
@@ -857,8 +1041,8 @@ export const ideas: Idea[] = [
   },
   {
     id: 'block-screenshots',
-    name: 'Screenshots that come out black',
-    what: 'The person takes a screenshot of your page, and the picture is empty. Screen recordings too.',
+    name: 'A page that can’t be screenshotted',
+    what: 'Android refuses to take a screenshot of your page. On an iPhone the picture comes out empty. The same for screen recordings.',
     use: 'A gift card app hides the page with the code, so nobody saves it in their photos by accident.',
     android: { since: 'Any version', effort: 'library' },
     ios: { since: 'Any version', effort: 'library', note: 'With a trick. Apple has no switch for it.' },
@@ -874,10 +1058,10 @@ export const ideas: Idea[] = [
     picture: {
       beats: 4,
       still: 3,
-      alt: 'A page shows a gift card code. The screen flashes for a screenshot. The saved picture next to the phone is black.',
+      alt: 'An iPhone shows a gift card code. The screen flashes for a screenshot. The saved picture next to the phone is black.',
       draw: (beat) => (
         <>
-          <Phone os="android" cx={102}>
+          <Phone os="ios" cx={102}>
             <AppBar title="Gift card" />
             <Block x={10} y={36} w={100} h={56} r={9} fill={C.green} />
             <Words x={60} y={56} size={8} color={C.on} middle>
@@ -912,7 +1096,7 @@ export const ideas: Idea[] = [
     use: 'A surprise party group: when somebody saves the plan, everyone sees a note to keep it secret.',
     android: { since: 'Android 14', effort: 'library', note: 'The phone also tells the person that your app noticed.' },
     ios: { since: 'Any version', effort: 'library' },
-    how: '`react-native-capture-protection` or `expo-screen-capture`: you add a listener in JS. Android 14 also wants the permission `DETECT_SCREEN_CAPTURE`, which asks the person nothing.',
+    how: '`react-native-capture-protection` or `expo-screen-capture`: you add a listener in JS. They add the permission that Android 14 wants, `DETECT_SCREEN_CAPTURE`. It asks the person nothing.',
     trap: 'You hear it after it happened, and you don’t get the picture. Before Android 14 a library must ask to see all photos: don’t do that for this. Android only notices the button presses.',
     docs: [
       { title: 'Android docs: screenshot detection', url: 'https://developer.android.com/about/versions/14/features/screenshot-detection' },

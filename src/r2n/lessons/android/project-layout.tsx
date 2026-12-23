@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { Badge, cn, CodeLines, FileTree, Flow, Item, Note, Phone, Rich, Side, Sides, SystemDialog, type FileNode } from '../../kit';
-import { balanced, noComments } from '../../kit/text';
+import { balanced, blockOf, noComments } from '../../kit/text';
 import { choice, codeStep, type Lesson, type WatchProps } from '../../types';
 
 const TREE: FileNode[] = [
@@ -92,6 +92,7 @@ function Watch({ done }: WatchProps) {
 }
 
 const clean = (text: string) => noComments(text);
+const FUN = /(override\s+)?fun\s+getMainComponentName\s*\(\s*\)\s*(?::\s*String\??)?\s*(?:=|\{\s*return)\s*"([^"]*)"/;
 
 export const lesson: Lesson = {
   id: 'project-layout',
@@ -125,7 +126,8 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 
 class MainActivity : ReactActivity() {
 
-  override fun getMainComponentName(): String = "GardenClub"
+  override fun getMainComponentName(): String =
+      "GardenClub"
 
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       DefaultReactActivityDelegate(this, mainComponentName)
@@ -134,12 +136,12 @@ class MainActivity : ReactActivity() {
       frames: ({ name }) => {
         const same = name === 'GardenClub';
         return [
-          { at: 'package com.gardenclub', say: 'You tap the icon. Android starts the app and first runs `MainApplication.kt`. It loads React Native. There is no window yet.', vars: { running: 'MainApplication' } },
+          { at: 'package com.gardenclub', say: 'You tap the icon. Android starts the app and first runs `MainApplication.kt`. It loads React Native. There is no window yet. (This `package` line is the folder `java/com/gardenclub`, with dots.)', vars: { running: 'MainApplication' } },
           { at: 'class MainActivity', say: 'Now Android opens the window: `MainActivity`. The `:` means “is a kind of”. `ReactActivity` is a window that knows how to show JS.', vars: { running: 'MainActivity' } },
           { at: 'DefaultReactActivityDelegate(this', say: 'The window gets a helper, called a **delegate**. It does the React Native work for the window.', vars: { running: 'MainActivity' } },
-          { at: 'getMainComponentName', say: 'The helper asks: which JS app do I show? The answer is a plain text: `"GardenClub"`.', vars: { running: 'MainActivity', 'native asks for': 'GardenClub' } },
+          { at: ['getMainComponentName', '"GardenClub"'], say: 'The helper asks: which JS app do I show? The answer is a plain text: `"GardenClub"`. `override` means: use my version, not the parent’s.', vars: { running: 'MainActivity', 'native asks for': 'GardenClub' } },
           {
-            at: 'getMainComponentName',
+            at: ['getMainComponentName', '"GardenClub"'],
             say: same
               ? '`index.js` has registered an app with the same name. So React Native draws your `App`.'
               : '`index.js` has registered `Garden`, not `GardenClub`. React Native can’t find it, and stops with an error.',
@@ -258,7 +260,8 @@ class MainApplication : Application(), ReactApplication {
 
 // MainActivity.kt
 class MainActivity : [[parent]]() {
-  override fun getMainComponentName(): String = [[name]]
+  override fun getMainComponentName(): String =
+    [[name]]
 }`,
       gaps: {
         load: {
@@ -352,6 +355,13 @@ import com.facebook.react.ReactActivity
 class MainActivity {
   fun getMainComponentName(): String = "TripPlanner"
 }`,
+        `package com.tripplanner
+
+import com.facebook.react.ReactActivity
+
+class MainActivity : ReactActivity() {
+}
+override fun getMainComponentName(): String = "TripPlanner"`,
       ],
       hints: [
         'The package is the folder path with dots: `java/com/tripplanner` becomes `com.tripplanner`.',
@@ -362,8 +372,8 @@ class MainActivity {
         {
           name: 'The package matches the folder',
           test: (text) => {
-            const found = /^\s*package\s+([\w.]+)/m.exec(clean(text))?.[1];
-            if (!found) return 'Start the file with a `package` line.';
+            const found = /^\s*package\s+([\w.]+)/.exec(clean(text))?.[1];
+            if (!found) return 'Start the file with a `package` line. It must come before everything else.';
             return found === 'com.tripplanner' || `The package is \`${found}\`. The folder is \`com/tripplanner\`, so it should be \`com.tripplanner\`.`;
           },
         },
@@ -385,8 +395,9 @@ class MainActivity {
           name: 'It asks for the right JS app',
           test: (text) => {
             const code = clean(text);
-            const found = /(override\s+)?fun\s+getMainComponentName\s*\(\s*\)\s*(?::\s*String\??)?\s*(?:=|\{\s*return)\s*"([^"]*)"/.exec(code);
+            const found = FUN.exec(code);
             if (!found) return 'Write `override fun getMainComponentName(): String = "..."`.';
+            if (!FUN.test(blockOf(code, /class\s+MainActivity\b/) ?? '')) return 'The function is outside the class. Move it between the `{` and `}` of `MainActivity`.';
             if (!found[1]) return 'Put `override` before `fun`. It means “use my version”. Kotlin refuses to build without it.';
             return found[2] === 'TripPlanner' || `Native would ask for “${found[2]}”. JS registered “TripPlanner”. They must be the same, capitals too.`;
           },
@@ -398,7 +409,7 @@ class MainActivity {
           title={done ? 'Trip Planner' : undefined}
           label="Travel app"
           height={232}
-          overlay={passed.length >= 3 && !done ? <SystemDialog title="Red screen" body="This JS app has not been registered." /> : undefined}
+          overlay={passed.length === 3 && !passed.includes('It asks for the right JS app') ? <SystemDialog title="Red screen" body="This JS app has not been registered." /> : undefined}
         >
           {done ? (
             <>

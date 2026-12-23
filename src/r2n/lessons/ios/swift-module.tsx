@@ -64,7 +64,8 @@ function Watch({ done }: WatchProps) {
 
 type Call = { name: 'resolve' | 'reject'; args: string };
 const swiftOf = (text: string) => blockOf(noComments(text, 'c'), /func\s+batteryLevel\s*\([\s\S]*?\)\s*(?=\{)/) ?? '';
-const onMain = (body: string) => blockOf(body, /DispatchQueue\.main\.async\s*(?=\{)/) ?? (/Task\s*\{\s*@MainActor/.test(body) ? blockOf(body, /Task\s*(?=\{\s*@MainActor)/) : null);
+const onMain = (body: string) =>
+  blockOf(body, /DispatchQueue\.main\.a?sync\s*(?:\([^)]*\)\s*)?(?=\{)/) ?? blockOf(body, /\bMainActor\.run\s*(?=\{)/) ?? blockOf(body, /\bTask(?:\.detached)?\s*(?:\([^)]*\)\s*)?(?=\{\s*@MainActor)/);
 
 /** Index just after the bracket that closes the one at `open`. */
 function closeOf(text: string, open: number): number {
@@ -77,9 +78,32 @@ function closeOf(text: string, open: number): number {
 }
 /** Is "the level is known" true or false in this condition? */
 function holds(condition: string, known: boolean): boolean {
-  const c = condition.replace(/\s+/g, '').replace(/0\.0\b/g, '0').replace(/1\.0\b/g, '1');
-  if (/<0|==-1|<=-1|\b0>/.test(c)) return !known;
-  return known;
+  const level = known ? 0.8 : -1;
+  const side = (text: string) => (/^-?\d+(\.\d+)?$/.test(text) ? Number(text) : level);
+  const one = (text: string): boolean => {
+    if (text.startsWith('!')) return !one(text.slice(1));
+    const m = /^(.+?)(<=|>=|==|!=|<|>)(.+)$/.exec(text.replace(/^\(+|\)+$/g, ''));
+    if (!m) return known;
+    if (m[3] === '.unknown') return (m[2] === '==') !== known;
+    const [a, b] = [side(m[1]), side(m[3])];
+    return { '<': a < b, '>': a > b, '<=': a <= b, '>=': a >= b, '==': a === b, '!=': a !== b }[m[2]] ?? known;
+  };
+  return condition
+    .replace(/\s+/g, '')
+    .split('||')
+    .some((part) => part.split(/&&|,/).every(one));
+}
+/** Turns `test ? reject(…) : resolve(…)` into an `if` with an `else`, so there is only one shape to follow. */
+function plain(code: string): string {
+  const m = /([^\n;{}?]+?)\?\s*(?=(?:resolve|reject)\s*\()/.exec(code);
+  if (!m) return code;
+  const start = m.index + m[0].length;
+  const middle = closeOf(code, code.indexOf('(', start));
+  const colon = /^\s*:\s*(?=(?:resolve|reject)\s*\()/.exec(code.slice(middle));
+  if (!colon) return code;
+  const second = middle + colon[0].length;
+  const end = closeOf(code, code.indexOf('(', second));
+  return `${code.slice(0, m.index)}\nif ${m[1].replace(/^\s*return\b/, '')} { ${code.slice(start, middle)} } else { ${code.slice(second, end)} }${plain(code.slice(end))}`;
 }
 function follow(code: string, known: boolean): { calls: Call[]; returned: boolean } {
   const calls: Call[] = [];
@@ -119,7 +143,19 @@ function follow(code: string, known: boolean): { calls: Call[]; returned: boolea
   }
   return { calls, returned: false };
 }
-const answers = (text: string, known: boolean) => follow(onMain(swiftOf(text)) ?? swiftOf(text), known).calls;
+/** `let unknown = level < 0` and then `if unknown`: put the test where its name is used. */
+const inline = (code: string) =>
+  [...code.matchAll(/\blet\s+(\w+)(?:\s*:\s*Bool)?\s*=\s*([^\n;?{]*(?:[<>]|[=!]=)[^\n;?{]*)/g)].reduce((all, [whole, name, test]) => {
+    const [before, after] = all.split(whole);
+    return `${before}${(after ?? '').replace(new RegExp(`\\b${name}\\b`, 'g'), () => `(${test.trim()})`)}`;
+  }, code);
+function answers(text: string, known: boolean): Call[] {
+  const body = plain(inline(swiftOf(text)));
+  const main = onMain(body);
+  if (main === null) return follow(body, known).calls;
+  // An answer outside the main thread block counts too
+  return [...follow(body.replace(main, ''), known).calls, ...follow(main, known).calls];
+}
 const says = (calls: Call[]): [string, Tone] =>
   calls.length === 0 ? ['Waits forever', 'bad'] : calls.length > 1 ? ['Two answers', 'bad'] : calls[0].name === 'resolve' ? ['Gets a number', 'good'] : ['Gets an error', 'info'];
 
@@ -204,7 +240,7 @@ unlock(code: string): Promise<boolean>;
       },
       more: {
         title: 'How does React Native find this module?',
-        body: 'In `package.json`. `modulesProvider` says: when JavaScript asks for `NativeDoor`, make an object of the class `RCTNativeDoor`. The glue file has two more functions, `getTurboModule` and `moduleName`, and you copy them from the docs. It also imports `YourApp-Swift.h`, a file that Xcode writes, so the glue can see your Swift class. After you change the spec, codegen must run again. With CocoaPods that is `pod install`.',
+        body: 'In `package.json`. `modulesProvider` says: when JavaScript asks for `NativeDoor`, make an object of the class `RCTNativeDoor`. The glue file has two more functions, `getTurboModule` and `moduleName`, and you copy them from the docs. It also imports `YourApp-Swift.h`, a file that Xcode writes, so the glue can see your Swift class. After you change the spec, codegen must run again. With Swift packages that is `npx react-native spm update`, and with CocoaPods it is `pod install`.',
         lang: 'json',
         code: `"codegenConfig": {
   "name": "AppSpecs",
@@ -381,6 +417,32 @@ import UIKit
     }
   }
 }`,
+        `import UIKit
+@objcMembers public class Battery: NSObject {
+  public func batteryLevel(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+    DispatchQueue.main.async {
+      UIDevice.current.isBatteryMonitoringEnabled = true
+      let level = UIDevice.current.batteryLevel
+      level < 0 ? reject("no_battery", "Battery level is unknown", nil) : resolve(level)
+    }
+  }
+}`,
+        `import UIKit
+@objcMembers public class Battery: NSObject {
+  public func batteryLevel(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+    Task {
+      await MainActor.run {
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        let level = UIDevice.current.batteryLevel
+        if -1 != level {
+          resolve(level)
+          return
+        }
+        reject("no_battery", "Battery level is unknown", nil)
+      }
+    }
+  }
+}`,
       ],
       wrong: [
         `import UIKit
@@ -419,6 +481,31 @@ import UIKit
     }
   }
 }`,
+        `import UIKit
+@objcMembers public class Battery: NSObject {
+  public func batteryLevel(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+    DispatchQueue.main.async {
+      UIDevice.current.isBatteryMonitoringEnabled = true
+      let level = UIDevice.current.batteryLevel
+      level >= 0 ? reject("no_battery", "Battery level is unknown", nil) : resolve(level)
+    }
+  }
+}`,
+        `import UIKit
+@objcMembers public class Battery: NSObject {
+  public func batteryLevel(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+    DispatchQueue.main.async {
+      UIDevice.current.isBatteryMonitoringEnabled = true
+      let level = UIDevice.current.batteryLevel
+      guard level >= 0 else {
+        reject("no_battery", "Battery level is unknown", nil)
+        return
+      }
+      resolve(level)
+    }
+    resolve(1)
+  }
+}`,
       ],
       hints: [
         'Start with the main thread: `DispatchQueue.main.async { }`. Everything else goes inside the braces.',
@@ -443,6 +530,8 @@ import UIKit
             const body = swiftOf(text);
             const on = body.search(/isBatteryMonitoringEnabled\s*=\s*true/);
             if (on < 0) return 'Set `isBatteryMonitoringEnabled = true`. Without it, iOS always says -1.';
+            const main = onMain(body);
+            if (main !== null && !main.includes('isBatteryMonitoringEnabled')) return 'You switch monitoring on outside the main thread braces. Move it inside.';
             return on < body.search(/\.batteryLevel\b/) || 'Switch monitoring on **before** you read the level.';
           },
         },

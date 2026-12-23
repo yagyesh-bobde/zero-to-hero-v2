@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Badge, Btn, cn, Item, Row, Side, Sides } from '../../kit';
+import type { Driver } from '../../engine/driver';
 import { choice, codeStep, type Lesson, type WatchProps } from '../../types';
 
 type Guest = { id: number; name: string; note: string };
@@ -84,6 +85,10 @@ function Watch({ done }: WatchProps) {
     </>
   );
 }
+
+/** The checks type in the rows, so say it in plain words when there are none yet. */
+const needRows = async (t: Driver, count: number) =>
+  t.expect((await t.count('css:li input')) === count, 'We want to type a time, but we can’t find an input in every row. Show one `li` with an `input` for each runner.');
 
 const DOGS: Record<string, string> = { 1: 'Rex', 2: 'Bella', 3: 'Max' };
 const AFTER = { 'Rex goes home': ['2'], 'The order flips': ['2', '1'], 'Max arrives first': ['3', '1', '2'] } as const;
@@ -265,7 +270,7 @@ export default function Trip() {
         fresh: {
           answer: 'trip',
           hint: 'The note should start fresh when this value changes. What changes when you tap **Next trip**?',
-          say: (v) => (/^(\d+|["'].*["'])$/.test(v) ? 'That key never changes, so React keeps the old note. Use the value that changes with each trip.' : undefined),
+          say: (v) => (/random|uuid|Date/i.test(v) ? 'That is a new key in every draw. The note would also be lost when you drop a stop.' : /^(\d+|["'].*["'])$/.test(v) ? 'That key never changes, so React keeps the old note. Use the value that changes with each trip.' : undefined),
         },
       },
       wrong: { row: 'index', fresh: 'trip' },
@@ -312,6 +317,10 @@ function Note({ label }) {
               await t.click('Next trip');
               const note = await t.value('Beach');
               t.expect(note === 'towels', 'We wrote “towels” for the Beach, then the screen drew again, and the note was gone. The key changes in every draw.');
+              await t.type('Trip 2', 'sunny');
+              await t.click('Drop first');
+              const tripNote = await t.value('Trip 2');
+              t.expect(tripNote === 'sunny', 'We wrote “sunny” for trip 2, then dropped a stop. It is still trip 2, but its note is gone. That key may only change with the trip.');
             },
           },
         ],
@@ -368,6 +377,9 @@ export default Race;`,
   return <ul key={round}>{runners.map((runner) => <li key={runner.name}><label>{runner.name} <input /></label></li>)}</ul>;
 }`,
         `export default function Race({ round, runners }) {
+  return <ul>{runners.map((runner) => <li key={round + runner.id}><label>{runner.name} <input /></label></li>)}</ul>;
+}`,
+        `export default function Race({ round, runners }) {
   return <ul>{runners.map((runner) => <li key={runner.id}><label>{runner.name} <input /></label></li>)}</ul>;
 }`,
       ],
@@ -408,6 +420,7 @@ function Preview() {
             name: 'A time stays with its runner',
             run: async (t) => {
               await t.render('default', { round: 1, runners: [{ id: 7, name: 'Sam' }, { id: 3, name: 'Mia' }] });
+              await needRows(t, 2);
               await t.type('css:li:nth-child(2) input', '12.5');
               await t.render('default', { round: 1, runners: [{ id: 3, name: 'Mia' }, { id: 7, name: 'Sam' }] });
               const time = await t.value('css:li:nth-child(1) input');
@@ -418,6 +431,7 @@ function Preview() {
             name: 'It works with two runners called Sam',
             run: async (t) => {
               await t.render('default', { round: 1, runners: [{ id: 7, name: 'Sam' }, { id: 9, name: 'Sam' }, { id: 3, name: 'Mia' }] });
+              await needRows(t, 3);
               await t.type('css:li:nth-child(2) input', '14.0');
               await t.render('default', { round: 1, runners: [{ id: 9, name: 'Sam' }, { id: 3, name: 'Mia' }] });
               const time = await t.value('css:li:nth-child(1) input');
@@ -427,12 +441,16 @@ function Preview() {
           {
             name: 'A new round starts empty',
             run: async (t) => {
-              const runners = [{ id: 3, name: 'Mia' }];
+              const runners = [{ id: 3, name: 'Mia' }, { id: 4, name: 'Sam' }];
               await t.render('default', { round: 1, runners });
+              await needRows(t, 2);
               await t.type('css:li:nth-child(1) input', '12.5');
+              await t.type('css:li:nth-child(2) input', '13.1');
               await t.render('default', { round: 2, runners });
-              const time = await t.value('css:li:nth-child(1) input');
-              t.expect(time === '', `Round 2 started, but Mia’s input still says “${time}”. Change a key when the round changes.`);
+              for (const [i, { name }] of runners.entries()) {
+                const time = await t.value(`css:li:nth-child(${i + 1}) input`);
+                t.expect(time === '', `Round 2 started, but ${name}’s input says “${time}”. All inputs should be empty. No row may have a key from the round before.`);
+              }
             },
           },
         ],

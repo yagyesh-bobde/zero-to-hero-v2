@@ -121,11 +121,14 @@ const Keyboard = {
 window.r2nKeyboardOff?.();
 const isField = (el) => Boolean(el.closest?.('input,textarea'));
 const onFocus = (event) => { if (isField(event.target) && !isKeyboardOpen()) phone.showKeyboard(KEYS); };
+const onBlur = (event) => { if (isField(event.target) && isKeyboardOpen()) phone.hideKeyboard(); };
 const onDown = (event) => { if (isKeyboardOpen() && !isField(event.target)) event.preventDefault(); };
 document.addEventListener('focusin', onFocus);
+document.addEventListener('focusout', onBlur);
 document.addEventListener('mousedown', onDown, true);
 window.r2nKeyboardOff = () => {
   document.removeEventListener('focusin', onFocus);
+  document.removeEventListener('focusout', onBlur);
   document.removeEventListener('mousedown', onDown, true);
 };
 function KeyboardAvoidingView({ behavior, keyboardVerticalOffset = 0, style, contentContainerStyle, children, ...rest }) {
@@ -190,12 +193,12 @@ function KeyboardPicture() {
 }
 const field = { borderWidth: 1, borderColor: '#a1a1aa', borderRadius: 10, padding: 12, fontSize: 16, backgroundColor: '#fff' };`;
 
-/** The checks page may not move the focus, so we send the event that a tap on the field causes. */
+/** A tap on the field. While checking, the focus is only pretended, but the events are real. */
 const openKeyboard = (t: Driver, placeholder: string) =>
   t.eval(`(() => {
     const field = document.querySelector('[placeholder="${placeholder}"]');
     if (!field) throw new Error('R2N_NOTFOUND ${placeholder}');
-    field.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    field.focus();
   })()`);
 const typeIn = (t: Driver, placeholder: string, value: string) =>
   t.eval(`(() => {
@@ -351,8 +354,13 @@ import { KeyboardAvoidingView, ScrollView, TextInput } from 'react-native';
 export default function BirdChat({ messages, send }) {
   const [text, setText] = useState('');
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="[[how]]">
-      <ScrollView keyboardShouldPersistTaps="[[taps]]">
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior="[[how]]"
+    >
+      <ScrollView
+        keyboardShouldPersistTaps="[[taps]]"
+      >
         {messages.map((m) => (
           <Message key={m.id} text={m.text} />
         ))}

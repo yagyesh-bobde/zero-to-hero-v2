@@ -49,6 +49,7 @@ export const lesson: Lesson = {
       intro: 'Tap **Like** two times. Look at the screen, and at what the code reads right after it sets the number.',
       View: Watch,
       takeaway: 'Setting state doesn’t change the value you are holding. It asks React for a **new render**, and that new render gets the new value.',
+      simulated: 'React draws again right away. We show the last line in the list a moment later, so you can follow the order.',
     },
     codeStep({
       title: 'Here is the working code',
@@ -108,7 +109,7 @@ function Score() {
           options: [
             ['15', '`setScore` asks for a new render. It doesn’t change the `score` this handler is holding.'],
             ['10', 'The handler holds the photo from this render, and in it `score` is 10.'],
-            ['Nothing, it crashes', 'Reading state is always safe. It is just the value from this render.'],
+            ['Nothing, it crashes', 'Reading state is always safe. You get the value from this render.'],
           ],
         },
         {
@@ -194,7 +195,7 @@ export default function SoundButton() {
     {
       kind: 'write',
       title: 'Now write it yourself',
-      task: 'Write a **Next level** button for a game. It starts at level 1. Each tap goes up one level, shows `Level 2`, `Level 3` and so on, and calls `onSave` with the **new** level.',
+      task: 'Write `NextLevel`, one button for a game. The button itself says `Level 1`. Each tap goes up one level, so then it says `Level 2`, `Level 3` and so on. Each tap also calls `onSave` with the **new** level.',
       file: 'NextLevel.jsx',
       starter: `import { useState } from 'react';
 

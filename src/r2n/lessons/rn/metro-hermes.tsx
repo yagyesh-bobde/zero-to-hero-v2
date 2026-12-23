@@ -199,7 +199,7 @@ run('index.js');`,
           { at: 'exports.total', say: 'Back in `cart.js`. `PRICE` is 5 now, so `total` can use it. Later, anyone else who asks for `price.js` gets the same box. The file doesn’t run again.', vars: { 'index.js': 'paused', 'cart.js': 'done: total', 'price.js': 'done: PRICE = 5' } },
           dev
             ? { at: 'if (__DEV__)', say: '`__DEV__` is a value every file can read. This is a debug build, so it is `true` and the message shows.', vars: { __DEV__: 'true', printed: 'Test mode' } }
-            : { at: 'if (__DEV__)', say: 'This is a release build, so `__DEV__` is `false` and the line does nothing. A release build that is also made small (minified) doesn’t even contain it.', vars: { __DEV__: 'false', printed: 'nothing' } },
+            : { at: 'if (__DEV__)', say: 'This is a release build, so `__DEV__` is `false` and the line does nothing. The real Metro even cuts such a line out of a release bundle.', vars: { __DEV__: 'false', printed: 'nothing' } },
           { at: 'console.log(total(2))', say: 'All the boxes are full, so `total(2)` gives 10.', vars: { __DEV__: String(dev), printed: dev ? 'Test mode, 10' : '10' } },
           dev
             ? { at: "run('index.js')", say: 'In debug, the phone downloads this text from Metro, and Hermes has to read it all first. That is one reason a debug app starts slowly.', vars: { 'the phone gets': 'JS text, from Metro' } }

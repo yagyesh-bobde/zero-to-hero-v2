@@ -531,6 +531,16 @@ export default function SavedToast({ visible }) {
   }, [visible]);
   return <Animated.View style={{ opacity }}><Text>Saved</Text></Animated.View>;
 }`,
+        `import { useEffect } from 'react';
+import { Animated, Text, useAnimatedValue } from 'react-native';
+export default function SavedToast({ visible }) {
+  const opacity = useAnimatedValue(0);
+  useEffect(() => {
+    if (visible) Animated.timing(opacity, { toValue: 1, duration: 200, useNativeDriver: true }).start();
+    else Animated.timing(opacity, { toValue: 0, duration: 200, useNativeDriver: false }).start();
+  }, [visible]);
+  return <Animated.View style={{ opacity }}><Text>Saved</Text></Animated.View>;
+}`,
         `import { Animated, Text } from 'react-native';
 export default function SavedToast({ visible }) {
   return <Animated.View style={{ opacity: visible ? 1 : 0 }}><Text>Saved</Text></Animated.View>;
@@ -606,6 +616,9 @@ function Preview() {
               t.expect(move, 'No animation goes to 1. Use `Animated.timing`, so it fades in.');
               t.expect(move?.native === true, 'The native driver is off, so JS works out every step. Set `useNativeDriver: true`.');
               t.expect(move?.ms === 200, `The animation takes ${move?.ms ?? 'the default 500'} milliseconds. It should take 200.`);
+              await t.render('default', { visible: false });
+              const back = (await t.eval('moves.filter((one) => one.to === 0).at(-1) ?? null')) as { ms?: number; native?: boolean } | null;
+              t.expect(back?.native === true && back.ms === 200, 'Fading in is right. Fading out must also use the native driver, and take 200 milliseconds.');
             },
           },
         ],

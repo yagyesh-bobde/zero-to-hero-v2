@@ -197,7 +197,7 @@ end`,
       },
       more: {
         title: 'And how does it work with Swift packages?',
-        body: 'New apps in React Native 0.89 use these. `run-ios` and `build-ios` look at `package.json` and add the native parts before they build. If you build with the Run button in Xcode after a fresh clone, run `npx react-native spm` once first. Careful: a new app **still has a `Podfile`**. So look for `Podfile.lock` instead. If it is there, the project uses CocoaPods. If a library has no `Package.swift`, the build stops and tells you. Then `npx react-native spm scaffold` makes one.',
+        body: 'New apps in React Native 0.89 use these. `run-ios` and `build-ios` look at `package.json` and add the native parts before they build. If you build with the Run button in Xcode after a fresh clone, run `npx react-native spm` once first. Careful: a new app **still has a `Podfile`**. So look for `Podfile.lock` instead. If it is there, the project most likely uses CocoaPods. An app that moved to Swift packages can still have an old one. The sure sign of Swift packages is a hidden file inside the `.xcodeproj`, called `.spm-injected.json`. If a library has no `Package.swift`, the build stops and tells you. Then `npx react-native spm scaffold` makes one.',
         lang: 'sh',
         code: `# add or refresh the packages
 npx react-native spm

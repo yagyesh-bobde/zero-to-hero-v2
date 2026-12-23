@@ -394,7 +394,7 @@ const Answer = ({ promise, name }) => {
 const Weather = ({ city }) => (
   <main>
     <h1>Weather</h1>
-    <React.Suspense fallback="Loading…">
+    <React.Suspense fallback="Loading...">
       <Answer promise={load(city)} name={city} />
     </React.Suspense>
   </main>
@@ -475,7 +475,7 @@ function Preview() {
             run: async (t) => {
               await t.render('default', { city: 'Oslo' });
               const text = await t.text();
-              t.expect(text.includes('Loading…'), `While we wait, the screen says “${text}”. “Loading…” is missing. It shows only if a component inside \`<Suspense>\` reads the promise with \`use\`.`);
+              t.expect(text.includes('Loading'), `While we wait, the screen says “${text}”. “Loading…” is missing. It shows only if a component inside \`<Suspense>\` reads the promise with \`use\`.`);
               t.expect(text.includes('Weather'), 'The title is gone while we wait. Put it outside the `<Suspense>`.');
             },
           },
@@ -483,6 +483,7 @@ function Preview() {
             name: 'Then you see the degrees',
             run: async (t) => {
               await t.render('default', { city: 'Oslo' });
+              t.expect(Number(await t.eval('api.calls.length')) > 0, 'Nobody asked the server. Call `api.get(city)`.');
               await t.eval('api.calls[0].resolve({ degrees: 4 })');
               const text = await t.text();
               t.expect(!text.includes('Loading'), 'The answer arrived, but the screen still says “Loading…”. Is a new promise made on each draw? Then the waiting never ends.');
@@ -493,6 +494,7 @@ function Preview() {
             name: 'The server is asked once for each city',
             run: async (t) => {
               await t.render('default', { city: 'Oslo' });
+              t.expect(Number(await t.eval('api.calls.length')) > 0, 'Nobody asked the server. Call `api.get(city)`.');
               await t.eval('api.calls[0].resolve({ degrees: 4 })');
               await t.render('default', { city: 'Lima' });
               const cities = String(await t.eval("api.calls.map((c) => c.city).join(', ')"));

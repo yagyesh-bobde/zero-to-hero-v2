@@ -93,20 +93,22 @@ API_HOST = api.gym.example.com`;
 type Settings = Record<string, string>;
 type Line = { kind: 'set'; name: string; value: string } | { kind: 'include'; file: string } | { kind: 'bad'; text: string };
 
+/** Like Xcode: `//` starts a comment, and one `;` at the end is dropped. */
 const readLines = (text: string): Line[] =>
   text.split('\n').flatMap((raw): Line[] => {
     const line = raw.replace(/\/\/.*$/, '').trim();
     if (!line) return [];
-    const include = /^#include\??\s+"([^"]+)"$/.exec(line);
+    const include = /^#include\??\s*"([^"]+)"$/.exec(line);
     if (include) return [{ kind: 'include', file: include[1].replace(/^\.\//, '') }];
     const set = /^([A-Za-z_]\w*)\s*=\s*(.*)$/.exec(line);
-    return set ? [{ kind: 'set', name: set[1], value: set[2].trim() }] : [{ kind: 'bad', text: line }];
+    return set ? [{ kind: 'set', name: set[1], value: set[2].replace(/\s*;$/, '').trim() }] : [{ kind: 'bad', text: line }];
   });
 
 function readConfig(text: string): Settings {
   const raw: Settings = {};
   for (const line of readLines(text)) {
-    if (line.kind === 'set') raw[line.name] = line.value;
+    // `$(inherited)`, or the setting's own name, means the value it had until now
+    if (line.kind === 'set') raw[line.name] = line.value.replace(/\$[({](\w+)[)}]/g, (all, name: string) => (name === 'inherited' || name === line.name ? (raw[line.name] ?? '') : all));
     if (line.kind === 'include' && line.file === 'Shared.xcconfig') Object.assign(raw, readConfig(SHARED));
   }
   const fill = (value: string, depth = 0): string => (depth > 8 ? value : value.replace(/\$[({](\w+)[)}]/g, (_, name: string) => fill(raw[name] ?? '', depth + 1)));
@@ -123,7 +125,6 @@ const wants = (name: string, value: string) => (text: string) => {
   const at = lines.findIndex((line) => line.kind === 'set' && line.name === name);
   const own = lines[at];
   if (at < 0 || own.kind !== 'set') return got ? `\`${name}\` is still \`${got}\`, the value from the shared file. Give it a new value.` : `There is no \`${name}\` yet. Write it, then \`=\`, then the value.`;
-  if (/;$/.test(own.value)) return 'Take away the `;` at the end. In this file it becomes a part of the value.';
   if (/^["'].*["']$/.test(own.value)) return 'Take away the quotes. In this file they become a part of the value.';
   if (lines.some((line, i) => i > at && line.kind === 'include')) return 'Your line is right, but the `#include` comes after it. The last value wins, so the shared file wins. Put the `#include` first.';
   return `\`${name}\` is \`${got || 'empty'}\`. It should be \`${value}\`.`;
@@ -342,6 +343,10 @@ STAGE = test
 APP_NAME = Gym Beta
 PRODUCT_BUNDLE_IDENTIFIER = com.example.gym.$(SUFFIX)
 API_HOST = \${STAGE}.gym.example.com`,
+        `#include "Shared.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = $(inherited).beta;
+APP_NAME = $(inherited) Beta;
+API_HOST = test.gym.example.com;`,
       ],
       wrong: [
         `PRODUCT_BUNDLE_IDENTIFIER = com.example.gym.beta
@@ -355,10 +360,15 @@ API_HOST = "test.gym.example.com";`,
         `#include "Shared.xcconfig"
 APP_NAME = Gym Beta
 API_HOST = https://test.gym.example.com`,
+        `#include "Shared.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.example.gym.beta
+APP_NAME = Gym Beta
+API_HOST = test.gym.example.com
+this is the test version`,
       ],
       hints: [
         'The first line reads the shared file: `#include "Shared.xcconfig"`',
-        'A setting is a name, `=`, and a value. No quotes and no `;` at the end.',
+        'A setting is a name, `=`, and a value. No quotes: they would become a part of the value.',
         'Use the same three names as in the shared file. The last value wins, so your lines come after the `#include`.',
         'The three lines: `PRODUCT_BUNDLE_IDENTIFIER = com.example.gym.beta`, `APP_NAME = Gym Beta`, `API_HOST = test.gym.example.com`.',
       ],
@@ -366,8 +376,8 @@ API_HOST = https://test.gym.example.com`,
         {
           name: 'It includes the shared file',
           test: (text) => {
-            if (includesShared(text)) return true;
             const bad = readLines(text).find((line) => line.kind === 'bad');
+            if (includesShared(text)) return bad?.kind === 'bad' ? `The \`#include\` is right. But Xcode can’t read the line “${bad.text}”.` : true;
             if (/include/i.test(text)) return 'Write it like this: `#include "Shared.xcconfig"`. With a `#`, and double quotes around the file name.';
             return bad?.kind === 'bad' ? `Xcode can’t read the line “${bad.text}”.` : 'Start with `#include` and the name of the shared file in double quotes.';
           },
@@ -437,7 +447,7 @@ API_HOST = https://test.gym.example.com`,
           options: [
             ['Developers, because Run is slow now', 'Run didn’t change.'],
             ['Every user, after the next release', 'Their app is slow and talks to the wrong server. And no test failed, so nobody notices before the release.'],
-            ['Nobody, because Apple rejects Debug builds', 'Don’t count on that. Uploading a Debug archive can work.'],
+            ['Nobody, because Apple rejects Debug builds', 'Don’t count on that. Apple’s rules for uploads don’t promise to stop a Debug build. Checking it is your job.'],
           ],
         },
         {
@@ -472,6 +482,6 @@ API_HOST = https://test.gym.example.com`,
       { title: 'Apple docs: Configuring the build settings of a target', url: 'https://developer.apple.com/documentation/xcode/configuring-the-build-settings-of-a-target' },
       { title: 'React Native docs: Publishing to the App Store', url: 'https://reactnative.dev/docs/publishing-to-app-store' },
     ],
-    versions: 'If your project uses CocoaPods, run `pod install` after you add a configuration. CocoaPods has its own `.xcconfig` files, and yours must `#include` them.',
+    versions: 'In a new React Native app, the bundle ID is typed into the target, and the target wins. Delete it there before you put it in a file. React Native also has its own `.xcconfig` file, and yours must `#include` it. With Swift packages, `npx react-native spm update` tells you the exact line. With CocoaPods, run `pod install` after you add a configuration.',
   },
 };

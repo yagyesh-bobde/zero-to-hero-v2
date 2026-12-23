@@ -80,10 +80,11 @@ function Watch({ done }: WatchProps) {
 const PLUS = 'One more';
 const SEND = 'Order';
 const SWITCH = 'New cake';
-function CakeView({ values, index, isLast }: CodeViewProps<{ event: string }>) {
+function CakeView({ values, isLast }: CodeViewProps<{ event: string }>) {
   const other = values.event === SWITCH;
   const count = values.event === PLUS ? (isLast ? 3 : 2) : other ? (isLast ? 1 : 3) : 3;
-  const lemon = other && index > 0;
+  // The screen changes only when the draw is finished: never “3 x Lemon”.
+  const lemon = other && isLast;
   const price = lemon ? 5 : 4;
   return (
     <Phone title="Cakes" label="Cake shop" height={200}>
@@ -263,7 +264,7 @@ function Card({ friend }) {
         key: {
           answer: 'friend',
           hint: 'The card must start fresh when something changes. What changes?',
-          say: (v) => (/^["'`\d]/.test(v) ? 'This key never changes, so React keeps the old card and the old text. Use something that is different for each friend.' : v === 'text' ? '`text` lives inside the card. Up here you only have the prop.' : undefined),
+          say: (v) => (/^["'`\d]/.test(v) && !v.includes('${') ? 'This key never changes, so React keeps the old card and the old text. Use something that is different for each friend.' : v === 'text' ? '`text` lives inside the card. Up here you only have the prop.' : undefined),
         },
         left: {
           answer: '50 - text.length',
@@ -400,8 +401,42 @@ export default function Hotel({ room, onBook }) {
     </section>
   );
 }`,
+        `import { useState } from 'react';
+export default function Hotel({ room, onBook }) {
+  const [nights, setNights] = useState(1);
+  const [oldId, setOldId] = useState(room.id);
+  if (room.id !== oldId) {
+    setOldId(room.id);
+    setNights(1);
+  }
+  return (
+    <div>
+      <p>{room.name}, nights: {nights}</p>
+      <Total value={nights * room.price} />
+      <button onClick={() => setNights((n) => n + 1)}>One more night</button>
+      <button onClick={() => onBook(nights)}>Book</button>
+    </div>
+  );
+}`,
       ],
       wrong: [
+        `import { useEffect, useState } from 'react';
+export default function Hotel({ room, onBook }) {
+  return <Form key={room.id} room={room} onBook={onBook} />;
+}
+function Form({ room, onBook }) {
+  const [nights, setNights] = useState(1);
+  const [total, setTotal] = useState(room.price);
+  useEffect(() => { setTotal(nights * room.price); }, [nights, room.price]);
+  return (
+    <div>
+      <p>{room.name}, nights: {nights}</p>
+      <Total value={total} />
+      <button onClick={() => setNights(nights + 1)}>One more night</button>
+      <button onClick={() => onBook(nights)}>Book</button>
+    </div>
+  );
+}`,
         `import { useState } from 'react';
 export default function Hotel({ room, onBook }) {
   const [nights, setNights] = useState(1);
@@ -463,13 +498,16 @@ function Preview() {
             name: 'The total is right in every single draw',
             run: async (t) => {
               await t.render('default', { room: { id: 'a', name: 'Sea', price: 90 }, onBook: spy('book') });
+              const start = (await t.eval('drawn.splice(0)')) as number[];
+              t.expect(start.length > 0, 'We can’t see a total. Keep the Total tag.');
+              t.expect(start[0] !== 0, 'The first draw showed “Total: 0 euros”, and only then the right one. Work the total out while drawing, not in an effect.');
+              t.expect(start.every((n) => n === 90), `One night for 90 should be 90. Total was drawn with: ${start.join(', ')}.`);
               await t.click('One more night');
-              const drawn = (await t.eval('drawn')) as number[];
-              t.expect(drawn.length > 0, 'We can’t see a total. Keep the Total tag.');
-              t.expect(drawn[0] !== 0, 'The first draw showed “Total: 0 euros”, and only then the right one. Work the total out while drawing, not in an effect.');
-              const last = drawn[drawn.length - 1];
+              const next = (await t.eval('drawn.splice(0)')) as number[];
+              t.expect(next.length > 0, 'We tapped One more night, and the total was not drawn again.');
+              const last = next[next.length - 1];
               t.expect(last === 180, `Two nights for 90 should be 180. The screen says ${last}.`);
-              t.expect(drawn.every((n) => n === 90 || n === 180), `Total was drawn with these numbers: ${drawn.join(', ')}. It should only ever be 90 and then 180.`);
+              t.expect(next.every((n) => n === 180), `With 2 nights, Total was drawn with: ${next.join(', then ')}. The first number is too old. Work the total out while drawing, not in an effect.`);
             },
           },
           {

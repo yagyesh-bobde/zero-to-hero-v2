@@ -107,7 +107,12 @@ const CASES = ['Says yes', 'Says no', 'Said no before', 'Back from Settings'] as
 
 /** A stand-in for the real library. `camera` is the memory of iOS. The preview adds its own question on screen. */
 const LIBRARY = `
+import * as ReactNative from 'react-native';
 const camera = { status: 'denied', answer: 'granted', asked: 0, settings: 0, ask: null, open: null };
+camera.toSettings = () => {
+  camera.settings += 1;
+  if (camera.open) camera.open();
+};
 defineModule('react-native-permissions', {
   PERMISSIONS: { IOS: { CAMERA: 'ios.permission.CAMERA', PHOTO_LIBRARY: 'ios.permission.PHOTO_LIBRARY', MICROPHONE: 'ios.permission.MICROPHONE' } },
   RESULTS: { UNAVAILABLE: 'unavailable', BLOCKED: 'blocked', DENIED: 'denied', GRANTED: 'granted', LIMITED: 'limited' },
@@ -118,11 +123,10 @@ defineModule('react-native-permissions', {
     camera.status = camera.ask ? await camera.ask() : camera.answer;
     return camera.status;
   },
-  openSettings: async () => {
-    camera.settings += 1;
-    if (camera.open) camera.open();
-  },
-});`;
+  openSettings: async () => camera.toSettings(),
+});
+// React Native has its own way to the Settings. It is just as good.
+defineModule('react-native', { ...ReactNative, Linking: { ...ReactNative.Linking, openSettings: async () => camera.toSettings() } });`;
 
 /** Draws the iOS question and a small Settings page around the learner's screen. */
 const preview = (component: string, thing: string, answers: [string, string][]) => `
@@ -243,7 +247,7 @@ export default function ScanTicket() {
           { at: 'useAppState()', say: 'The person was in the iOS Settings and comes back. `appState` changes to `active`, so this component runs again.', vars: { appState: "'active'", camera: "'blocked'" } },
           { at: '[appState]', say: 'This list says: run the effect again when `appState` changes. It just did.', vars: { appState: "'active'", camera: "'blocked'" } },
           { ...look, say: 'So we look again. Without this line, the screen would still say “Camera is off”.', vars: { appState: "'active'", camera: "'blocked'" } },
-          { at: 'camera === RESULTS.GRANTED', say: 'Now it is `granted`. The scanner opens, and the person didn’t have to restart anything.', vars: { appState: "'active'", camera: "'granted'" } },
+          { at: 'camera === RESULTS.GRANTED', say: 'Now it is `granted`. The scanner opens by itself, without another tap.', vars: { appState: "'active'", camera: "'granted'" } },
         ];
       },
       View: ({ frame, values }) => {
@@ -465,7 +469,7 @@ export default function ScanTicket() {
 `,
       alts: [
         `import React from 'react';
-import { AppState, Pressable, Text, View } from 'react-native';
+import { AppState, Linking, Pressable, Text, View } from 'react-native';
 import * as Permissions from 'react-native-permissions';
 
 const CAMERA = Permissions.PERMISSIONS.IOS.CAMERA;
@@ -498,7 +502,7 @@ export default function ScanTicket() {
       return (
         <View>
           <Text>Camera is off</Text>
-          <Action label="Open Settings" onPress={Permissions.openSettings} />
+          <Action label="Open Settings" onPress={() => Linking.openSettings()} />
         </View>
       );
     case 'denied':
@@ -712,6 +716,6 @@ export default function ScanTicket() {
       { title: 'react-native-permissions', url: 'https://github.com/zoontek/react-native-permissions' },
       { title: 'React Native: Linking.openSettings', url: 'https://reactnative.dev/docs/linking' },
     ],
-    versions: '`limited` photos exist since iOS 14, and `limited` contacts since iOS 18. `useAppState()` is new in React Native 0.89. In older versions, use `AppState.addEventListener`. Android has other rules: there you may often ask a second time.',
+    versions: '`limited` photos exist since iOS 14, and `limited` contacts since iOS 18. `useAppState()` is new in React Native 0.89. In older versions, use `AppState.addEventListener`. When someone changes the camera switch in the Settings, iOS often closes your app. Then it starts fresh and looks at the start. Looking again helps in all the other cases. Android has other rules: there you may often ask a second time.',
   },
 };

@@ -1,6 +1,6 @@
 import { Component, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { spy } from '../../engine/driver';
+import { spy, type Driver } from '../../engine/driver';
 import { Btn, Item, Phone, Row, Side, Sides } from '../../kit';
 import { choice, codeStep, type Lesson, type WatchProps } from '../../types';
 
@@ -171,6 +171,16 @@ function Watch({ done }: WatchProps) {
   );
 }
 
+/** Draws the product with the broken stock. Says it in plain words when nobody catches the error. */
+async function drawBroken(t: Driver) {
+  try {
+    await t.render('Product', { onError: spy('error') });
+  } catch (error) {
+    if (!(error instanceof Error) || !error.message.includes('No stock number')) throw error;
+    t.fail('The stock threw an error, nobody caught it, and the whole screen went blank. React looks for `static getDerivedStateFromError`.');
+  }
+}
+
 export const lesson: Lesson = {
   id: 'error-boundaries',
   goal: 'keep one broken part from taking down the whole screen, and know which errors a boundary never sees.',
@@ -241,7 +251,7 @@ class Boundary extends Component {
           },
           {
             at: 'return this.props.children',
-            say: `The screen stays as it was. People see nothing special, only that ${tap ? 'their tap did nothing' : 'something didn’t happen'}. You need \`try\` and \`catch\` in that code, and a message in state.`,
+            say: `On a web page, the screen stays as it was. People see nothing special, only that ${tap ? 'their tap did nothing' : 'something didn’t happen'}. You need \`try\` and \`catch\` in that code, and a message in state.`,
             vars: { broken: 'false', screen: 'the weather' },
           },
         ];
@@ -282,11 +292,11 @@ class Boundary extends Component {
           ],
         },
         {
-          ask: 'Someone taps **Buy**, and the tap handler throws. What do people see?',
+          ask: 'This is a web page. Someone taps **Buy**, and the tap handler throws. What do people see?',
           right: 1,
           options: [
             ['“Page is broken”', 'A boundary catches errors from drawing. This one comes from a tap, after the drawing is done.'],
-            ['The same page as before, and nothing happens', 'The picture is still fine, so React keeps it. The error only shows up in the logs. The handler needs its own `try` and `catch`.'],
+            ['The same page as before, and nothing happens', 'The picture is still fine, so React keeps it. The handler needs its own `try` and `catch`. In a React Native app from the store it is worse: this error can close the app.'],
             ['A blank screen', 'An error in a tap handler never makes React remove the app.'],
           ],
         },
@@ -532,7 +542,7 @@ function Preview() {
           {
             name: 'A broken child shows the message, the rest stays',
             run: async (t) => {
-              await t.render('Product', { onError: spy('error') });
+              await drawBroken(t);
               const text = await t.text();
               t.expect(text.includes('This part is broken'), `The stock is broken, and the screen says “${text}”. It should say “This part is broken”.`);
               t.expect(text.includes('Blue lamp'), 'The title “Blue lamp” is gone. Only the broken part should be replaced.');
@@ -541,7 +551,7 @@ function Preview() {
           {
             name: 'The team hears about it once',
             run: async (t) => {
-              await t.render('Product', { onError: spy('error') });
+              await drawBroken(t);
               const calls = await t.calls('error');
               t.expect(calls.length > 0, 'Nobody called `onError`. React gives you the error in `componentDidCatch`.');
               t.expect(calls.length === 1, `\`onError\` was called ${calls.length} times for one error. Call it only in \`componentDidCatch\`.`);
@@ -551,7 +561,7 @@ function Preview() {
           {
             name: 'Try again brings it back',
             run: async (t) => {
-              await t.render('Product', { onError: spy('error') });
+              await drawBroken(t);
               await t.click('Try again');
               t.expect((await t.text()).includes('This part is broken'), 'The data is still bad, so after **Try again** the message should come back.');
               await t.eval('(shop.broken = false)');
@@ -648,6 +658,6 @@ function Preview() {
       { title: 'React docs: getDerivedStateFromError', url: 'https://react.dev/reference/react/Component#static-getderivedstatefromerror' },
       { title: 'React docs: Errors in a Transition', url: 'https://react.dev/reference/react/useTransition#displaying-an-error-to-users-with-error-boundary' },
     ],
-    versions: 'This works the same in React 16 and later. In 19.3 a boundary still has to be a class.',
+    versions: 'Boundaries work this way since React 16. In 19.3 a boundary still has to be a class. Errors that **nobody** catches are different on a phone: in a React Native release build (the one people install), an error while drawing or in a tap handler usually closes the app. A failed `async` call doesn’t. It fails in silence.',
   },
 };

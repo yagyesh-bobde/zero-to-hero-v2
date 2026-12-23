@@ -223,14 +223,15 @@ function Basket({ items, note }) {
               : 'React draws `Basket` again. It gets **the same notebook** back, with the notes from last time.',
             vars: { notebook: first ? 'empty' : 'filled in' },
           },
+          ...(first ? [] : [{ at: 'let total = $[1]', say: '`total` starts with the answer from the notebook: 12.', vars: { items, total: '12 (kept)' } }]),
           {
             at: 'if ($[0] !== items)',
-            say: first ? 'Are these the `items` from last time? The notebook is empty, so no.' : 'Are these the `items` from last time? Yes. So everything inside this `if` is skipped.',
-            vars: { items: first ? 'new' : items, addUp: first ? 'about to run' : 'skipped' },
+            say: first ? 'Are these the `items` from last time? The notebook is empty, so no.' : 'Are these the `items` from last time? Yes. So everything inside this `if` is skipped. No adding up, `total` is still 12.',
+            vars: first ? { items: 'new', addUp: 'about to run' } : { items, addUp: 'skipped', total: '12 (kept)' },
           },
           ...(first
             ? [{ at: ['    total = addUp', '$[0] = items', '$[1] = total;'], say: 'So it does the work, and writes down two things: what it used, and what came out.', vars: { items: 'new', addUp: 'ran', total: '12' } }]
-            : [{ at: 'let total = $[1]', say: '`total` still holds the answer from the notebook: 12. No adding up.', vars: { items, addUp: 'skipped', total: '12 (kept)' } }]),
+            : []),
           {
             at: 'if ($[2] !== total',
             say: first
@@ -307,11 +308,11 @@ function Header({ items }) {
           code: `
 function Prices({ store }) {
   'use no memo';
-  return <p>{store.current.price}</p>;
+  return <p>{store.getPrice()}</p>;
 }`,
           right: 0,
           options: [
-            ['The component probably breaks a rule of React. Find it, fix it, and take the line out', '`"use no memo"` tells the compiler to skip one function. It is a tool to find the problem, not the repair.'],
+            ['The component probably breaks a rule of React. Find it, fix it, and take the line out', 'The price changes inside `store`, but `store` itself looks the same. So the compiler keeps the old price. `"use no memo"` skips one function: a tool to find the problem, not the repair.'],
             ['Done, leave the line there', 'The broken rule is still there. It can bite again when the code around it changes.'],
             ['The compiler has a bug, turn it off for the whole app', 'That is possible, but rare. Most of the time the code reads or changes something it should not.'],
           ],
@@ -348,7 +349,8 @@ export default function Loans({ books, today }) {
     <ul>
       {sorted.map((book) => (
         <li key={book.title}>
-          {book.title}: {book.due < [[now]] ? 'late' : 'fine'}
+          {book.title}:
+          {book.due < [[now]] ? ' late' : ' fine'}
         </li>
       ))}
     </ul>

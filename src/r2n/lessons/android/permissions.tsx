@@ -288,7 +288,11 @@ export default function SpeakButton() {
     const answer = [[wait]] PermissionsAndroid.request(
       PERMISSIONS.[[what]],
     );
-    setMode(answer === RESULTS.[[yes]] ? 'Listening…' : 'Read it instead');
+    setMode(
+      answer === RESULTS.[[yes]]
+        ? 'Listening…'
+        : 'Read it instead',
+    );
   }
 
   return (
@@ -398,6 +402,24 @@ export default function CheckIn() {
 }
 `,
       alts: [
+        `import { useState } from 'react';
+import { Linking, PermissionsAndroid, Pressable, Text, View } from 'react-native';
+export default function CheckIn() {
+  const [answer, setAnswer] = useState(null);
+  async function scan() {
+    const { PERMISSIONS, RESULTS } = PermissionsAndroid;
+    if (await PermissionsAndroid.check(PERMISSIONS.CAMERA)) {
+      setAnswer(RESULTS.GRANTED);
+      return;
+    }
+    setAnswer(await PermissionsAndroid.request(PERMISSIONS.CAMERA));
+  }
+  let body = null;
+  if (answer === 'granted') body = <Text>Camera is open</Text>;
+  else if (answer === 'never_ask_again') body = <Pressable onPress={() => Linking.openSettings()}><Text>Open settings</Text></Pressable>;
+  else if (answer) body = <Text>Type your card number</Text>;
+  return <View><Pressable onPress={scan}><Text>Scan card</Text></Pressable>{body}</View>;
+}`,
         `import * as React from 'react';
 import { Button, Linking, PermissionsAndroid as P, Text, View } from 'react-native';
 
@@ -468,6 +490,8 @@ export default function CheckIn() {
           {
             name: 'It asks for the camera, only after the tap',
             run: async (t) => {
+              // Not granted yet, so code that calls check() first must still ask.
+              await t.eval(`phone.setPermission('denied')`);
               await t.render();
               t.expect(Number(await t.eval('asked.length')) === 0, 'It asks as soon as the screen opens. Wait for the tap on **Scan card**.');
               await t.click('Scan card');

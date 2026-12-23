@@ -407,7 +407,7 @@ function Preview() {
     {
       kind: 'write',
       title: 'Now write it yourself',
-      task: 'Write `send(url, method)`. It calls `fetch(url, { method, signal })` and waits at most **5 seconds** per try. If the answer is ok, give back its JSON. If it isn’t ok, throw an error that has the status in its message. If a **`GET`** goes wrong in any way, try **one more time**. Never send anything else twice.',
+      task: 'Write `send(url, method)`. It calls `fetch(url, { method, signal })` and waits at most **5 seconds** per try. If the answer is ok, give back its JSON. If it isn’t ok, throw an error that has the status in its message. If a **`GET`** goes wrong in any way, try **one more time**. If that fails too, throw the error. Never send anything else twice.',
       file: 'send.js',
       starter: `async function once(url, method) {
   // 1. call fetch with a time limit of 5 seconds
@@ -494,6 +494,35 @@ export default async function send(url, method) {
     return once(url, method);
   }
 }`,
+        // Never stops trying.
+        `async function once(url, method) {
+  const response = await fetch(url, { method, signal: AbortSignal.timeout(5000) });
+  if (!response.ok) throw new Error('Server said ' + response.status);
+  return response.json();
+}
+export default async function send(url, method) {
+  while (true) {
+    try {
+      return await once(url, method);
+    } catch (error) {
+      if (method !== 'GET') throw error;
+    }
+  }
+}`,
+        // Hides the second error.
+        `async function once(url, method) {
+  const response = await fetch(url, { method, signal: AbortSignal.timeout(5000) });
+  if (!response.ok) throw new Error('Server said ' + response.status);
+  return response.json();
+}
+export default async function send(url, method) {
+  try {
+    return await once(url, method);
+  } catch (error) {
+    if (method !== 'GET') throw error;
+    return once(url, method).catch(() => null);
+  }
+}`,
       ],
       hints: [
         'The time limit: `const signal = AbortSignal.timeout(5000);` Then `await fetch(url, { method, signal })`.',
@@ -557,6 +586,17 @@ function Preview() {
               const probe = (await t.eval('probe')) as { state: string; value?: unknown };
               t.expect(calls === 2, `The first answer was a 500. \`send\` made ${calls} ${calls === 1 ? 'call' : 'calls'}. It should make 2. Did you check \`response.ok\`?`);
               t.expect(probe.state === 'done' && JSON.stringify(probe.value) === '["Milk"]', 'The second try worked, but its data didn’t come back. Did you `return` it?');
+            },
+          },
+          {
+            name: 'Two failed tries are enough',
+            run: async (t) => {
+              await t.eval("(net.plan = [500], start('/shop', 'GET'))");
+              await t.advance(3000);
+              const calls = Number(await t.eval('net.calls.length'));
+              const probe = (await t.eval('probe')) as { state: string; error?: string };
+              t.expect(calls === 2, `The server answered 500 every time. \`send\` made ${calls} ${calls === 1 ? 'call' : 'calls'}. It should make 2, and then stop.`);
+              t.expect(probe.state === 'failed' && probe.error?.includes('500'), 'Both tries failed, but `send` didn’t throw an error with the status. The screen can’t show that something went wrong.');
             },
           },
           {

@@ -173,7 +173,7 @@ useEffect(() => {
 }, [query]);`,
       questions: [
         {
-          ask: 'Someone types “cat”, one letter at a time. How many questions go to the server?',
+          ask: 'Someone types “cat”, one letter at a time. How many questions does this typing send to the server?',
           right: 2,
           options: [
             ['One, for “cat”', 'React doesn’t wait until you finish typing. Each new `query` runs the effect.'],
@@ -217,7 +217,9 @@ export default function Songs({ band }) {
     const controller = new AbortController();
     setText('Loading');
 
-    const options = { signal: [[signal]] };
+    const options = {
+      signal: [[signal]],
+    };
     fetch('/songs/' + band, options)
       .then((response) => response.text())
       .then(setText)

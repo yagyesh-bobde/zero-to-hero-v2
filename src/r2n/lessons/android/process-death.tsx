@@ -183,7 +183,7 @@ export default function NoteScreen() {
       ),
       more: {
         title: 'How do I test this on my own phone?',
-        body: 'Open the app and type something. Press **Home**. Run the first command: it ends the app the same way Android does, and it only works while the app is hidden. Then come back through the list of recent apps. Don’t test with a swipe out of Recents: that means “the user closed it”. There is also **Don’t keep activities** in the developer options. It only removes the window. The process and your JS variables often stay, so it is a weaker test.',
+        body: 'Open the app and type something. Press **Home**. Then use `adb`, the tool on your computer that talks to the phone. The first command ends the app the same way Android does, and it only works while the app is hidden. Then come back through the list of recent apps. Don’t test with a swipe out of Recents: that means “the user closed it”. There is also **Don’t keep activities** in the developer options. It only removes the window. The process and your JS variables often stay, so it is a weaker test.',
         lang: 'sh',
         code: `
 # end the hidden app, like Android does
@@ -258,7 +258,10 @@ export default function Story() {
   function turn() {
     const next = page + 1;
     setPage(next);
-    AsyncStorage.[[write]]('page', [[what]]);
+    AsyncStorage.[[write]](
+      'page',
+      [[what]],
+    );
   }
 
   return (

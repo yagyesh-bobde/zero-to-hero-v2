@@ -51,7 +51,8 @@ function Watch({ done }: WatchProps) {
               disabled={!named}
               onClick={() => pick(i)}
               className={cn(
-                'grid min-h-11 w-full grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2 border-b px-3 py-2 text-left leading-5 last:border-0 enabled:hover:bg-muted',
+                'grid min-h-11 w-full grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2 border-b px-3 py-2 text-left leading-5 last:border-0',
+                picked !== i && 'enabled:hover:bg-muted',
                 picked === i && (frame.right ? 'bg-good-bg text-good' : 'bg-warn-bg text-warn'),
               )}
             >
@@ -152,7 +153,7 @@ Thread 0 Crashed:
 3  UIKitCore  -[UIApplication sendAction:]
 
 Thread 1:
-0  hermes  0x107d00a10  0x107c00000 + 1051152
+0  hermesvm  0x107d00a10  0x107c00000 + 1051152
 
 Binary Images:
 0x104a00000  Recipes  arm64  <AAAA-0041>`,
@@ -168,7 +169,7 @@ Binary Images:
           { at: '<AAAA-0041>', say: 'At the bottom, each part of the app has its ID, the **UUID**. The dSYM must have the same ID.', vars: { report: 'AAAA-0041', dSYM: ok ? 'AAAA-0041' : 'AAAA-0042' } },
           ok
             ? { at: ['0x104a3c1f0', '0x104a3b0a4'], say: 'The IDs are the same. Now both numbers have a name, a file and a line. Open `RecipeParser.swift` at line 18, and look for the `!`.', vars: { found: 'RecipeParser.swift:18' } }
-            : { at: ['0x104a3c1f0', '0x104a3b0a4'], say: 'The IDs are different, so this dSYM can’t help. Find the archive of build 41. If you build the same code again, you often get a **new** ID, and that doesn’t fit either.', vars: { found: 'nothing' } },
+            : { at: ['0x104a3c1f0', '0x104a3b0a4'], say: 'The IDs are different, so this dSYM can’t help. Find the archive of build 41. If you build the same code again, you can get a **new** ID, and that doesn’t fit either.', vars: { found: 'nothing' } },
         ];
       },
       View: ({ values: { dsym }, isLast }) => (
@@ -234,7 +235,7 @@ RCTFatalException: Unhandled JS Exception:
           right: 1,
           options: [
             ['Yes, same code means same dSYM', 'The ID belongs to the build, not to the code.'],
-            ['You can’t count on it, because the new build can get a new ID', 'Apple says so: the build that made the app also made its only sure partner. So keep your archives, or upload each dSYM.'],
+            ['You can’t count on it, because the new build can get a new ID', 'Another Xcode or another setting is enough for a new ID. Only the build that made the app also made its sure partner. So keep your archives, or upload each dSYM.'],
             ['Yes, if you use the same Mac', 'Even on the same Mac, two builds can differ.'],
           ],
         },
@@ -243,8 +244,8 @@ RCTFatalException: Unhandled JS Exception:
           right: 1,
           options: [
             ['The users are wrong', 'If several people write the same thing, believe them.'],
-            ['That list doesn’t show apps that iOS ended for hanging', 'Apple’s crash list leaves out this kind. Ask a user for the report from Settings, Privacy & Security, Analytics Data, or use a crash tool.'],
-            ['Reports come once a year', 'They come much faster, but only from people who agreed to share them.'],
+            ['That list doesn’t show apps that iOS ended for hanging', 'Apple’s crash list leaves out this kind. Ask a user for the report from Settings, Privacy & Security, Analytics & Improvements, Analytics Data, or use a crash tool.'],
+            ['Reports come once a year', 'They come much faster. TestFlight testers always share them, and App Store users only if they agreed.'],
           ],
         },
       ],

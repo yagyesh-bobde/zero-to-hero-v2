@@ -358,7 +358,7 @@ export default Torch;`,
           options: [
             ['While you type, in the editor', 'Only in TypeScript files, or if your editor is set up to check JS as well. This is a plain `.js` file.'],
             ['When you build the app', 'Codegen checks the **spec** and the native code. It never looks at who calls the module.'],
-            ['When somebody taps the button', 'The notes are gone on the phone. The wrong value travels to native, and the trouble starts there.'],
+            ['When somebody taps the button', 'The notes are gone on the phone. On Android the call then throws an error. An iPhone may take the wrong value without a word, and that is harder to find.'],
           ],
         },
         {
@@ -494,6 +494,35 @@ export default function StepsToday() {
   if (!NativeSteps) return <Text>No step counter on this phone</Text>;
   return <Counter />;
 }`,
+        // Starts to listen only after the first number is here.
+        `import { useEffect, useState } from 'react';
+import { Text } from 'react-native';
+import NativeSteps from './NativeSteps';
+export default function StepsToday() {
+  const [text, setText] = useState(NativeSteps ? 'Loading' : 'No step counter on this phone');
+  useEffect(() => {
+    if (!NativeSteps) return;
+    let closed = false;
+    let listener;
+    const show = (total) => setText(total + ' steps');
+    async function start() {
+      try {
+        const total = await NativeSteps.count();
+        if (closed) return;
+        show(total);
+        listener = NativeSteps.onStep(show);
+      } catch {
+        setText('Could not count steps');
+      }
+    }
+    start();
+    return () => {
+      closed = true;
+      listener?.remove();
+    };
+  }, []);
+  return <Text>{text}</Text>;
+}`,
       ],
       wrong: [
         `import { useEffect, useState } from 'react';
@@ -618,6 +647,7 @@ function Preview() {
             name: 'Stops listening when the screen closes',
             run: async (t) => {
               await t.render();
+              await t.eval('steps.asks.forEach((ask) => ask.resolve(4200))');
               const open = await t.eval('steps.listeners.size');
               t.expect(open === 1, `While the screen is open there should be 1 listener. There are ${open}.`);
               await t.unmount();
@@ -698,6 +728,7 @@ function Preview() {
     },
     sources: [
       { title: 'React Native docs: Native Modules', url: 'https://reactnative.dev/docs/turbo-native-modules-introduction' },
+      { title: 'React Native docs: Swift in Native Modules', url: 'https://reactnative.dev/docs/the-new-architecture/turbo-modules-with-swift' },
       { title: 'React Native docs: Events in Native Modules', url: 'https://reactnative.dev/docs/the-new-architecture/native-modules-custom-events' },
       { title: 'React Native docs: Using Codegen', url: 'https://reactnative.dev/docs/the-new-architecture/using-codegen' },
       { title: 'React Native docs: Which types Codegen knows', url: 'https://reactnative.dev/docs/appendix' },

@@ -102,7 +102,8 @@ function Watch({ done }: WatchProps) {
 
 /* ---------- write ---------- */
 
-const words = (line: string) => line.trim().replace(/\s+/g, ' ');
+/** On Windows, `.\gradlew` is the same command. */
+const words = (line: string) => line.trim().replace(/\s+/g, ' ').replace(/^(\.\\gradlew(\.bat)?|gradlew\.bat)(?= )/, './gradlew');
 /** Says what is wrong with the start of the command, or null when it is fine. */
 const start = (line: string): string | null => {
   const text = words(line);
@@ -130,7 +131,7 @@ export const lesson: Lesson = {
       intro: 'This build is broken. Press **Build the app** and read the red line. Then try what many people do: **Clean**, and build again. Did it help? Now fix the version, and build **two times**.',
       View: Watch,
       takeaway: '**Clean only deletes finished work.** The mistake was still in the file, so the build failed again, and it took longer. After the fix, Gradle skipped everything that hadn’t changed: **UP-TO-DATE**.',
-      simulated: 'A model with example times. A real build has hundreds of tasks, and some run at the same time.',
+      simulated: 'A model with example times. A real build has hundreds of tasks, and some run at the same time. What Gradle prints is made up and shortened.',
     },
     codeStep({
       title: 'Here is the working code',
@@ -215,6 +216,7 @@ dependencies {
     {
       kind: 'guess',
       title: 'What is wrong with this build?',
+      intro: 'Say the answer in your head before you tap. The log in question 1 is made up and shortened, but it has the shape of a real one.',
       questions: [
         {
           ask: 'What is the reason this build failed?',
@@ -280,7 +282,8 @@ android {
 
 dependencies {
   implementation("com.facebook.react:react-android")
-  [[impl]]("androidx.work:work-runtime:[[version]]")
+  [[impl]](
+  "androidx.work:work-runtime:[[version]]")
 }`,
       gaps: {
         react: {
@@ -324,7 +327,7 @@ dependencies {
         {
           ask: 'List the **tasks** this project knows.',
           answer: './gradlew tasks',
-          alts: ['./gradlew tasks --all', './gradlew :app:tasks'],
+          alts: ['./gradlew tasks --all', './gradlew :app:tasks', '.\\gradlew tasks'],
           wrong: 'gradle tasks',
           check: (line) => start(line) ?? (runs(line, 'tasks') || 'The task has the most boring name there is: `tasks`.'),
         },
@@ -359,7 +362,7 @@ dependencies {
         },
       ],
       passed: 'Good. With these five you can build, upload and search for the reason a build fails.',
-      simulated: 'We read your commands, we don’t run them.',
+      simulated: 'We read your commands, we don’t run them. On Windows you type `.\\gradlew`, and that is fine here too.',
     },
     {
       kind: 'review',

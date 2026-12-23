@@ -84,7 +84,9 @@ function readLabel(text: string) {
   const outside = inside === null ? body : body.replace(inside, '');
   const empty = unwraps?.kind === 'if' ? outside : inside;
   const full = unwraps?.kind === 'if' ? inside : outside;
-  return { body, floor, unwraps, empty: empty ?? '', full: full ?? '' };
+  // Swift 5.9: when one if/else is the whole body, its two texts are the answer, without `return`.
+  const bare = unwraps?.kind === 'if' && !/\breturn\b/.test(body) && /^\s*if\b[\s\S]*\}\s*else\s*\{[\s\S]*\}\s*$/.test(body);
+  return { body, floor, unwraps, bare, empty: empty ?? '', full: full ?? '' };
 }
 
 export const lesson: Lesson = {
@@ -312,6 +314,18 @@ func label(for spot: String?, floor: Int) -> String {
   if let spot { return "Floor \\(floor), spot \\(spot)" }
   return "Not parked"
 }`,
+        `func label(for spot: String?, floor: Int) -> String {
+  if let spot {
+    "Floor \\(floor), spot \\(spot)"
+  } else {
+    "Not parked"
+  }
+}`,
+        `func label(for spot: String?, floor: Int) -> String {
+  guard let spot else { return "Not parked" }
+  let text = "Floor \\(floor), spot \\(spot)"
+  return text
+}`,
       ],
       wrong: [
         `func label(for spot: String?, floor: Int) -> String {
@@ -327,6 +341,10 @@ func label(for spot: String?, floor: Int) -> String {
   }
   return "Floor {floor}, spot {spot}"
 }`,
+        `func label(for spot: String?, floor: Int) -> String {
+  guard let spot else { "Not parked" }
+  return "Floor \\(floor), spot \\(spot)"
+}`,
       ],
       hints: [
         'Start with the empty box. `guard let spot else { ... }` runs its part when `spot` is `nil`.',
@@ -340,7 +358,7 @@ func label(for spot: String?, floor: Int) -> String {
           test: (text) => {
             const got = readLabel(text);
             if (!got) return 'Keep the first line: `func label(for spot: String?, floor: Int) -> String {`.';
-            if (/\w\s*!(?!=)/.test(got.body.replace(/"(?:[^"\\]|\\\([^)]*\)|\\.)*"/g, (s) => (/\w!\s*\)/.test(s) ? s : '""')))) return 'There is a `!`. With no spot, the app would close.';
+            if (/[\w)\]]!(?!=)/.test(got.body.replace(/"(?:[^"\\]|\\\([^)]*\)|\\.)*"/g, (s) => (/\w!\s*\)/.test(s) ? s : '""')))) return 'There is a `!`. With no spot, the app would close.';
             if (got.unwraps) return true;
             return /spot\s*[!=]=\s*nil/.test(got.body) ? 'You looked, but the box is still closed. The text would say `Optional("B7")`. Use `guard let spot else`.' : 'Use `guard let spot else { ... }` or `if let spot { ... }`.';
           },
@@ -350,7 +368,7 @@ func label(for spot: String?, floor: Int) -> String {
           test: (text) => {
             const got = readLabel(text);
             if (!got?.unwraps) return 'First open the box with `guard let` or `if let`.';
-            if (/"Not parked"/.test(got.empty)) return /return|^\s*"Not parked"\s*$/.test(got.empty) || 'Add `return` before the text.';
+            if (/"Not parked"/.test(got.empty)) return got.bare || /\breturn\b/.test(got.empty) || 'Add `return` before the text.';
             return /"Not parked"/.test(got.full) ? 'It says “Not parked” when there **is** a spot. Swap the two parts.' : 'When `spot` is `nil`, return exactly `"Not parked"`.';
           },
         },
@@ -360,7 +378,9 @@ func label(for spot: String?, floor: Int) -> String {
             const got = readLabel(text);
             if (!got?.unwraps) return 'First open the box with `guard let` or `if let`.';
             // Put real values in, then glue pieces that are joined with +.
-            const line = /return\s+([^\n;]+)/.exec(got.full.replace(/return\s+"Not parked"/, ''))?.[1] ?? '';
+            const given = (/\breturn\s+([^\n;]+)/.exec(got.full.replace(/return\s+"Not parked"/, ''))?.[1] ?? (got.bare ? got.full : '')).trim();
+            // `let text = "..."` first, and `return text` later, is fine too.
+            const line = /^\w+$/.test(given) ? (new RegExp(`\\b(?:let|var)\\s+${given}\\s*(?::\\s*String\\s*)?=\\s*([^\\n;]+)`).exec(got.full)?.[1] ?? given) : given;
             if (!line) return 'Return the text for a parked car.';
             const made = line
               .replace(/String\(\s*(\w+)\s*\)/g, '"\\($1)"')

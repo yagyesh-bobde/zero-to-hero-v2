@@ -188,7 +188,7 @@ export const lesson: Lesson = {
     ['Safe area', 'The part of the screen that nothing covers. No camera, no clock, no home bar.'],
     ['Inset', 'How much is covered on one side, as a number. For example `top: 59`.'],
     ['Hook', 'A function that starts with `use`. A component calls it to get something, here the insets.'],
-    ['SafeAreaProvider', 'Measures the phone once, at the top of your app, and hands the numbers down.'],
+    ['SafeAreaProvider', 'Sits once at the top of your app. It measures the phone, and hands the numbers down.'],
     ['Home bar', 'The thin line at the bottom of an iPhone without a home button.'],
   ],
   steps: [
@@ -318,11 +318,15 @@ export default function Story({ text }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: '#fef3c7' }}>
-      <View style={{ paddingTop: [[above]] }}>
+      <View
+        style={{ paddingTop: [[above]] }}
+      >
         <Text style={title}>The lost kite</Text>
       </View>
       <ScrollView
-        [[where]]={{ paddingBottom: Math.[[pick]](insets.bottom, 16) }}
+        [[where]]={{
+          paddingBottom: Math.[[pick]](insets.bottom, 16),
+        }}
       >
         <Text style={words}>{text}</Text>
       </ScrollView>

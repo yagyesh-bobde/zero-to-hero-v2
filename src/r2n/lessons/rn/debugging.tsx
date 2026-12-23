@@ -260,7 +260,7 @@ export const lesson: Lesson = {
       lang: 'log',
       code: `
 # 1. What the phone wrote
-FATAL EXCEPTION: mqt_native_modules
+FATAL EXCEPTION: mqt_v_native
 com.facebook.react.common.JavascriptException:
 Cannot read property 'room' of undefined, stack:
 p@1:132161
@@ -286,7 +286,7 @@ TypeError: Cannot read property 'room' of undefined
         ];
         if (build === 'Debug build') return read;
         return [
-          { at: 'FATAL EXCEPTION', say: 'This comes from Logcat, Android’s log. `FATAL EXCEPTION` means: this closed the app. Search for these words first.' },
+          { at: 'FATAL EXCEPTION', say: 'This comes from Logcat, Android’s log. `FATAL EXCEPTION` means: this closed the app. Search for these words first. `mqt_v_native` is only the name of the thread, the worker that was busy.' },
           { at: 'JavascriptException', say: 'An important word. The app closed because of an error in **your JS**. In a release build there is no red message. The app closes, like in a native crash.' },
           { at: 'p@1:132161', say: '`p` is a function whose name was made short. `1:132161` is a place in the packed code. Nobody can read that.' },
           { at: 'npx metro-symbolicate', say: 'A **source map** knows which place belongs to which file. This command uses it to translate. The map must come from exactly the same build.' },
@@ -323,7 +323,7 @@ npm run ios -- --mode="Release"`,
         },
         {
           ask: 'You find this in Logcat. Which side has the bug?',
-          code: `FATAL EXCEPTION: mqt_native_modules
+          code: `FATAL EXCEPTION: mqt_v_native
 com.facebook.react.common.JavascriptException:
 undefined is not a function, stack:`,
           lang: 'log',
@@ -706,7 +706,7 @@ function Preview() {
       'Look at the screen first. Red message: JS. App gone: native log. Dead buttons: JS is busy.',
       'React Native DevTools is for JS. Logcat and the Xcode console are for everything else.',
       'In a trace, read the message, then go down until you find the line in **your** code that made the mistake.',
-      'A release build has no LogBox and no DevTools. An error in JS closes the app.',
+      'A release build has no LogBox and no DevTools. An error in JS that nobody catches closes the app.',
       'Never leave a `catch` empty.',
     ],
     explain: {
@@ -722,6 +722,6 @@ function Preview() {
       { title: 'Android docs: Logcat', url: 'https://developer.android.com/studio/debug/logcat' },
       { title: 'Apple docs: Crash reports and device logs', url: 'https://developer.apple.com/documentation/xcode/diagnosing-issues-using-crash-reports-and-device-logs' },
     ],
-    versions: 'Checked with React Native 0.89. Older articles use Flipper or “Debug in Chrome”. React Native DevTools took their place. On Android, release builds make a source map by themselves. On iOS you have to switch it on.',
+    versions: 'Checked with React Native 0.89. Older articles use Flipper or “Debug in Chrome”. React Native DevTools took their place. On Android, release builds make a source map by themselves. On iOS you have to switch it on. The docs still show the old thread name `mqt_native_modules`. In 0.89 it is `mqt_v_native`.',
   },
 };

@@ -382,7 +382,10 @@ export default function Seats() {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: '[[way]]', justifyContent: '[[spread]]' },
+  top: {
+    flexDirection: '[[way]]',
+    justifyContent: '[[spread]]',
+  },
   seats: {
     flexDirection: 'row',
     flexWrap: '[[wrap]]',
@@ -468,7 +471,7 @@ function Preview() {
     {
       kind: 'write',
       title: 'Now write it yourself',
-      task: 'Build `LoanRow({ title, onReturn })` for a library. In **one row**, from left to right: a `Cover` (given to you, just write `<Cover />`), the title, and a `Pressable` with the word `Return` that calls `onReturn`. Put a `gap` of 12 between the parts, and centre them from top to bottom. A long title must **never** push the button off the screen.',
+      task: 'Build `LoanRow({ title, onReturn })` for a library. In **one row**, from left to right: a `Cover` (given to you, just write `<Cover />`), the title, and a `Pressable` with the word `Return` that calls `onReturn`. Put a `gap` of 12 between the parts, and centre them from top to bottom. The title takes **all the space that is left**, so the button sits at the right edge. A long title must **never** push the button off the screen.',
       file: 'LoanRow.jsx',
       starter: `import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -541,6 +544,17 @@ export default function LoanRow({ title, onReturn }) {
   );
 }
 const styles = StyleSheet.create({ row: { justifyContent: 'center', gap: 12 } });`,
+        `import { Pressable, StyleSheet, Text, View } from 'react-native';
+export default function LoanRow({ title, onReturn }) {
+  return (
+    <View style={styles.row}>
+      <Cover />
+      <Text style={{ flex: 1 }}>{title}</Text>
+      <Pressable onPress={onReturn()}><Text>Return</Text></Pressable>
+    </View>
+  );
+}
+const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', gap: 12 } });`,
       ],
       hints: [
         'The row needs three styles: `flexDirection: \'row\'`, `alignItems: \'center\'` and `gap: 12`.',
@@ -603,6 +617,7 @@ function Preview() {
             name: 'Tapping “Return” calls onReturn',
             run: async (t) => {
               await t.render('default', { title: 'Tea', onReturn: code('() => { taps.count += 1; }') });
+              t.expect((await t.eval('taps.count')) === 0, 'Nobody tapped yet, but `onReturn` was already called. Give the function to `onPress`, don’t call it: `onPress={onReturn}`.');
               await t.click('Return');
               const calls = Number(await t.eval('taps.count'));
               t.expect(calls === 1, `One tap on “Return” called \`onReturn\` ${calls} times. It should be once.`);

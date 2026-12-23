@@ -190,7 +190,7 @@ export default function SplitBill() {
           ],
         },
         {
-          ask: 'You type 5 in this one. What does the parent get?',
+          ask: '`Amount` is the text field from the last step. You type 5 in this one. What happens?',
           code: `<Amount
   value={amount}
   onChange={(text) => setAmount('9')}
@@ -360,6 +360,22 @@ export default Booking;`,
       wrong: [
         `import { useState } from 'react';
 function Stepper({ label, value, onChange }) {
+  return <p>{label}: {value} <button onClick={() => onChange(value + 1)}>Add {label}</button></p>;
+}
+export default function Booking() {
+  const [adults, setAdults] = useState(1);
+  const [kids, setKids] = useState(0);
+  return (
+    <div>
+      <Stepper label="Adults" value={adults} onChange={setAdults} />
+      <Stepper label="Kids" value={kids} onChange={setKids} />
+      <h2>People: {adults + kids}</h2>
+      <button onClick={() => setKids(0)}>Reset</button>
+    </div>
+  );
+}`,
+        `import { useState } from 'react';
+function Stepper({ label, value, onChange }) {
   const [count, setCount] = useState(value);
   return <p>{label}: {count} <button onClick={() => { setCount(count + 1); onChange(count + 1); }}>Add {label}</button></p>;
 }
@@ -428,9 +444,10 @@ export default function Booking() {
             run: async (t) => {
               await t.render();
               await t.click('Add Kids');
+              await t.click('Add Adults');
               await t.click('Reset');
               const text = await t.text();
-              t.expect(text.includes('Kids: 0') && text.includes('People: 1'), `After Reset the screen says “${text}”. We looked for “Kids: 0” and “People: 1”. A stepper with its own copy doesn’t hear about the reset.`);
+              t.expect(text.includes('Adults: 1') && text.includes('Kids: 0') && text.includes('People: 1'), `We added a kid and an adult, then tapped Reset. The screen says “${text}”. We looked for “Adults: 1”, “Kids: 0” and “People: 1”. A stepper with its own copy doesn’t hear about the reset.`);
             },
           },
         ],

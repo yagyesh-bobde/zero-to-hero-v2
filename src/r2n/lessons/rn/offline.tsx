@@ -206,7 +206,7 @@ AppState.addEventListener('change', (state) => {
           options: [
             ['`false`, because nothing loads', '`isConnected` is about the network next to you. The phone is on the wifi, so it says yes.'],
             ['`true`, but your calls still fail', 'You are connected to the wifi, not to your server. Only a real answer from your server proves that it works.'],
-            ['It throws an error', 'NetInfo just reports what it knows. It doesn’t throw here.'],
+            ['It throws an error', 'NetInfo only reports what it knows. It doesn’t throw here.'],
           ],
         },
         {
@@ -439,6 +439,24 @@ export function flush() {
   running ??= sendAll().finally(() => { running = null; });
   return running;
 }`,
+        `let queue = [];
+let busy = false;
+export function add(text) { queue = [...queue, { id: newId(), text }]; }
+export async function flush() {
+  if (busy || queue.length === 0) return;
+  busy = true;
+  let sent = false;
+  try {
+    const [first] = queue;
+    await post(first);
+    queue = queue.filter((one) => one.id !== first.id);
+    sent = true;
+  } catch (error) {
+    console.log('Later', error);
+  }
+  busy = false;
+  if (sent) await flush();
+}`,
       ],
       wrong: [
         `const queue = [];
@@ -529,7 +547,10 @@ function Preview() {
               const names = got.map((one) => one.text).join(', ');
               t.expect(names === 'Milk, Eggs, Rice', `You added Milk, Eggs, Rice. The server got “${names}”.`);
               t.expect(got.every((one) => one.id) && new Set(got.map((one) => one.id)).size === 3, 'Every change needs its own `id` from `newId()`.');
-              t.expect((await t.eval('queue.length')) === 0, 'All three were sent, but the queue isn’t empty. They would be sent again.');
+              await t.eval('start()');
+              await t.advance(1000);
+              const again = Number(await t.eval('server.got.length'));
+              t.expect(again === 3, 'All three were sent, but the next `flush` sent something again. Take a change out of the queue after its answer.');
             },
           },
           {
@@ -539,12 +560,10 @@ function Preview() {
               await t.advance(1000);
               const probe = (await t.eval('probe')) as { error: string | null };
               t.expect(!probe.error, `\`flush\` threw “${probe.error}”. Catch the error inside.`);
-              const left = Number(await t.eval('queue.length'));
-              t.expect(left === 2, `There was no signal, so both changes must wait. Only ${left} of 2 ${left === 1 ? 'is' : 'are'} still in the queue.`);
               await t.eval("(server.signal = 'good', start())");
               await t.advance(1000);
               const names = await t.eval("server.list.map((one) => one.text).join(', ')");
-              t.expect(names === 'Milk, Eggs', `The signal is back and \`flush\` ran again. The server has “${String(names) || 'nothing'}”.`);
+              t.expect(names === 'Milk, Eggs', `There was no signal, so Milk and Eggs had to wait. Now the signal is back and \`flush\` ran again. The server has “${String(names) || 'nothing'}”.`);
             },
           },
           {
@@ -567,7 +586,10 @@ function Preview() {
               await t.advance(1000);
               const got = Number(await t.eval('server.got.length'));
               t.expect(got === 0, 'Milk failed, but Eggs was sent anyway. Now the order is wrong. Stop at the first problem.');
-              t.expect((await t.eval('queue.length')) === 2, 'Milk failed, so both changes should still wait in the queue.');
+              await t.eval('start()');
+              await t.advance(1000);
+              const names = await t.eval("server.list.map((one) => one.text).join(', ')");
+              t.expect(names === 'Milk, Eggs', `Milk failed, so both had to wait. After the next \`flush\` the server has “${String(names) || 'nothing'}”. It should be “Milk, Eggs”.`);
             },
           },
           {

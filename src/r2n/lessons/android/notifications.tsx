@@ -293,6 +293,7 @@ fun showParcel(context: Context, id: Int) {
         },
         speed: {
           answer: 'high',
+          alts: ['HIGH'],
           hint: 'A sleeping phone may hold back `normal` messages. Which word means “wake the phone”?',
           say: (v) => (v === 'normal' ? 'A `normal` message may wait until the phone wakes up. The table could be gone by then.' : /^(urgent|max)$/i.test(v) ? 'FCM knows only two words here: `normal` and the opposite of low.' : undefined),
         },

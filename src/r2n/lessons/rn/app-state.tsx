@@ -95,14 +95,14 @@ function Watch({ done }: WatchProps) {
 
 /* ---------- stand-ins ---------- */
 
-// Like on a phone: a timer doesn't fire while the app is not active.
+// Like on a phone: a timer doesn't fire while the app is in the background.
 const SLEEPY_TIMERS = `
 import * as RN from 'react-native';
 function setInterval(fn, ms) {
   const timer = {};
   const loop = () => {
     timer.id = setTimeout(() => {
-      if (RN.AppState.currentState === 'active') fn();
+      if (RN.AppState.currentState !== 'background') fn();
       loop();
     }, ms);
   };
@@ -396,7 +396,7 @@ function Preview() {
         ],
       },
       passed: 'It looks at the clock instead of counting. Press “Leave the app for 5 seconds” and watch the number jump.',
-      simulated: 'A browser tab can’t really go to the background here. We stop `setInterval` while the app state isn’t `active`, like a phone does.',
+      simulated: 'A browser tab can’t really go to the background here. We stop `setInterval` while the app state is `background`, like a phone does.',
     },
     {
       kind: 'write',

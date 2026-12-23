@@ -91,6 +91,7 @@ function read(text: string) {
   const xml = parseXml(text);
   if (!xml.ok) return { ok: false as const, message: xml.message };
   const { root } = xml;
+  if (!root.attrs['xmlns:android']) return { ok: false as const, message: 'Keep `xmlns:android="..."` in the first tag. Without it, Android doesn’t know what `android:` means.' };
   const app = root.children.find((node) => node.tag === 'application');
   const activity = app?.children.find((node) => node.tag === 'activity' && short(node.attrs[NAME]) === 'MainActivity');
   const has = (filter: XmlNode, tag: string, name: string) => filter.children.some((node) => node.tag === tag && node.attrs[NAME] === name);
@@ -120,7 +121,7 @@ export const lesson: Lesson = {
       intro: 'The manifest is a form that you hand to Android. Remove **one line at a time** and look at the phone. Try all three.',
       View: Watch,
       takeaway: 'Android trusts the manifest, not your code. No line for the internet means no internet. No `LAUNCHER` means no icon. And a screen with an intent filter must say whether others may open it.',
-      simulated: 'This is a model, and the manifest is shortened. A real app shows its own error text. `exported` must be written for apps that target Android 12 or higher.',
+      simulated: 'This is a model, and the manifest is shortened. A real app shows its own error text. `exported` must be written for apps that target Android 12 or higher. New build tools check it too, so usually the build stops first.',
     },
     codeStep({
       title: 'Here is the working file',
@@ -237,8 +238,10 @@ export const lesson: Lesson = {
       android:name=".MainActivity"
       android:[[door]]="true">
       <intent-filter>
-        <action android:name="android.intent.action.[[action]]" />
-        <category android:name="android.intent.category.[[icon]]" />
+        <action android:name=
+          "android.intent.action.[[action]]" />
+        <category android:name=
+          "android.intent.category.[[icon]]" />
       </intent-filter>
     </activity>
   </application>

@@ -251,7 +251,11 @@ export default function Trip() {
       <p>{trip.km} km, {trip.paid ? 'paid' : 'not paid'}</p>
       <button onClick={() => dispatch({ type: 'drove', km: 5 })}>Drive 5</button>
       <button onClick={() => dispatch({ type: 'drove', km: 20 })}>Drive 20</button>
-      <button onClick={() => [[send]]({ type: 'paid' })}>Pay</button>
+      <button
+        onClick={() => [[send]]({ type: 'paid' })}
+      >
+        Pay
+      </button>
     </div>
   );
 }`,
@@ -390,6 +394,28 @@ const START = { minutes: 5, status: 'idle' };
 function reducer(timer, action) {
   switch (action.type) {
     case 'added': return { ...timer, minutes: timer.minutes + action.minutes };
+    case 'started': timer.status = 'running'; return { ...timer };
+    case 'reset': return { minutes: 5, status: 'idle' };
+    default: throw new Error('Unknown');
+  }
+}
+export default function KitchenTimer() {
+  const [timer, dispatch] = useReducer(reducer, START);
+  return (
+    <div>
+      <p>{timer.minutes} min, {timer.status}</p>
+      <button onClick={() => dispatch({ type: 'added', minutes: 1 })}>+1</button>
+      <button onClick={() => dispatch({ type: 'added', minutes: 10 })}>+10</button>
+      <button onClick={() => dispatch({ type: 'started' })}>Start</button>
+      <button onClick={() => dispatch({ type: 'reset' })}>Reset</button>
+    </div>
+  );
+}`,
+        `import { useReducer } from 'react';
+const START = { minutes: 5, status: 'idle' };
+function reducer(timer, action) {
+  switch (action.type) {
+    case 'added': return { ...timer, minutes: timer.minutes + action.minutes };
     case 'started': return { status: 'running' };
     case 'reset': return START;
     default: throw new Error('Unknown');
@@ -476,8 +502,8 @@ export default function KitchenTimer() {
           {
             name: 'It leaves the old state alone',
             run: async (t) => {
-              const old = await t.eval("(() => { const old = { minutes: 5, status: 'idle' }; reducer(old, { type: 'added', minutes: 1 }); return old.minutes; })()");
-              t.expect(old === 5, 'Your reducer changed the old state object. Give back a new object, or React won’t notice the change.');
+              const old = await t.eval("['added', 'started', 'reset'].map((type) => { const old = { minutes: 7, status: 'paused' }; reducer(old, { type, minutes: 1 }); return old.minutes + ' ' + old.status; }).join()");
+              t.expect(old === '7 paused,7 paused,7 paused', 'Your reducer changed the old state object. Give back a new object, or React won’t notice the change.');
             },
           },
           {

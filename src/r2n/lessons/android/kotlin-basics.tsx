@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Choice, CodeLines, Item, Note, Panel, Phone, Rich, Side, Sides, SystemDialog, Toggle } from '../../kit';
-import { noComments, squash } from '../../kit/text';
+import { balanced, noComments, squash } from '../../kit/text';
 import { choice, codeStep, toggle, type Lesson, type LineTask, type WatchProps } from '../../types';
 
 const WAYS = ['.', '?.', '?: ""', '!!'] as const;
@@ -28,7 +28,7 @@ function Watch({ done }: WatchProps) {
     build: '**The app is never built.** Kotlin sees the `?` in `String?` and says: this can be null, so a plain dot is not allowed.',
     name: 'There is a nickname, so this works. Now try somebody **without** one.',
     null: '**No crash.** `?.` gives up quietly, so `text` is null. The screen has nothing to show.',
-    crash: '**The app crashes.** `!!` is a promise: “trust me, this is never null”. The promise was wrong.',
+    crash: '**The app crashes.** `!!` is a promise: “trust me, this is never null”. The promise was wrong. In the log it is called `NullPointerException`.',
     guest: '**No crash, and something to show.** `?:` means “or else use this”.',
   };
   return (
@@ -38,7 +38,7 @@ function Watch({ done }: WatchProps) {
           <Toggle label="This player has a nickname" checked={hasName} onChange={(next) => move(next, way)} />
           <Choice label="How the code reads it" options={WAYS} value={way} onChange={(next) => move(hasName, next)} />
         </Panel>
-        <CodeLines file="Kotlin" lang="kotlin" numbers={false} code={`val nickname: String? = ${hasName ? '"Rocket"' : 'null'}\n${CODE[way].kotlin}`} />
+        <CodeLines file="Kotlin" lang="kotlin" numbers={false} code={`// this time, nickname is ${hasName ? '"Rocket"' : 'null'}\nfun show(nickname: String?) {\n  ${CODE[way].kotlin}\n}`} />
         <CodeLines file="The same idea in JS" lang="js" numbers={false} code={CODE[way].js} />
       </Side>
       <Side label="The app">
@@ -67,18 +67,18 @@ function Watch({ done }: WatchProps) {
 }
 
 const tidy = (line: string) => squash(noComments(line)).replace(/;$/, '');
-const usesJs = (line: string) => (/\b(const|let)\b/.test(line) ? 'That is JavaScript. Kotlin uses `val` for “never changes” and `var` for “can change”.' : null);
+const usesJs = (line: string) => (/\blet\b|\bconst\b(?!\s+val\b)/.test(line) ? 'That is JavaScript. Kotlin uses `val` for “never changes” and `var` for “can change”.' : null);
 const LINES: LineTask[] = [
   {
     ask: 'JS says `const city = \'Rome\'`. Say the same in Kotlin.',
     answer: 'val city = "Rome"',
-    alts: ['val city: String = "Rome";'],
+    alts: ['val city: String = "Rome";', 'const val city = "Rome"'],
     wrong: 'var city = "Rome"',
     check: (line) => {
       if (usesJs(line)) return usesJs(line)!;
       if (/'/.test(line)) return 'Kotlin text needs double quotes. Single quotes are for one letter.';
       if (/^\s*var\b/.test(line)) return '`var` can change later, like `let`. Which word is like `const`?';
-      return /^val city(:String)?="Rome"$/.test(tidy(line)) || 'Start with `val city =` and put Rome in double quotes.';
+      return /^(const )?val city(:String)?="Rome"$/.test(tidy(line)) || 'Start with `val city =` and put Rome in double quotes.';
     },
   },
   {
@@ -95,15 +95,16 @@ const LINES: LineTask[] = [
   {
     ask: 'Write a function `double`. It takes a whole number called `n`, and gives back a whole number that is two times bigger.',
     answer: 'fun double(n: Int): Int = n * 2',
-    alts: ['fun double(n: Int): Int { return 2 * n }', 'fun double(n: Int) = n + n'],
+    alts: ['fun double(n: Int): Int { return 2 * n }', 'fun double(n: Int) = n + n', 'fun double(n: Int): Int { return (n * 2) }'],
     wrong: 'fun double(n): Int = n * 2',
     check: (line) => {
       const text = tidy(line);
       if (/^function\b/.test(text)) return 'Kotlin says it shorter: `fun`.';
       if (!/^fun double\(/.test(text)) return 'Start with `fun double(`.';
+      if (/^fun double\(\w+:Int\)/.test(text) && !/^fun double\(n:/.test(text)) return 'The number should be called `n`.';
       if (!/^fun double\(n:Int\)/.test(text)) return 'Every parameter needs a type after a `:`. A whole number is `Int`.';
       if (/^fun double\(n:Int\)\{return/.test(text)) return 'With `{ return ... }` you must also say what comes back: `: Int` before the `{`.';
-      return /^fun double\(n:Int\)(:Int)?=(n\*2|2\*n|n\+n)$|^fun double\(n:Int\):Int\{return ?(n\*2|2\*n|n\+n);?\}$/.test(text) || 'After `(n: Int)` write `: Int = ` and then the sum.';
+      return /^fun double\(n:Int\)(:Int)?=\(?(n\*2|2\*n|n\+n)\)?$|^fun double\(n:Int\):Int\{return ?\(?(n\*2|2\*n|n\+n)\)?;?\}$/.test(text) || 'After `(n: Int)` write `: Int = ` and then the calculation.';
     },
   },
   {
@@ -120,23 +121,24 @@ const LINES: LineTask[] = [
   {
     ask: '`nick` can be null. Put it in a `val` called `shown`. When it is null, use `"Guest"`.',
     answer: 'val shown = nick ?: "Guest"',
-    alts: ['val shown: String = nick ?: "Guest"', 'val shown = if (nick != null) nick else "Guest"', 'val shown = if (nick == null) "Guest" else nick'],
+    alts: ['val shown: String = nick ?: "Guest"', 'val shown = if (nick != null) nick else "Guest"', 'val shown = if (nick == null) "Guest" else nick', 'val shown = if (nick != null) { nick } else { "Guest" }'],
     wrong: 'val shown = nick ?? "Guest"',
     check: (line) => {
       const text = tidy(line);
       if (/\?\?/.test(line) || /\|\|/.test(line)) return 'That is how JS says it. In Kotlin, “or else” is written `?:`.';
       if (!/^val shown(:String)?=/.test(text)) return 'Start with `val shown =`.';
-      return /^val shown(:String)?=(nick\?:"Guest"|if\(nick!=null\) ?nick else ?"Guest"|if\(nick==null\) ?"Guest" ?else nick)$/.test(text) || 'Write `nick`, then “or else”, then `"Guest"`.';
+      return /^val shown(:String)?=(nick\?:"Guest"|if\(nick!=null\) ?nick else ?"Guest"|if\(nick==null\) ?"Guest" ?else nick|if\(nick!=null\)\{nick\}else\{"Guest"\}|if\(nick==null\)\{"Guest"\}else\{nick\})$/.test(text) || 'Write `nick`, then “or else”, then `"Guest"`.';
     },
   },
   {
     ask: '`names` is a list. Print each one with `println`. Use `forEach` and a lambda.',
     answer: 'names.forEach { println(it) }',
-    alts: ['names.forEach { name -> println(name) }', 'names.forEach({ n: String -> println(n) })'],
+    alts: ['names.forEach { name -> println(name) }', 'names.forEach({ n: String -> println(n) })', 'names.forEach() { println(it) }', 'names.forEach { println("$it") }'],
     wrong: 'names.forEach((name) => println(name))',
     check: (line) => {
       if (/=>/.test(line)) return 'Kotlin puts the whole lambda in `{ }`, and its arrow is `->`.';
-      const m = /^names\.forEach\(?\{(?:(\w+)(?::String)?->)?println\((\w+)\)\}\)?$/.exec(tidy(line));
+      const m = /^names\.forEach(?:\(\))?\(?\{(?:(\w+)(?::String)?->)?println\((?:"\$\{?)?(\w+)(?:\}?")?\);?\}\)?$/.exec(tidy(line));
+      if (!balanced(line)) return 'A `{` or `(` has no partner.';
       if (!m) return 'It looks like this: `names.forEach { ... }`, with `println(...)` inside the braces.';
       const given = m[1] ?? 'it';
       return m[2] === given || (m[1] ? `The lambda calls it \`${m[1]}\`, but you print \`${m[2]}\`.` : 'When you give no name, the value is called `it`.');
@@ -168,7 +170,10 @@ export const lesson: Lesson = {
       file: 'Receipt.kt',
       lang: 'kotlin',
       code: `
-class Ticket(val zone: Int, val name: String?)
+class Ticket(
+  val zone: Int,
+  val name: String?,
+)
 
 fun price(zone: Int): Int = when (zone) {
   1 -> 3
@@ -190,7 +195,7 @@ fun receipt(tickets: List<Ticket>): String {
         const buyer = named ? 'Mia' : 'Guest';
         const pass = zone === '5' ? 'else -> 8' : `${zone} -> ${cost}`;
         return [
-          { at: 'class Ticket', say: '`class Ticket(...)` describes a ticket. It keeps a zone and a name. The `?` says that the name may be missing. In Kotlin you make one **without** `new`.', vars: { ticket: `Ticket(${zone}, ${named ? '"Mia"' : 'null'})` } },
+          { at: ['class Ticket', 'val zone', 'val name'], say: '`class Ticket(...)` describes a ticket. It keeps a zone and a name. The `?` says that the name may be missing. In Kotlin you make one **without** `new`.', vars: { ticket: `Ticket(${zone}, ${named ? '"Mia"' : 'null'})` } },
           { at: 'fun receipt', say: '`fun` is a function. After each name comes a `:` and the type. The last `: String` says what comes back.', vars: { tickets: '1 ticket' } },
           { at: 'var total', say: '`var` can change later, like `let`. We didn’t write a type. Kotlin sees the 0 and knows it is an `Int`.', vars: { total: '0' } },
           { at: 'tickets.forEach', say: 'The `{ ticket -> ... }` part is a **lambda**, a small function. It runs once for each ticket. The braces are the function.', vars: { total: '0', 'ticket.zone': zone } },
@@ -294,7 +299,8 @@ lives = lives - 1`,
 class Visitor(val name: String, val coach: Coach?)
 
 fun welcome(visitor: Visitor): String {
-  [[keep]] coach = visitor.coach[[dot]]name [[orelse]] "nobody yet"
+  [[keep]] coach =
+    visitor.coach[[dot]]name [[orelse]] "nobody yet"
   return "Hi \${visitor.name}, your coach is $coach"
 }
 
@@ -361,7 +367,8 @@ fun greetAll(visitors: List<Visitor>) {
     override fun onCreate(savedInstanceState: Bundle?) {
       super.onCreate(savedInstanceState)
 +     // The widget puts the song ID in the start message.
-+     val id = intent.getStringExtra("songId")!!
++     val id = intent
++       .getStringExtra("songId")!!
 +     songId = id.trim()
 +     Log.d("Widget", "Opening song $id")
     }
@@ -371,6 +378,7 @@ fun greetAll(visitors: List<Visitor>) {
         why: '`getStringExtra` gives back `null` when there is no song ID. The `!!` turns that into a crash.',
         miss: 'That line can’t crash by itself. Look for a promise that is not always true.',
         missAt: {
+          'val id = intent': 'Very close. This is one instruction on two lines. Which half can crash?',
           'songId: String? = null': 'This is honest code: it says that there may be no song. Where does somebody pretend there always is one?',
           'songId = id.trim()': 'A plain dot is fine if `id` is never null. Who promised that?',
         },

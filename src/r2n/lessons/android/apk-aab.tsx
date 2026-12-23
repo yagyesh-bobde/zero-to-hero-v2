@@ -77,7 +77,7 @@ function Watch({ done }: WatchProps) {
 /* ---------- write ---------- */
 
 const words = (line: string) => line.trim().replace(/\s+/g, ' ');
-const flag = (line: string, name: string, value: string) => new RegExp(` --${name}[= ]["']?(\\./)?${value}["']?( |$)`).test(`${words(line)} `);
+const flag = (line: string, name: string, value: string) => new RegExp(` --${name}[= ]["']?(\\S*/)?${value}["']?( |$)`).test(`${words(line)} `);
 const tool = (line: string, name: string): string | null =>
   /^(bundletool|java -jar \S*bundletool\S*\.jar) /.test(words(line)) ? (new RegExp(` ${name}( |$)`).test(words(line)) ? null : `After \`bundletool\` comes what it should do: \`${name}\`.`) : 'Start with `bundletool`.';
 
@@ -188,7 +188,7 @@ zipalign -c -P 16 -v 4 app-release.apk`,
           right: 1,
           options: [
             ['The AAB forgot the class when it was split', 'All Kotlin and Java code goes to every phone. Splitting doesn’t remove classes.'],
-            ['R8 removed or renamed it, because no code seems to use it', 'R8 can’t see a name inside a text. Tell it with a keep rule in `proguard-rules.pro`.'],
+            ['R8 removed or renamed it, because no code seems to use it', 'R8 can’t see a name inside a text. Tell it with a keep rule in `proguard-rules.pro`. A keep rule says: don’t touch this class.'],
             ['Release builds don’t support libraries', 'They do. Most libraries even bring their own keep rules.'],
           ],
         },
@@ -225,13 +225,13 @@ android {
       gaps: {
         minify: {
           answer: 'minifyEnabled',
-          alts: ['isMinifyEnabled'],
+          alts: ['minifyEnabled ='],
           hint: 'To “minify” is to make smaller. The setting says: minify is **Enabled**.',
           say: (v) => (v === 'minify' ? 'Almost. Add the word `Enabled`.' : /^(r8|proguard)/i.test(v) ? 'R8 is the tool. The setting has another name, about making things small.' : undefined),
         },
         shrink: {
           answer: 'shrinkResources',
-          alts: ['isShrinkResources'],
+          alts: ['shrinkResources ='],
           hint: 'To “shrink” is to make smaller. What do you shrink here? The **Resources**.',
           say: (v) => (v === 'shrinkEnabled' ? 'It says what to shrink: the resources.' : undefined),
         },
@@ -296,7 +296,7 @@ android {
             if (!/^(\S*\/)?zipalign /.test(text)) return 'Start with `zipalign`.';
             if (!/ -c( |$)/.test(text)) return 'Add `-c`, for check. Without it, zipalign wants to write a new file.';
             if (!/ -P 16( |$)/.test(text)) return 'This checks only the old rule. Add `-P 16`, with a capital P.';
-            return / 4 (\.\/)?app-release\.apk$/.test(text) || 'End with `4 app-release.apk`.';
+            return / 4 ["']?(\S*\/)?app-release\.apk["']?$/.test(text) || 'End with `4 app-release.apk`.';
           },
         },
       ],
@@ -324,7 +324,7 @@ android {
 + org.gradle.caching=true`,
       bug: {
         line: 'reactNativeArchitectures=arm64-v8a',
-        why: 'The other ABIs are gone from the **release** too. Phones with a 32-bit chip can’t get this version. And nobody else wins: Google Play already sent each phone only its own part.',
+        why: 'The other ABIs are gone from the **release** too. Phones with a 32-bit chip can’t get this version. And nobody else wins: Google Play already sent each phone only its own part. (The sizes in this PR are example numbers.)',
         miss: 'That line is fine. Which line decides **for which chips** the app is built?',
         missAt: {
           'org.gradle.caching': 'This lets Gradle reuse finished work from earlier builds. It is a good way to save time.',

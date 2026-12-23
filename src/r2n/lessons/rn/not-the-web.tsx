@@ -20,8 +20,8 @@ const STAGES = [
 <View style={{ color: 'green' }}>
   Open until 18:00
 </View>`,
-    error: 'Text strings must be rendered within a <Text> component.',
-    note: 'The box is right now. But a `View` can’t draw words.',
+    toast: 'Text strings must be rendered within a <Text> component.',
+    note: 'The box is right now. But a `View` can’t draw words. They are missing, and an error pops up at the bottom.',
   },
   {
     fix: 'Move the colour to Text',
@@ -71,12 +71,16 @@ function Watch({ done }: WatchProps) {
           <span className="text-good">Open until 18:00</span>
         </Panel>
       </Side>
-      <Side label="The same code on a phone" tone={last ? 'good' : stage.error ? 'bad' : 'warn'}>
+      <Side label="The same code on a phone" tone={last ? 'good' : stage.error || stage.toast ? 'bad' : 'warn'}>
         <Phone title={stage.error ? undefined : 'Library'} label="Library app" height={230}>
           {stage.error ? (
             <div role="alert" className="grid flex-1 content-center gap-2 rounded-xl border border-bad-line bg-bad-bg p-3 text-bad">
               <strong>Error</strong>
               <span data-verbatim className="text-[13px] leading-snug [overflow-wrap:anywhere]">{stage.error}</span>
+            </div>
+          ) : stage.toast ? (
+            <div role="alert" className="mt-auto rounded-xl border border-bad-line bg-bad-bg px-3 py-2 text-bad">
+              <span data-verbatim className="text-[13px] leading-snug">{stage.toast}</span>
             </div>
           ) : (
             <span className={last ? 'text-[15px] font-medium text-good' : 'text-[15px] font-medium'}>Open until 18:00</span>
@@ -106,6 +110,20 @@ function BusPicture({ values, index }: CodeViewProps<{ phone: PhoneName }>) {
     </Phone>
   );
 }
+
+/** The check before the Android one sets the flag, so the learner's file loads on Android from its first line. */
+const START_OS = `
+if (globalThis.r2nAndroidNext) phone.setOS('android');
+globalThis.r2nAndroidNext = false;`;
+
+/** The browser turns 20 into '20px' itself, so we look at the styles as the learner wrote them. */
+const USES_PX = `[...document.querySelectorAll('#app *')].some((el) => {
+  for (let node = el[Object.keys(el).find((key) => key.startsWith('__reactFiber'))]; node; node = node.return) {
+    const style = typeof node.type === 'string' ? null : node.memoizedProps?.style;
+    if (style && /"-?[\\d.]+px"/.test(JSON.stringify(style))) return true;
+  }
+  return false;
+})`;
 
 export const lesson: Lesson = {
   id: 'not-the-web',
@@ -242,11 +260,17 @@ const alert = { color: 'red' };
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
 export default function BookCard() {
-  const word = Platform.OS === '[[os]]' ? 'Send' : 'Share';
+  const word =
+    Platform.OS === '[[os]]' ? 'Send' : 'Share';
   return (
     <View style={styles.card}>
       <Text style={styles.title}>The Deep Sea</Text>
-      <Text style={[styles.title, [[last]]]}>Due today</Text>
+      <Text style={[
+        styles.title,
+        [[last]],
+      ]}>
+        Due today
+      </Text>
       <Text>{word}</Text>
     </View>
   );
@@ -335,7 +359,7 @@ function Preview() {
     {
       kind: 'write',
       title: 'Now write it yourself',
-      task: 'Build `ParkingCard`. It is a box with `padding: 20` and two lines of text. The first line says `Spot B12`. The second says `Paid until 18:30`, and **only that line** is `green`. Add a third line that says `Swipe to go back` on iOS and `Press back to leave` on Android.',
+      task: 'Build `ParkingCard`. It is a box with `padding: 20` and two lines of text. The first line says `Spot B12`. The second says `Paid until 18:30`, and **only that line** is `green`. Add a third line that says `Swipe to go back` on iOS and `Press back to leave` on Android. (Our preview switches phones without a restart. Read `Platform.OS` inside the component to see it change there.)',
       file: 'ParkingCard.jsx',
       starter: `import { Platform, StyleSheet, Text, View } from 'react-native';
 
@@ -367,6 +391,18 @@ const styles = StyleSheet.create({
 });
 `,
       alts: [
+        `import { Platform, StyleSheet, Text, View } from 'react-native';
+const lastLine = Platform.select({ ios: 'Swipe to go back', default: 'Press back to leave' });
+export default function ParkingCard() {
+  return (
+    <View style={styles.card}>
+      <Text>Spot B12</Text>
+      <Text style={styles.paid}>Paid until 18:30</Text>
+      <Text>{lastLine}</Text>
+    </View>
+  );
+}
+const styles = StyleSheet.create({ card: { padding: 20 }, paid: { color: 'green' } });`,
         `import { Platform, Text, View } from 'react-native';
 
 const ParkingCard = () => (
@@ -395,6 +431,16 @@ export default function ParkingCard() {
   );
 }
 const styles = StyleSheet.create({ card: { padding: 20, color: 'green' } });`,
+        `import { Platform, Text, View } from 'react-native';
+export default function ParkingCard() {
+  return (
+    <View style={{ padding: '20px' }}>
+      <Text>Spot B12</Text>
+      <Text style={{ color: 'green' }}>Paid until 18:30</Text>
+      <Text>{Platform.OS === 'ios' ? 'Swipe to go back' : 'Press back to leave'}</Text>
+    </View>
+  );
+}`,
         `import { Platform, View } from 'react-native';
 export default function ParkingCard() {
   return (
@@ -422,6 +468,7 @@ export default function ParkingCard() {
       ],
       run: {
         env: 'rn',
+        support: START_OS,
         preview: `
 import { View, Text } from 'react-native';
 function Preview() {
@@ -464,8 +511,9 @@ function Preview() {
               await t.render();
               const text = await t.text();
               for (const line of ['Spot B12', 'Paid until 18:30']) t.expect(text.includes(line), `We can’t find “${line}” on the card.`);
-              const padded = await t.eval("[...document.querySelectorAll('#app *')].some((el) => el.textContent.includes('Spot B12') && ['top', 'left'].every((side) => getComputedStyle(el).getPropertyValue('padding-' + side) === '20px'))");
+              const padded = await t.eval("[...document.querySelectorAll('#app *')].some((el) => ['Spot B12', 'Paid until 18:30'].every((line) => el.textContent.includes(line)) && ['top', 'left'].every((side) => getComputedStyle(el).getPropertyValue('padding-' + side) === '20px'))");
               t.expect(padded, 'The box around the lines needs `padding: 20`.');
+              t.expect(!(await t.eval(USES_PX)), 'There is a `px` in your styles. A browser knows it, but a phone ignores that style. Write a plain number: `padding: 20`.');
             },
           },
           {
@@ -475,16 +523,21 @@ function Preview() {
               const isGreen = (colour: string) => colour === 'green' || colour === 'rgb(0, 128, 0)';
               t.expect(isGreen(await t.style('Paid until 18:30', 'color')), '“Paid until 18:30” isn’t green. The colour must be on that `Text` itself. A `View` doesn’t pass it down.');
               t.expect(!isGreen(await t.style('Spot B12', 'color')), '“Spot B12” is green too. Only the second line should be.');
+              t.expect(!isGreen(await t.style('Swipe to go back', 'color')), 'The last line is green too. Only the second line should be.');
             },
           },
           {
-            name: 'The last line fits the phone',
+            name: 'On iOS the last line is “Swipe to go back”',
             run: async (t) => {
+              await t.eval('(globalThis.r2nAndroidNext = true, 0)');
               await t.render();
               const onIOS = await t.text();
               t.expect(onIOS.includes('Swipe to go back') && !onIOS.includes('Press back'), 'On iOS the last line should be “Swipe to go back”, and nothing else.');
-              await t.eval("phone.setOS('android')");
-              await t.unmount();
+            },
+          },
+          {
+            name: 'On Android it is “Press back to leave”',
+            run: async (t) => {
               await t.render();
               const onAndroid = await t.text();
               t.expect(onAndroid.includes('Press back to leave') && !onAndroid.includes('Swipe'), `On Android the card says “${onAndroid}”. The last line should be “Press back to leave”.`);

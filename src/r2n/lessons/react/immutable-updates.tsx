@@ -311,11 +311,13 @@ export default function Order() {
           {
             name: 'The pizza and the city are still there',
             run: async (t) => {
+              // Another order than in the preview, so typing “Oslo” by hand isn't enough.
+              await t.eval("Object.assign(firstOrder, { pizza: 'Olive', address: { street: 'Oak 1', city: 'Rome' } })");
               await t.render();
               await t.click('I moved');
               const text = await t.text();
-              t.expect(text.includes('Mushroom'), 'The pizza is gone. Copy the rest of the order too.');
-              t.expect(text.includes('Elm 9, Oslo'), 'The street changed, but the city “Oslo” is gone. Copy the rest of the address too.');
+              t.expect(text.includes('Olive'), 'We tried it with an Olive pizza. After the move, “Olive” is gone. Copy the rest of the old order.');
+              t.expect(text.includes('Elm 9, Rome'), 'We tried it with a customer in Rome. After the move we don’t see “Elm 9, Rome”. Copy the rest of the old address.');
             },
           },
           {
@@ -476,10 +478,10 @@ function Preview() {
             name: 'Done removes the right order',
             run: async (t) => {
               await t.render();
-              await t.click('Done Soup');
+              await t.click('Done Rice');
               const rows = await t.texts('li');
-              t.expect(rows.length === 2, `We tapped “Done Soup”. There are ${rows.length} orders on the screen, and there should be 2.`);
-              t.expect(!rows.some((row) => row.includes('Soup x')), 'An order is gone, but not the soup.');
+              t.expect(rows.length === 2, `We tapped “Done Rice”. There are ${rows.length} orders on the screen, and there should be 2.`);
+              t.expect(!rows.some((row) => row.includes('Rice x')), 'We tapped “Done Rice”. An order is gone, but not the rice.');
             },
           },
           {
@@ -504,15 +506,13 @@ function Preview() {
       file: 'Inbox.jsx',
       lang: 'jsx',
       diff: `
-  // memo: skip this row if \`message\` is the same object
-  const Row = memo(function Row({ message, onOpen }) {
-    return (
-      <button onClick={() => onOpen(message.id)}>
-        {message.isRead ? '' : '●'} {message.title}
-      </button>
-    );
+  // memo: skip Row if its message is the same object
+  const Row = memo(function Row({ message }) {
+    const dot = message.isRead ? '' : '●';
+    return <p>{dot} {message.title}</p>;
   });
 
+  // inside the Inbox component
   function openMessage(id) {
 -   showMessage(id);
 +   const next = [...messages];
@@ -520,7 +520,13 @@ function Preview() {
 +   message.isRead = true;
 +   setMessages(next);
 +   showMessage(id);
-  }`,
+  }
+
+  return messages.map((m) => (
+    <button key={m.id} onClick={() => openMessage(m.id)}>
+      <Row message={m} />
+    </button>
+  ));`,
       bug: {
         line: 'message.isRead = true;',
         why: 'The **list** is a new box, but the message inside it is still the old one. This line changes that old object. The row gets the same object as before, so `memo` skips it.',

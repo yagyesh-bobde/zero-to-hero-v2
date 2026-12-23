@@ -89,17 +89,26 @@ function Watch({ done }: WatchProps) {
 
 const flat = (text: string) => noComments(text).replace(/\s+/g, '');
 const startCall = (text: string) => /startReactNative\(((?:[^()]|\([^()]*\))*)\)/.exec(flat(text))?.[1] ?? null;
+type Source = 'metro' | 'file' | null;
+/** The place that this piece of code asks first. */
+function sourceIn(part: string): Source {
+  const code = flat(part);
+  const metro = code.search(/(RCTBundleURLProvider\.sharedSettings\(\)|\b\w+)\.jsBundleURL\(forBundleRoot:"index"(,[^)]*)?\)/);
+  const file = code.search(/Bundle\.main\.url\(forResource:("main",withExtension:"jsbundle"|"main\.jsbundle",withExtension:nil)\)/);
+  if (metro < 0 && file < 0) return null;
+  return file < 0 || (metro >= 0 && metro < file) ? 'metro' : 'file';
+}
 /** What bundleURL gives back in a Debug build and in every other build. */
-function branches(text: string): { debug: string; release: string } | null {
+function branches(text: string): { debug: Source; release: Source } | null {
   const body = blockOf(noComments(text), /override\s+func\s+bundleURL\s*\(\s*\)\s*->\s*URL\s*\?/);
   if (body === null) return null;
-  const m = /#if\s+(!?)\s*DEBUG\b([\s\S]*?)#else([\s\S]*?)#endif/.exec(body);
-  if (!m) return { debug: flat(body), release: flat(body) };
-  const [first, second] = [flat(m[2]), flat(m[3])];
-  return m[1] ? { debug: second, release: first } : { debug: first, release: second };
+  const m = /^([\s\S]*?)#if\s+(!?)\s*DEBUG\b([\s\S]*?)(?:#else\b([\s\S]*?))?#endif([\s\S]*)$/.exec(body);
+  // Without #else, the first part must return. If not, the code below it runs too.
+  if (!m || (m[4] === undefined && !/\breturn\b/.test(m[3]))) return { debug: sourceIn(body), release: sourceIn(body) };
+  const around = sourceIn(m[1] + m[5]);
+  const [first, second] = [sourceIn(m[3]) ?? around, sourceIn(m[4] ?? '') ?? around];
+  return m[2] ? { debug: second, release: first } : { debug: first, release: second };
 }
-const usesMetro = (part: string) => /RCTBundleURLProvider\.sharedSettings\(\)\.jsBundleURL\(forBundleRoot:"index"\)/.test(part);
-const usesFile = (part: string) => /Bundle\.main\.url\(forResource:"main",withExtension:"jsbundle"\)/.test(part);
 
 export const lesson: Lesson = {
   id: 'project-layout',
@@ -249,8 +258,10 @@ override func bundleURL() -> URL? {
   RCTBundleURLProvider.sharedSettings()
     .jsBundleURL(forBundleRoot: "index")
   #else
-  Bundle.main.url(forResource: "[[file]]",
-                  withExtension: "jsbundle")
+  Bundle.main.url(
+    forResource: "[[file]]",
+    withExtension: "jsbundle"
+  )
   #endif
 }`,
       gaps: {
@@ -262,7 +273,7 @@ override func bundleURL() -> URL? {
         flag: {
           answer: 'DEBUG',
           hint: 'The first part asks Metro. In which kind of build do we want that?',
-          say: (v) => (v.toUpperCase() === 'RELEASE' ? 'Then people from the App Store would ask for Metro on your Mac. Which build is for you?' : v.toUpperCase() === 'DEBUG' ? 'Right word. Swift wants it in capital letters.' : undefined),
+          say: (v) => (v.toUpperCase() === 'RELEASE' ? 'Then the App Store build would ask Metro, and your own build would not. Metro runs on your Mac. Which build is for you?' : v.toUpperCase() === 'DEBUG' ? 'Right word. Swift wants it in capital letters.' : undefined),
         },
         file: {
           answer: 'main',
@@ -360,6 +371,23 @@ override func bundleURL() -> URL? {
     reactNativeFactory!.startReactNative(withModuleName: "GymLog", in: window, connectionOptions: connectionOptions)
   }
 }`,
+        `class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate {
+  var window: UIWindow?
+  var reactNativeFactory: RCTReactNativeFactory?
+  func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+    guard let windowScene = scene as? UIWindowScene else { return }
+    window = UIWindow(windowScene: windowScene)
+    reactNativeFactory = RCTReactNativeFactory(delegate: self)
+    reactNativeFactory?.startReactNative(withModuleName: "GymLog", in: window!, connectionOptions: connectionOptions)
+  }
+  override func bundleURL() -> URL? {
+    #if DEBUG
+    let settings = RCTBundleURLProvider.sharedSettings()
+    return settings.jsBundleURL(forBundleRoot: "index")
+    #endif
+    return Bundle.main.url(forResource: "main", withExtension: "jsbundle")
+  }
+}`,
       ],
       wrong: [
         `class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate {
@@ -380,6 +408,17 @@ override func bundleURL() -> URL? {
   }
   override func bundleURL() -> URL? {
     RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")
+  }
+}`,
+        `class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate {
+  func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+    reactNativeFactory?.startReactNative(withModuleName: "GymLog", in: window, connectionOptions: connectionOptions)
+  }
+  override func bundleURL() -> URL? {
+    #if !DEBUG
+    return RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")
+    #endif
+    return Bundle.main.url(forResource: "main", withExtension: "jsbundle")
   }
 }`,
       ],
@@ -405,7 +444,7 @@ override func bundleURL() -> URL? {
           name: 'It gets the window and the start options',
           test: (text) => {
             const args = startCall(text) ?? '';
-            if (!/(^|,)in:(self\.)?window(,|$)/.test(args)) return 'Tell it where to draw: `in: window`.';
+            if (!/(^|,)in:(self\.)?window!?(,|$)/.test(args)) return 'Tell it where to draw: `in: window`.';
             return /connectionOptions:connectionOptions/.test(args) || 'Pass `connectionOptions: connectionOptions`. Without it, a link that opens the app gets lost.';
           },
         },
@@ -414,8 +453,8 @@ override func bundleURL() -> URL? {
           test: (text) => {
             const got = branches(text);
             if (!got) return 'Keep the function `override func bundleURL() -> URL?`.';
-            if (usesMetro(got.debug)) return true;
-            return usesFile(got.debug) ? 'Your Debug build uses the packed file. Then a saved change never shows up.' : 'In Debug, use `RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")`.';
+            if (got.debug === 'metro') return true;
+            return got.debug === 'file' ? 'Your Debug build uses the packed file. Then a saved change never shows up.' : 'In Debug, use `RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")`.';
           },
         },
         {
@@ -423,8 +462,8 @@ override func bundleURL() -> URL? {
           test: (text) => {
             const got = branches(text);
             if (!got) return 'Keep the function `override func bundleURL() -> URL?`.';
-            if (usesMetro(got.release)) return 'People from the App Store would ask for Metro on your Mac. Use `#if DEBUG` and `#else`.';
-            return usesFile(got.release) || 'After `#else`, use `Bundle.main.url(forResource: "main", withExtension: "jsbundle")`.';
+            if (got.release === 'metro') return 'The App Store build asks Metro too. But Metro runs only on your Mac. Use `#if DEBUG` and `#else`.';
+            return got.release === 'file' || 'After `#else`, use `Bundle.main.url(forResource: "main", withExtension: "jsbundle")`.';
           },
         },
       ],
@@ -441,7 +480,7 @@ override func bundleURL() -> URL? {
     {
       kind: 'review',
       title: 'An agent sent you this PR',
-      pr: { title: 'Add a Staging build for testers', body: 'Testers now get their own build called **Staging**, with fast refresh turned on. It works great on my Mac.' },
+      pr: { title: 'Add a Staging build for testers', body: 'Testers now get their own build called **Staging**. It always loads my newest JavaScript, so I don’t have to send a new build for every change. It works great on my phone.' },
       file: 'SceneDelegate.swift',
       lang: 'swift',
       diff: `
@@ -453,20 +492,22 @@ override func bundleURL() -> URL? {
     }
 
     override func bundleURL() -> URL? {
--     #if DEBUG
-+     #if DEBUG || STAGING
+      #if DEBUG
       RCTBundleURLProvider.sharedSettings()
         .jsBundleURL(forBundleRoot: "index")
++     #elseif STAGING
++     URL(string: "http://192.168.1.20:8081/index.bundle?platform=ios")
       #else
       Bundle.main.url(forResource: "main", withExtension: "jsbundle")
       #endif
     }`,
       bug: {
-        line: '#if DEBUG || STAGING',
-        why: 'Now the testers’ build also asks Metro for its JavaScript. Metro runs on the developer’s Mac, not in the testers’ homes.',
+        line: ['URL(string:', '#elseif STAGING'],
+        why: 'The numbers `192.168.1.20` are the address of the developer’s Mac, and they only work in the same Wi-Fi. The testers’ build looks for Metro there. At home, nobody answers.',
         miss: 'That line is fine and didn’t change. Ask where each build finds its JavaScript.',
         missAt: {
-          '#if DEBUG': 'That is the old line, and it was right. Look at what replaced it.',
+          '#if DEBUG': 'This is your own build, and it didn’t change. Which build is new?',
+          '.jsBundleURL(': 'This is still only for your own Debug build. Look at the new lines.',
           'withModuleName': 'The name didn’t change, so it still matches. Look at the function below.',
           'Bundle.main.url': 'This is right for people without your Mac. But does the testers’ build still get here?',
         },
@@ -476,9 +517,9 @@ override func bundleURL() -> URL? {
           ask: 'A tester installs the Staging build at home and opens it. What do they see?',
           right: 1,
           options: [
-            ['The app, a bit slower than normal', 'There is no slow way to reach your Mac from their home. The JavaScript never arrives.'],
-            ['No app. It can’t get its JavaScript', 'It looks for Metro and finds nothing. The developer doesn’t notice, because Metro runs on their own Mac.'],
-            ['The app, with an old version of the screens', 'It doesn’t fall back to an older copy. This build never asks for the packed file.'],
+            ['The app, a bit slower than normal', 'There is no slow way to reach that Mac from their home. The JavaScript never arrives.'],
+            ['No app. It can’t get its JavaScript', 'It looks for a Mac that isn’t there. The developer doesn’t notice, because their phone is in the same Wi-Fi as their Mac.'],
+            ['The app, with an old version of the screens', 'There is an older copy, packed inside the app. But this code never asks for it.'],
           ],
         },
         {
@@ -486,8 +527,8 @@ override func bundleURL() -> URL? {
           right: 2,
           options: [
             ['Ask testers to install Metro', 'Testers have phones, not your project. An app must work by itself.'],
-            ['Swap the two parts, so Staging gets the file', 'Then your own Debug build would use the packed file, and people from the App Store would need Metro.'],
-            ['Go back to `#if DEBUG`', 'Then only your own build uses Metro. Staging goes to `#else` and uses the packed file.'],
+            ['Use the address of a faster Mac', 'It is still a Mac that the testers can’t reach. The app must bring its own JavaScript.'],
+            ['Delete the two new lines', 'Then Staging goes to `#else` and uses the packed file. Only your own build uses Metro.'],
           ],
         },
       ],

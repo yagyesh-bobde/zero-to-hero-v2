@@ -137,7 +137,7 @@ export default function App() {
         ];
       },
       View: ({ frame }) => (
-        <Phone os="android" title="Soup" label="Recipe app" height={168}>
+        <Phone os="android" title="Soup" label="Recipe app" height={200}>
           {frame.vars?.screen === 'Recipe 12' ? <Item title="Tomato soup" sub="Recipe 12" tone="good" /> : <><Item title="All recipes" /><Item title="My shopping list" /></>}
         </Phone>
       ),
@@ -172,7 +172,7 @@ startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://soup.example")))`,
           right: 0,
           options: [
             ['Android opens a second copy of your window', 'The normal mode makes a new Activity for a new intent. Now there are two, and back goes from one to the other.'],
-            ['The link opens in the browser', 'Who gets the link is decided by the intent filter. The launch mode comes after that.'],
+            ['The link opens in the browser', 'Who gets the link is decided by the intent filter: the list in the manifest of what a screen accepts. The launch mode comes after that.'],
             ['Nothing, it is only for speed', 'It decides if an existing window is used again. That changes what the user sees.'],
           ],
         },
@@ -190,7 +190,7 @@ startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://soup.example")))`,
           right: 1,
           options: [
             ['If the link starts with `soup://`', 'Then it would not be an App Link. Those are always `https`.'],
-            ['If `assetlinks.json` has the fingerprint of the key that signs the **store** version', 'Debug and store builds are signed with different keys. The file must list both.'],
+            ['If `assetlinks.json` has the fingerprint of the key that signs the **store** version', 'A fingerprint is a short code made from a key. Debug and store builds are signed with different keys. The file must list both.'],
             ['If the user has a new phone', 'App Links have worked since Android 6. The phone is not the problem.'],
           ],
         },
@@ -208,9 +208,12 @@ startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://soup.example")))`,
   android:launchMode="singleTask"
   android:exported="true">
   <intent-filter android:[[check]]="true">
-    <action android:name="android.intent.action.[[action]]" />
-    <category android:name="android.intent.category.DEFAULT" />
-    <category android:name="android.intent.category.[[from]]" />
+    <action android:name=
+      "android.intent.action.[[action]]" />
+    <category android:name=
+      "android.intent.category.DEFAULT" />
+    <category android:name=
+      "android.intent.category.[[from]]" />
     <data android:scheme="http" />
     <data android:scheme="https" />
     <data android:host="[[host]]" />

@@ -156,9 +156,9 @@ android {
         const name = flavor + type[0].toUpperCase() + type.slice(1);
         const id = flavor === 'staging' ? 'com.trails.staging' : 'com.trails';
         const release = type === 'release';
-        const debugType = type === 'debug' ? '`debug` signs with a key that every React Native project has. It is fine for your own phone, and useless for the store.' : '`debugOptimized` isn’t written here. React Native’s plugin makes it as a copy of `debug`, with faster C++ code. Good for checking animations.';
+        const debugType = type === 'debug' ? '`debug` signs the app with a key, a mark that says who made it. Every React Native project has this same key. It is fine for your own phone, and useless for the store.' : '`debugOptimized` isn’t written here. React Native’s plugin makes it as a copy of `debug`, with faster C++ code. Good for checking animations.';
         return [
-          { at: 'flavorDimensions', say: 'A dimension is a question. This one asks: which **server** does the app talk to? Every flavor must say which question it answers.', vars: { variant: '?' } },
+          { at: 'flavorDimensions', say: 'A dimension is a question. This one asks: which **server** does the app talk to? Each flavor says which question it answers.', vars: { variant: '?' } },
           { at: flavor === 'staging' ? 'staging {' : 'production {', say: `You picked \`${flavor}\`. ${flavor === 'staging' ? 'Its own settings are in this block.' : 'It changes nothing, so it keeps the settings that all apps share.'}`, vars: { variant: `${flavor} + ?` } },
           { at: flavor === 'staging' ? 'applicationIdSuffix' : 'applicationId "com.trails"', say: flavor === 'staging' ? 'The end `.staging` is added to `com.trails`. Now Android sees another app.' : 'No suffix, so the id is the plain one. This is the app that users have.', vars: { variant: `${flavor} + ?`, id } },
           { at: release ? 'release {' : 'debug {', say: release ? '`release` is for users. `minifyEnabled true` makes the Kotlin and Java code smaller. Nobody can attach a debugger to it.' : debugType, vars: { variant: name, id } },
@@ -251,6 +251,7 @@ android {
       gaps: {
         dims: {
           answer: 'flavorDimensions',
+          alts: ['flavorDimensions =', 'flavorDimensions +='],
           hint: 'Two words joined: **flavor** and **Dimensions**, with an s at the end.',
           say: (v) => (v === 'flavorDimension' ? 'Almost. There can be more than one, so it ends with an s.' : v === 'dimension' ? 'That word goes inside a flavor. Here you make the list of questions.' : undefined),
         },
@@ -261,6 +262,7 @@ android {
         },
         suffix: {
           answer: 'applicationIdSuffix',
+          alts: ['applicationIdSuffix ='],
           hint: 'It adds letters to the end of the **applicationId**. The word for an ending is **Suffix**.',
           say: (v) => (v === 'applicationId' ? 'That would replace the whole id with `.free`. You want to add an ending.' : v === 'versionNameSuffix' ? 'That changes the version people read, like `1.0.free`. The id stays the same.' : undefined),
         },
@@ -328,6 +330,17 @@ android {
   defaultConfig { applicationId 'com.doodles' }
 }
 react { debuggableVariants = ['grownupsDebug', 'kidsDebug'] }`,
+        `react {
+  debuggableVariants = ["kidsDebug", "grownupsDebug"]
+}
+android {
+  defaultConfig { applicationId "com.doodles" }
+  flavorDimensions = ["audience"]
+  productFlavors {
+    kids { applicationIdSuffix = ".kids" } // one dimension: Gradle fills it in
+    grownups { }
+  }
+}`,
       ],
       wrong: [
         `react { debuggableVariants = ["kidsDebug", "grownupsDebug", "kidsRelease"] }
@@ -346,6 +359,15 @@ android {
     grownups { }
   }
 }`,
+        `react { debuggableVariants = ["kidsDebug", "grownupsDebug"] }
+android {
+  flavorDimensions "audience"
+  productFlavors {
+    kids { dimension "kids"
+      applicationIdSuffix ".kids" }
+    grownups { dimension "audience" }
+  }
+}`,
         `react { debuggableVariants = ["debug"] }
 android {
   flavorDimensions "audience"
@@ -358,7 +380,7 @@ android {
       hints: [
         'There are two places to fill. In `react { }` goes one line: `debuggableVariants = [...]`. In `android { }` go the dimension and the flavors.',
         'A list in Groovy looks like JS: `["kidsDebug", "grownupsDebug"]`. The dimension line is `flavorDimensions "audience"`.',
-        'Open a block `productFlavors { }`. Inside it, write `kids { }` and `grownups { }`. Both need `dimension "audience"`, and `kids` also needs `applicationIdSuffix ".kids"`.',
+        'Open a block `productFlavors { }`. Inside it, write `kids { }` and `grownups { }`. Both get the line `dimension "audience"`, and `kids` also needs `applicationIdSuffix ".kids"`.',
       ],
       checks: [
         { name: 'The brackets match', test: (text) => balanced(clean(text)) || 'Not complete yet. A `{`, `[` or `(` has no partner.' },
@@ -370,8 +392,9 @@ android {
             if (blockOf(clean(text), /\bproductFlavors\b/) === null) return 'Add a block `productFlavors { }` inside `android { }`.';
             if (kids === null || grownups === null) return `The flavor \`${kids === null ? 'kids' : 'grownups'}\` is missing in \`productFlavors\`.`;
             if (!quoted('flavorDimensions', 'audience').test(clean(text))) return 'Gradle wants to know the question first. Add `flavorDimensions "audience"` inside `android { }`.';
-            if (!quoted('dimension', 'audience').test(kids) || !quoted('dimension', 'audience').test(grownups)) return 'Both flavors need the line `dimension "audience"`.';
-            return true;
+            // With a single dimension, Gradle puts every flavor in it, so the line may be missing.
+            const other = [kids, grownups].some((block) => /\bdimension\b/.test(block) && !quoted('dimension', 'audience').test(block));
+            return other ? 'A flavor doesn’t name the right dimension. In both flavors, write `dimension "audience"`, with the quotes.' : true;
           },
         },
         {
@@ -416,8 +439,11 @@ android {
       lang: 'gradle',
       diff: `
   react {
--   debuggableVariants = ["stagingDebug", "prodDebug"]
-+   debuggableVariants = ["stagingDebug", "prodDebug", "stagingRelease"]
+    debuggableVariants = [
+      "stagingDebug",
+-     "prodDebug"]
++     "prodDebug",
++     "stagingRelease"]
   }
 
   android {
@@ -432,13 +458,14 @@ android {
     }
   }`,
       bug: {
-        line: '"prodDebug", "stagingRelease"]',
+        line: '"stagingRelease"]',
         why: 'Variants in this list get **no JavaScript inside**. They need Metro. A release build has nothing to load, so it can’t start on a tester’s phone.',
         miss: 'That line is fine. Look for the setting that decides whether the JavaScript goes into the app.',
         missAt: {
           versionNameSuffix: 'This one is helpful. Testers see `1.4-staging` and know which app they have.',
           applicationIdSuffix: 'This is right, and it isn’t new. It keeps staging apart from the real app.',
           '"prodDebug"]': 'This is the old line. It was fine: only debug variants.',
+          '"prodDebug",': 'This one was in the list before. Only the comma is new. What comes after it?',
         },
       },
       questions: [
@@ -490,6 +517,6 @@ android {
       { title: 'React Native docs: React Native Gradle Plugin', url: 'https://reactnative.dev/docs/react-native-gradle-plugin' },
       { title: 'React Native 0.82 release post: debugOptimized', url: 'https://reactnative.dev/blog/2025/10/08/react-native-0.82' },
     ],
-    versions: 'Checked with React Native 0.89. `debugOptimized` exists since React Native 0.82 and came to 0.81 too. Without flavors, you don’t need to set `debuggableVariants`: the default is `debug` and `debugOptimized`.',
+    versions: 'Checked with React Native 0.89. `debugOptimized` exists since React Native 0.82 and came to 0.81 too. When there is only one dimension, Gradle lets you leave out the `dimension` line in each flavor. Without flavors, you don’t need to set `debuggableVariants`: the default is `debug` and `debugOptimized`.',
   },
 };

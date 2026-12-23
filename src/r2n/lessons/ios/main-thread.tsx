@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Btn, Choice, Item, Lanes, Phone, Rich, Side, Sides, type Block } from '../../kit';
-import { noComments } from '../../kit/text';
+import { balanced, noComments } from '../../kit/text';
 import { choice, codeStep, toggle, type Lesson, type WatchProps } from '../../types';
 
 const PLACES = ['Main', 'JavaScript', 'Background'] as const;
@@ -140,12 +140,10 @@ const AT: Record<string, number> = {
 
 type Where = 'main' | 'background' | 'main-sync' | 'background-sync' | 'task' | 'caller';
 /** Finds out on which thread the first `call` in this Swift text runs. */
-function whereRuns(source: string, call: RegExp): Where | null {
-  const found = call.exec(source);
-  if (!found) return null;
+function whereAt(source: string, index: number): Where {
   const queues = [...source.matchAll(/(?:let|var)\s+(\w+)\s*(?::\s*DispatchQueue\s*)?=\s*DispatchQueue\s*(?:\(|\.\s*global)/g)].map((m) => m[1]);
   const open: number[] = [];
-  for (let i = 0; i < found.index; i += 1) {
+  for (let i = 0; i < index; i += 1) {
     if (source[i] === '{') open.push(i);
     if (source[i] === '}') open.pop();
   }
@@ -165,6 +163,20 @@ function whereRuns(source: string, call: RegExp): Where | null {
     }
   }
   return 'caller';
+}
+/** Looks at every call. One call in the wrong place is enough to answer with that place. */
+function whereRuns(source: string, call: RegExp, good: Where): Where | null {
+  const places = [...source.matchAll(new RegExp(call.source, 'g'))].map((m) => whereAt(source, m.index));
+  return places.find((place) => place !== good) ?? places[0] ?? null;
+}
+/** True when the code goes on after the block that reads, without waiting for the result. */
+function leavesBlock(between: string): boolean {
+  let depth = 0;
+  for (const char of between) {
+    if (char === '{') depth += 1;
+    if (char === '}' && --depth < 0) return !/\.\s*value\b/.test(between);
+  }
+  return false;
 }
 const READ = /(?<!func\s)\breadSpots\s*\(/;
 const SHOW = /\bmapView\s*\.\s*show\s*\(/;
@@ -426,6 +438,16 @@ func sharpen(_ photo: UIImage) {
     }
   }
 }`,
+        `class SpotLoader {
+  let mapView = SpotMap()
+
+  func loadSpots() {
+    Task { @MainActor in
+      let spots = await Task.detached { self.readSpots() }.value
+      self.mapView.show(spots)
+    }
+  }
+}`,
       ],
       wrong: [
         `class SpotLoader {
@@ -459,6 +481,31 @@ func sharpen(_ photo: UIImage) {
     mapView.show(spots)
   }
 }`,
+        `class SpotLoader {
+  let mapView = SpotMap()
+
+  func loadSpots() {
+    DispatchQueue.global().async {
+      let spots = self.readSpots()
+      DispatchQueue.main.async { self.mapView.show(spots) }
+    }
+    let spots = readSpots()
+    mapView.show(spots)
+  }
+}`,
+        `class SpotLoader {
+  let mapView = SpotMap()
+
+  func loadSpots() {
+    var spots: [Spot] = []
+    DispatchQueue.global().async {
+      spots = self.readSpots()
+    }
+    DispatchQueue.main.async {
+      self.mapView.show(spots)
+    }
+  }
+}`,
       ],
       hints: [
         'You need two blocks, one inside the other. The outer one is for the slow part.',
@@ -466,10 +513,11 @@ func sharpen(_ photo: UIImage) {
         'The inner block is `DispatchQueue.main.async { self.mapView.show(spots) }`. It goes right after the line that reads.',
       ],
       checks: [
+        { name: 'The brackets match', test: (text) => balanced(noComments(text)) || 'Not complete yet. A `{` or `(` has no partner.' },
         {
           name: 'readSpots() runs in the background',
           test: (text) => {
-            const where = whereRuns(noComments(text), READ);
+            const where = whereRuns(noComments(text), READ, 'background');
             if (where === null) return 'Nobody calls `readSpots()` now. The map would stay empty.';
             if (where === 'background') return true;
             if (where === 'background-sync') return '`sync` makes the main thread wait for 4 seconds. That is the same freeze. Use `async`.';
@@ -481,14 +529,18 @@ func sharpen(_ photo: UIImage) {
           name: 'The map changes on the main thread',
           test: (text) => {
             const source = noComments(text);
-            const where = whereRuns(source, SHOW);
-            const read = whereRuns(source, READ);
+            const where = whereRuns(source, SHOW, 'main');
+            const read = whereRuns(source, READ, 'background');
             if (where === null) return 'Nobody calls `mapView.show(spots)` now.';
-            if (where === 'main' && (read === 'background' || read === 'task')) return (SHOW.exec(source)?.index ?? 0) > (READ.exec(source)?.index ?? 0) || 'The map is told to show the spots before they are read.';
+            if (where === 'main' && (read === 'background' || read === 'task')) {
+              const [from, to] = [READ.exec(source)?.index ?? 0, SHOW.exec(source)?.index ?? 0];
+              if (to < from) return 'The map is told to show the spots before they are read.';
+              return !leavesBlock(source.slice(from, to)) || 'The jump to main stands next to the background block, so it doesn’t wait for the spots. Put it inside, right after the line that reads.';
+            }
             if (where === 'main-sync') return 'The jump goes to main, but with `sync`. Use `async`, so no thread has to wait.';
             if (where === 'background' || where === 'background-sync') return 'You change the map from a background thread. Only the main thread may touch the screen.';
             if (where === 'task') return 'A plain `Task` here doesn’t say which thread it uses. Write `DispatchQueue.main.async`, or `Task { @MainActor in`.';
-            return 'First move the reading away. Then jump back to main for this line.';
+            return read === 'background' ? 'A `mapView.show(spots)` stands outside of your blocks. It belongs inside `DispatchQueue.main.async { ... }`, after the reading.' : 'First move the reading away. Then jump back to main for this line.';
           },
         },
       ],

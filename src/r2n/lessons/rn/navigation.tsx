@@ -129,6 +129,27 @@ function useFocusEffect(effect) {
   const focused = useIsFocused();
   React.useEffect(() => (focused ? effect() : undefined), [effect, focused]);
 }
+// Gives each screen its own navigation object, so a screen can listen for its own 'focus' and 'blur'.
+function ScreenBox({ Screen, navigation, route, focused }) {
+  const ears = React.useRef([]);
+  const own = React.useMemo(() => ({
+    ...navigation,
+    addListener(name, run) {
+      const ear = { name, run };
+      ears.current.push(ear);
+      return () => { ears.current = ears.current.filter((other) => other !== ear); };
+    },
+  }), [navigation]);
+  React.useEffect(() => {
+    const now = focused ? 'focus' : 'blur';
+    ears.current.filter((ear) => ear.name === now).forEach((ear) => ear.run());
+  }, [focused]);
+  return (
+    <Here.Provider value={{ navigation: own, route, focused }}>
+      <Screen navigation={own} route={route} />
+    </Here.Provider>
+  );
+}
 function createNativeStackNavigator(config) { return config; }
 function createStaticNavigation({ screens, initialRouteName }) {
   const first = initialRouteName ?? Object.keys(screens)[0];
@@ -143,10 +164,15 @@ function createStaticNavigation({ screens, initialRouteName }) {
       return {
         push,
         // Version 7: already on that screen? Then stay, and only swap the params.
-        navigate: (name, params) => (known(name), setRoutes((old) => {
-          const top = old[old.length - 1];
-          return top.name === name ? [...old.slice(0, -1), { ...top, params }] : [...old, { key: old.length, name, params }];
-        })),
+        // It also takes one object: navigate({ name, params }).
+        navigate: (to, given) => {
+          const { name, params } = typeof to === 'object' ? to : { name: to, params: given };
+          known(name);
+          setRoutes((old) => {
+            const top = old[old.length - 1];
+            return top.name === name ? [...old.slice(0, -1), { ...top, params }] : [...old, { key: old.length, name, params }];
+          });
+        },
         goBack: () => setRoutes((old) => (old.length > 1 ? old.slice(0, -1) : old)),
         popToTop: () => setRoutes((old) => old.slice(0, 1)),
       };
@@ -170,9 +196,7 @@ function createStaticNavigation({ screens, initialRouteName }) {
           const focused = i === routes.length - 1;
           return (
             <View key={route.key} nativeID={focused ? 'front' : undefined} style={{ flex: 1, display: focused ? 'flex' : 'none' }}>
-              <Here.Provider value={{ navigation, route, focused }}>
-                <Screen navigation={navigation} route={route} />
-              </Here.Provider>
+              <ScreenBox Screen={Screen} navigation={navigation} route={route} focused={focused} />
             </View>
           );
         })}
@@ -376,10 +400,14 @@ import { useNavigation } from '@react-navigation/native';
 
 export default function PaintingScreen({ route }) {
   const navigation = useNavigation();
-  const painting = findPainting(route.params.[[id]]);
+  const painting = findPainting(
+    route.params.[[id]],
+  );
 
   function openSimilar() {
-    navigation.[[go]]('Painting', { paintingId: [[next]] });
+    navigation.[[go]]('Painting', {
+      paintingId: [[next]],
+    });
   }
 
   return (
@@ -524,11 +552,23 @@ const HomeScreen = ({ navigation }) => {
   return (
     <View>
       <Text>{\`Walks today: \${count ?? 0}\`}</Text>
-      <Button title="Add a walk" onPress={() => navigation.push('AddWalk', { dogId })} />
+      <Button title="Add a walk" onPress={() => navigation.navigate({ name: 'AddWalk', params: { dogId } })} />
     </View>
   );
 };
 export default HomeScreen;`,
+        `import { useEffect, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+export default function HomeScreen({ navigation }) {
+  const [walks, setWalks] = useState(0);
+  useEffect(() => navigation.addListener('focus', async () => setWalks(await api.countWalks())), [navigation]);
+  return (
+    <View>
+      <Text>Walks today: {walks}</Text>
+      <Pressable onPress={() => navigation.navigate('AddWalk', { dogId: dog.id })}><Text>Add a walk</Text></Pressable>
+    </View>
+  );
+}`,
       ],
       wrong: [
         `import { useEffect, useState } from 'react';

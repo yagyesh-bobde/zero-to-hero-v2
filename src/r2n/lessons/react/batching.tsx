@@ -329,6 +329,19 @@ export default Snacks;`,
         `import { useState } from 'react';
 export default function Snacks() {
   const [count, setCount] = useState(0);
+  const addOne = () => setCount((c) => c + 1);
+  return (
+    <div>
+      <p>Snacks: {count}</p>
+      <button onClick={addOne}>Add one</button>
+      <button onClick={() => { addOne(); addOne(); addOne(); }}>Add a box</button>
+      <button onClick={() => setTimeout(addOne, 2)}>Order one</button>
+    </div>
+  );
+}`,
+        `import { useState } from 'react';
+export default function Snacks() {
+  const [count, setCount] = useState(0);
   function addOne() { setCount(count + 1); }
   return (
     <div>
@@ -387,7 +400,9 @@ export default function Snacks() {
               await t.render();
               await t.click('Order one');
               t.expect((await t.text()).includes('Snacks: 0'), 'The snack is there right away. It should arrive after 2 seconds.');
-              await t.advance(2000);
+              await t.advance(1500);
+              t.expect((await t.text()).includes('Snacks: 0'), 'The snack arrived too early. We waited 1.5 seconds, and it should take 2. `setTimeout` counts in thousandths of a second, so 2 seconds is 2000.');
+              await t.advance(500);
               const text = /Snacks: ?\d+/.exec(await t.text())?.[0] ?? 'nothing we can read';
               t.expect(text === 'Snacks: 1', `Two seconds after the order we see “${text}”. It should be “Snacks: 1”.`);
             },
@@ -411,7 +426,7 @@ export default function Snacks() {
     {
       kind: 'review',
       title: 'An agent sent you this PR',
-      pr: { title: 'Add a whole album to the queue', body: 'You can now add an album with one tap. We add its songs one by one, so the order stays right, and show a short message at the end.' },
+      pr: { title: 'Add a whole album to the queue', body: 'You can now add an album with one tap. We add its songs one by one, so the order stays right, and show a short message at the end. The code is in `usePlayQueue`, a function that our screens share.' },
       file: 'usePlayQueue.jsx',
       lang: 'jsx',
       diff: `

@@ -11,6 +11,8 @@ function Watch({ done }: WatchProps) {
   const [screen, setScreen] = useState<Screen>('app');
   const [log, setLog] = useState<LogLine[]>([]);
   const [seen, setSeen] = useState<Screen[]>([]);
+  /** iOS asks once, then it remembers. A change in the file starts over. */
+  const [answer, setAnswer] = useState<'yes' | 'no' | null>(null);
   const blank = text.trim() === '';
   const go = (next: Screen, ...lines: LogLine[]) => {
     setScreen(next);
@@ -20,7 +22,11 @@ function Watch({ done }: WatchProps) {
     if (all.includes('closed') && all.includes('ask')) done();
   };
   const record = () => {
-    if (hasKey && !blank) return go('ask', 'Your text is on the screen');
+    if (hasKey && !blank) {
+      if (answer === 'yes') return go('recording', { text: 'iOS remembers the yes. No question.', tone: 'good' });
+      if (answer === 'no') return go('off', { text: 'iOS remembers the no. It asks only once.', tone: 'bad' });
+      return go('ask', 'Your text is on the screen');
+    }
     go('closed', { text: 'The app was closed by iOS. It must contain NSMicrophoneUsageDescription, with a text for the user.', tone: 'bad' });
   };
   return (
@@ -33,10 +39,10 @@ function Watch({ done }: WatchProps) {
           overlay={
             screen === 'ask' && (
               <SystemDialog title="“Bird diary” would like to use the microphone" body={text}>
-                <Btn size="sm" onClick={() => go('off', 'Answer: no')}>
+                <Btn size="sm" onClick={() => { setAnswer('no'); go('off', 'Answer: no'); }}>
                   Don’t Allow
                 </Btn>
-                <Btn size="sm" onClick={() => go('recording', { text: 'Answer: yes', tone: 'good' })}>
+                <Btn size="sm" onClick={() => { setAnswer('yes'); go('recording', { text: 'Answer: yes', tone: 'good' }); }}>
                   Allow
                 </Btn>
               </SystemDialog>
@@ -71,10 +77,11 @@ function Watch({ done }: WatchProps) {
           checked={hasKey}
           onChange={(next) => {
             setHasKey(next);
+            setAnswer(null);
             setScreen('app');
           }}
         />
-        {hasKey && <Field label="The text people will read" value={text} onChange={setText} />}
+        {hasKey && <Field label="The text people will read" value={text} onChange={(next) => { setText(next); setAnswer(null); setScreen('app'); }} />}
         <CodeLines
           lang="xml"
           code={`<key>CFBundleDisplayName</key>\n<string>Bird diary</string>${hasKey ? `\n<key>NSMicrophoneUsageDescription</key>\n<string>${text}</string>` : ''}`}
@@ -125,7 +132,7 @@ export const lesson: Lesson = {
       intro: 'A bird app wants to record a song. Tap **Record the song**. Then add the microphone line to `Info.plist`, open the app again, and record once more.',
       View: Watch,
       takeaway: 'Without the usage text, iOS **closes the app** the moment it touches the microphone. With it, your text appears in the question. A person decides based on that sentence.',
-      simulated: 'This is a model. On a real phone you must build and install the app again after changing `Info.plist`.',
+      simulated: 'This is a model. On a real phone you must build and install the app again after changing `Info.plist`. There, iOS asks only once. Here, a change in the file starts over.',
     },
     codeStep({
       title: 'Here is the working file',
@@ -240,7 +247,7 @@ export const lesson: Lesson = {
           ],
         },
         {
-          ask: 'A picture from `http://photos.example/cat.jpg` works on Android but stays empty on iPhone. What is the best fix?',
+          ask: 'The picture `http://photos.example/cat.jpg` opens in the browser on your Mac. In your iPhone app it stays empty. What is the best fix?',
           right: 1,
           options: [
             ['Set `NSAllowsArbitraryLoads` to true', 'That opens the door for every address in the app, and Apple asks you to explain it.'],

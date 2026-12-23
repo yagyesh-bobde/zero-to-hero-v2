@@ -27,28 +27,24 @@ const typeIn = (t: Driver, placeholder: string, value: string) =>
 /* ---------- 1. watch ---------- */
 
 function RecipePhone({ label, tone, photo, notes, sized, safe }: { label: string; tone: Tone; photo: boolean; notes: number; sized: boolean; safe: boolean }) {
-  const crashed = notes === 0 && !safe;
+  const loose = notes === 0 && !safe;
   return (
     <div className="grid min-w-0 content-start gap-2">
       <div className="text-center">
         <Badge tone={tone}>{label}</Badge>
       </div>
-      <Phone title={crashed ? undefined : 'Soup'} label={label} height={250}>
-        {crashed ? (
-          <div role="alert" className="grid flex-1 content-center gap-1.5 rounded-xl border border-bad-line bg-bad-bg p-2.5 text-bad">
-            <strong>Error</strong>
-            <span className="text-xs leading-snug [overflow-wrap:anywhere]">Text strings must be rendered within a &lt;Text&gt; component.</span>
+      <Phone title="Soup" label={label} height={250}>
+        {sized && (
+          <div className="grid size-16 shrink-0 place-items-center rounded-xl border bg-muted">
+            {photo && <Soup aria-label="Photo of soup" className="size-9 text-warn" />}
           </div>
-        ) : (
-          <>
-            {sized && (
-              <div className="grid size-16 shrink-0 place-items-center rounded-xl border bg-muted">
-                {photo && <Soup aria-label="Photo of soup" className="size-9 text-warn" />}
-              </div>
-            )}
-            <span className="font-medium">Pumpkin soup</span>
-            {notes > 0 && <Item title={`${notes} new ${notes === 1 ? 'note' : 'notes'}`} tone="info" />}
-          </>
+        )}
+        <span className="font-medium">Pumpkin soup</span>
+        {notes > 0 && <Item title={`${notes} new ${notes === 1 ? 'note' : 'notes'}`} tone="info" />}
+        {loose && (
+          <div role="alert" className="mt-auto rounded-xl border border-bad-line bg-bad-bg p-2.5 text-xs leading-snug text-bad [overflow-wrap:anywhere]">
+            Text strings must be rendered within a &lt;Text&gt; component.
+          </div>
         )}
       </Phone>
     </div>
@@ -62,9 +58,9 @@ function Watch({ done }: WatchProps) {
     if (hasPhoto && left === 0) done();
   };
   let story = 'Both apps look almost the same. The photo is still loading.';
-  if (photo) story = 'The photo is here. On the left its size is 0 by 0, so nobody can see it. There is no error.';
+  if (photo) story = 'The photo is here. On the left it is 0 tall, so nobody can see it. There is no error.';
   if (notes === 1) story = 'One note left. Both apps are fine.';
-  if (notes === 0) story = 'No notes left, so the number is 0. The left app tries to draw that 0, and breaks.';
+  if (notes === 0) story = 'No notes left, so the number is 0. The left app puts that 0 outside a Text, and an error pops up.';
   return (
     <>
       <Row className="justify-center">
@@ -134,11 +130,11 @@ export const lesson: Lesson = {
       intro: 'Both apps show the same recipe. The left one has two bugs you can’t see yet. Press **The photo arrives**, then read **both** notes.',
       View: Watch,
       takeaway: 'A photo from the internet needs a **size**, or it stays invisible. And a `0` that lands outside a `Text` is an error. Both bugs hide until the data changes.',
-      simulated: 'These phones are drawings. The error words are the ones React Native shows while you develop.',
+      simulated: 'These phones are drawings. The error words are the ones React Native shows while you develop. A released app shows no error.',
     },
     codeStep({
       title: 'Here is the working code',
-      intro: 'One recipe screen, made of six core components. Look at the photo’s size, and at the line with `count > 0`.',
+      intro: 'One recipe screen, made of five core components. Look at the photo’s size, and at the line with `count > 0`.',
       file: 'Recipe.jsx',
       lang: 'jsx',
       code: `
@@ -164,7 +160,7 @@ const styles = StyleSheet.create({
       frames: ({ notes }) => [
         { at: 'const count', say: `We count the notes. There ${notes === '0' ? 'are none' : `are ${notes}`}, so \`count\` is the number ${notes}.`, vars: { count: notes } },
         { at: '<ScrollView>', say: 'A `ScrollView` is a box you can scroll. A plain `View` would cut off everything below the edge of the screen.', vars: { count: notes } },
-        { at: '<Image', say: 'The photo comes from the internet, so the phone doesn’t know its size yet. We must say it: 96 by 96. Without a size it is 0 by 0, and nobody sees it.', vars: { photo: '96 × 96' } },
+        { at: '<Image', say: 'The photo comes from the internet, so the phone doesn’t know its size yet. We must say it: 96 by 96. Without a size it is 0 tall, and nobody sees it.', vars: { photo: '96 × 96' } },
         { at: '{recipe.name}', say: 'Words go in a `Text`, as always.', vars: { count: notes } },
         notes === '0'
           ? { at: 'count > 0', say: '`0 > 0` is `false`, and React draws nothing for `false`. If we wrote `count && ...`, the result would be the number `0`, outside a `Text`. That is an error.', vars: { count: '0', 'count > 0': 'false', drawn: 'nothing' } }
@@ -204,7 +200,7 @@ const styles = StyleSheet.create({
           options: [
             ['The photo in its real size', 'A browser does that. React Native never picks a size for a photo from the internet, so the screen can’t jump later.'],
             ['An error, because the size is missing', 'There is no error at all. That is why this bug gets through so often.'],
-            ['Only “Our dog”, and no photo', 'The photo is there, but it is 0 wide and 0 tall. It needs a `width` and a `height`.'],
+            ['Only “Our dog”, and no photo', 'The photo is there, but it is 0 tall. It needs a `width` and a `height`.'],
           ],
         },
         {
@@ -348,7 +344,7 @@ function Preview() {
     {
       kind: 'write',
       title: 'Now write it yourself',
-      task: 'Build `AddPlant({ photo, onAdd })`. Show the photo, 80 by 80, with `accessibilityLabel="Plant photo"`. Add a text field with the placeholder `Plant name`. While there is text in it, show `4 letters` (the real number). With an empty field, show nothing there. A `Pressable` with the word `Add` calls `onAdd` with the text. We give you two styles to make it look nice: `field` and `button`.',
+      task: 'Build `AddPlant({ photo, onAdd })`. Show the photo, 80 by 80 (put the size in its `style`), with `accessibilityLabel="Plant photo"`. Add a text field with the placeholder `Plant name`. While there is text in it, show `4 letters` (the real number). With an empty field, show nothing there. A `Pressable` with the word `Add` calls `onAdd` with the text. We give you two styles to make it look nice: `field` and `button`.',
       file: 'AddPlant.jsx',
       starter: `import { useState } from 'react';
 import { Image, Pressable, Text, TextInput, View } from 'react-native';
@@ -531,7 +527,7 @@ function Preview() {
   });`,
       bug: {
         line: '<Image source={{ uri: trail.photo }} />',
-        why: 'The old picture was inside the app, so its size was known. A photo from the internet has no size here, so it is 0 by 0.',
+        why: 'The old picture was inside the app, so its size was known. A photo from the internet has no size here, so it is 0 tall.',
         miss: 'That line is fine. Ask of each part: does it have everything it needs to be seen?',
         missAt: {
           'trail.isNew': 'Good question to ask! But `isNew` is `true` or `false`, and React draws nothing for `false`. A number would be a problem.',
@@ -546,7 +542,7 @@ function Preview() {
           options: [
             ['Photos that are too big for the card', 'They are not too big. They have no size at all.'],
             ['A gray box where the photo should be', 'React Native doesn’t draw a box for a missing size. There is nothing to see.'],
-            ['Cards with a name and no photo', 'Every photo loads, uses data, and is drawn 0 wide and 0 tall. No error tells you.'],
+            ['Cards with a name and no photo', 'Every photo loads, uses data, and is drawn 0 tall. No error tells you.'],
           ],
         },
         {
@@ -571,7 +567,7 @@ function Preview() {
       '`{count && ...}` leaves a 0 behind. Write `{count > 0 && ...}`.',
     ],
     explain: {
-      ask: 'A tester says: “the app breaks when I read my last message”. The code has `{unread && <Text>…</Text>}`. What do you say?',
+      ask: 'A teammate says: “I get a red error when I read my last message”. The code has `{unread && <Text>…</Text>}`. What do you say?',
       answer:
         'When the last message is read, unread is the number 0. In JavaScript, 0 && something gives back the 0, not false. React draws numbers, so it tries to put a 0 straight into a View. In React Native, words and numbers must be inside a Text, so we get an error. The fix is unread > 0, which is a real true or false.',
     },
@@ -583,6 +579,6 @@ function Preview() {
       { title: 'React Native docs: Modal', url: 'https://reactnative.dev/docs/modal' },
       { title: 'React docs: Conditional rendering', url: 'https://react.dev/learn/conditional-rendering' },
     ],
-    versions: 'Checked with React Native 0.89 and React 19.3. An empty text next to `&&` was also an error before React Native 0.69.',
+    versions: 'Checked with React Native 0.89 and React 19.3. An empty text next to `&&` was also an error before React Native 0.69. In old versions a loose 0 crashed the whole app. Now you see the error while you develop, and the released app leaves the 0 out.',
   },
 };

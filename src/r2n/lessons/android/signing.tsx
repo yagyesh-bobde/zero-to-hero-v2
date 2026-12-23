@@ -80,7 +80,8 @@ function Watch({ done }: WatchProps) {
 
 /* ---------- write ---------- */
 
-const words = (line: string) => line.trim().replace(/\s+/g, ' ');
+/** On Windows, `.\gradlew` is the same command. */
+const words = (line: string) => line.trim().replace(/\s+/g, ' ').replace(/^(\.\\gradlew(\.bat)?|gradlew\.bat)(?= )/, './gradlew');
 
 export const lesson: Lesson = {
   id: 'signing',
@@ -229,12 +230,14 @@ android {
       storeFile file("upload.keystore")
       storePassword System.[[read]]("UPLOAD_STORE_PASSWORD")
       keyAlias "upload"
-      keyPassword System.getenv("[[name]]")
+      keyPassword System.getenv(
+        "[[name]]")
     }
   }
   buildTypes {
     release {
-      [[which]] signingConfigs.[[config]]
+      [[which]] =
+        signingConfigs.[[config]]
     }
   }
 }`,
@@ -287,7 +290,7 @@ android {
             if (!/^keytool /.test(text)) return 'Start with `keytool`.';
             if (/-genkey/.test(text)) return 'That makes a **new** key. You only want to look: `-list`.';
             if (!/ -list( |$)/.test(text)) return 'Add `-list`.';
-            if (!/ -keystore ["']?(\.\/)?my-upload-key\.keystore["']?( |$)/.test(text)) return 'Say which file: `-keystore my-upload-key.keystore`.';
+            if (!/ -keystore ["']?(\S*\/)?my-upload-key\.keystore["']?( |$)/.test(text)) return 'Say which file: `-keystore my-upload-key.keystore`.';
             return / -v( |$)/.test(text) || 'Add `-v` for the long answer. You need all the details.';
           },
         },
@@ -313,7 +316,8 @@ android {
             if (/ sign /.test(text)) return '`sign` puts a new mark on the file. You want to check it: `verify`.';
             if (!/ verify /.test(text)) return 'After `apksigner` comes the word `verify`.';
             if (!/app-release\.apk["']?( |$)/.test(text)) return 'Name the file: `app-release.apk`.';
-            return / --print-certs( |$)/.test(text) || 'This says only if the mark is good. Add `--print-certs` to see whose it is.';
+            if (!/ --print-certs( |$)/.test(text)) return 'This says only if the mark is good. Add `--print-certs` to see whose it is.';
+            return / --in /.test(text) || /app-release\.apk["']?$/.test(text) || 'The file name comes last, after the options.';
           },
         },
         {

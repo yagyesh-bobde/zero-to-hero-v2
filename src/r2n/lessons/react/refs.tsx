@@ -178,13 +178,13 @@ export default function Recipes() {
         const n = Number(taps);
         if (event === OPEN) {
           return [
-            { at: 'useRef(null)', say: 'React draws `Recipes`. The box `field` is made, and it is empty. There is no text field on the page yet, so there is nothing to put in.', vars: { 'field.current': 'null', 'taps.current': '0' } },
+            { at: 'useRef(null)', say: 'React draws `Recipes`. The box `field` is made, and it is empty. There is no text field on the page yet, so there is nothing to put in.' + (n > 0 ? ' The box `taps` starts at 0 again: a new screen gets new boxes.' : ''), vars: { 'field.current': 'null', 'taps.current': '0' } },
             { at: '<SearchField ref={field} />', say: 'We hand the box to our own component. In React 19, `ref` is a normal prop.', vars: { 'field.current': 'null', 'taps.current': '0' } },
             { at: '<input ref={ref}', say: '`SearchField` gives the box to the `<input>`. React puts the field on the page, and **then** puts the real field in the box.', vars: { 'field.current': '<input>', 'taps.current': '0' } },
           ];
         }
         return [
-          { at: 'onClick={newSearch}', say: 'You tap the button. The drawing is finished long ago, so now it is safe to look in the boxes.', vars: { 'field.current': '<input>', 'taps.current': `${n}` } },
+          { at: 'onClick={newSearch}', say: 'You tap the button. The drawing was finished long ago, so now it is safe to look in the boxes.', vars: { 'field.current': '<input>', 'taps.current': `${n}` } },
           { at: 'taps.current = taps.current + 1', say: `We put ${n + 1} in the box. This changes it **right now**. React doesn’t notice, and doesn’t draw.`, vars: { 'field.current': '<input>', 'taps.current': `${n + 1}`, 'new draws': '0' } },
           { at: 'field.current.focus()', say: 'We take the real field out of its box and tell it: take the cursor. The person can type at once, without tapping the field.', vars: { 'field.current': '<input>', 'taps.current': `${n + 1}`, 'new draws': '0' } },
         ];
@@ -481,7 +481,8 @@ function Preview() {
               await t.advance(2000);
               const saved = (await t.calls('save')).map((args) => String(args[0]));
               t.expect(saved.length <= 1, `We typed “Sun” quickly, and it saved ${saved.length} times: ${saved.map((s) => `“${s}”`).join(', ')}. Stop the old timer at each letter. Its number must survive a new draw.`);
-              t.expect(saved[0] === 'Sun', `It saved “${saved[0] ?? 'nothing'}”. It should save “Sun”.`);
+              t.expect(saved.length > 0, 'We typed “Sun” and waited, and nothing was saved. Call onSave with the text.');
+              t.expect(saved[0] === 'Sun', `It saved “${saved[0]}”. It should save “Sun”.`);
             },
           },
         ],
@@ -529,7 +530,7 @@ function Preview() {
           options: [
             ['“2 tries left”, right away', 'That needs a new draw. Changing a ref doesn’t ask for one.'],
             ['“3 tries left”, until they type the next digit', 'Typing changes `pin`, which is state. That draw shows the new number, too late and by accident.'],
-            ['“3 tries left” forever, also in memory', 'In memory it is 2. After three wrong tries they are locked out, and the screen never warned them in time.'],
+            ['“3 tries left” forever, also in memory', 'In memory it is 2. And the next draw, for any reason, puts that 2 on the screen.'],
           ],
         },
         {

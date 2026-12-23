@@ -73,7 +73,7 @@ function Watch({ done }: WatchProps) {
               ))}
             </div>
           ) : (
-            <Item title="Photo of the roses" sub={back ? 'Which app sent it?' : sec === 0 ? 'Not sent yet' : 'Sending to your diary'} />
+            <Item title="Photo of the roses" sub={back ? (frozen ? 'Only App 2 sent it' : 'Both apps sent it') : sec === 0 ? 'Not sent yet' : 'Sending to your diary'} />
           )}
         </Phone>
         <Row className="justify-center">
@@ -119,7 +119,7 @@ function Watch({ done }: WatchProps) {
 const bodyOf = (text: string) => blockOf(noComments(text, 'c'), /func\s+refreshWeather\s*\(/) ?? '';
 /** The name of the task: `let work = Task {` */
 const taskName = (body: string) => /(?:let|var)\s+(\w+)\s*(?::[^=\n]+)?=\s*Task\b/.exec(body)?.[1];
-const taskBlock = (body: string) => blockOf(body, /\bTask\s*(?:\([^)]*\)\s*)?(?=\{)/) ?? '';
+const taskBlock = (body: string) => blockOf(body, /\bTask(?:\.detached)?\s*(?:\([^)]*\)\s*)?(?=\{)/) ?? '';
 
 const PLAN = 'It plans the next refresh';
 const LOAD = 'It loads the weather in a Task';
@@ -178,7 +178,7 @@ func refresh(_ task: BGTask) {  // iOS calls this
         { at: 'BGTaskScheduler.shared.register', say: 'The app starts. It tells iOS: “for the job with this name, call `refresh`”. This must happen **while the app starts**, every time, because iOS may start the app only for this job.', vars: { time: '08:00' } },
         { at: 'BGAppRefreshTaskRequest', say: 'Mia leaves the app. Now we make a wish: a short refresh. The name must also be in `Info.plist`, or iOS says no.', vars: { time: '08:05' } },
         { at: 'wish.earliestBeginDate', say: '15 times 60 seconds is 15 minutes. But read the name: **earliest**. It means “not before 08:20”. It doesn’t mean “at 08:20”.', vars: { time: '08:05', 'not before': '08:20' } },
-        { at: 'BGTaskScheduler.shared.submit', say: 'We hand in the wish. From here on, iOS decides. It looks at the battery, the network and how often Mia uses the app.', vars: { time: '08:05', 'not before': '08:20' } },
+        { at: 'BGTaskScheduler.shared.submit', say: 'We hand in the wish. (`try?` means: if this fails, go on without an error.) From here on, iOS decides. It looks at the battery, the network and how often Mia uses the app.', vars: { time: '08:05', 'not before': '08:20' } },
         ...(day === 'Mia swipes the app away'
           ? [{ at: 'func refresh', say: 'Mia swiped the app away in the app switcher. For iOS that means “I don’t want this app now”. Don’t count on this function before she opens the app again.', vars: { time: 'the next day', refresh: 'didn’t run' } }]
           : [
@@ -364,6 +364,14 @@ func send(_ photo: Data) {
   }
   self.planNextRefresh()
 }`,
+        `func refreshWeather(_ task: BGTask) {
+  planNextRefresh()
+  let work = Task.detached(priority: .background) {
+    await weather.load()
+    task.setTaskCompleted(success: true)
+  }
+  task.expirationHandler = work.cancel
+}`,
       ],
       wrong: [
         `func refreshWeather(_ task: BGTask) {
@@ -388,6 +396,14 @@ func send(_ photo: Data) {
     task.setTaskCompleted(success: true)
   }
   task.expirationHandler = { print("too slow") }
+}`,
+        `func refreshWeather(_ task: BGTask) {
+  planNextRefresh()
+  task.expirationHandler = { work.cancel() }
+  let work = Task {
+    await weather.load()
+    task.setTaskCompleted(success: true)
+  }
 }`,
       ],
       hints: [
@@ -415,6 +431,7 @@ func send(_ photo: Data) {
             if (!/setTaskCompleted\s*\(\s*success\s*:/.test(body)) return 'iOS waits for an answer. Call `task.setTaskCompleted(success: true)` when the weather is loaded.';
             const at = inside.search(/setTaskCompleted\s*\(\s*success\s*:/);
             if (at < 0) return '`setTaskCompleted` is outside the `Task`. So it runs right away, iOS freezes the app, and the weather never arrives. Move it inside, after the `await`.';
+            if (!/setTaskCompleted\s*\(\s*success\s*:\s*(?!false\b)/.test(inside)) return 'You always say `success: false`. When the weather is loaded, say `true`.';
             const later = /defer\s*\{[^}]*setTaskCompleted/.test(inside);
             return later || at > inside.search(/weather\.load/) || 'You say “done” before the weather is loaded. Move it after the `await` line.';
           },
@@ -423,10 +440,14 @@ func send(_ photo: Data) {
           name: STOP,
           test: (text) => {
             const body = bodyOf(text);
-            const handler = blockOf(body, /expirationHandler\s*=\s*(?=\{)/);
+            const start = body.search(/expirationHandler\s*=/);
+            // `= work.cancel` without braces is fine Swift too
+            const short = /expirationHandler\s*=\s*(\w+\.cancel)\s*$/m.exec(body)?.[1];
+            const handler = short ? `${short}()` : blockOf(body, /expirationHandler\s*=\s*(?=\{)/);
             if (handler === null) return 'Set `task.expirationHandler = { ... }`. iOS calls it when the time is up.';
             const name = taskName(body) ?? /(\w+)\s*=\s*Task\b/.exec(body)?.[1];
             if (!name) return 'Give your `Task` a name, like `let work = Task { ... }`. Then you can cancel it.';
+            if (body.search(new RegExp(`\\b(?:let|var)\\s+${name}\\b`)) > start) return `The handler uses \`${name}\` before it exists, and Swift doesn’t build that. Put the handler **after** the \`Task\`.`;
             return new RegExp(`\\b${name}\\??\\.cancel\\(\\)`).test(squash(handler)) || `In the handler, stop the work with \`${name}.cancel()\`.`;
           },
         },

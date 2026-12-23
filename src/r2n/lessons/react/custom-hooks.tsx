@@ -524,7 +524,7 @@ function Preview() {
           right: 0,
           options: [
             ['Call `useUnread(user?.id)` above the early return, and let the hook do nothing without an id', 'Now the same hooks run on every draw. The “is there a user?” check moves inside the effect, where an `if` is fine.'],
-            ['Rename `useUnread` to `getUnread`', 'That only hides it from the lint tool. There are still hooks inside, and React still counts them.'],
+            ['Rename `useUnread` to `getUnread`', 'That only hides it from the lint tool, the program that warns you about broken rules. There are still hooks inside, and React still counts them.'],
             ['Wrap `useUnread(user.id)` in `try` and `catch`', 'The rules don’t allow a hook in there. And the number of hooks would still change.'],
           ],
         },

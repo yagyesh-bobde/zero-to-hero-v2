@@ -45,7 +45,7 @@ function Reader({ word }: { word: 'hello' | 'buy' }) {
   const lang = typeof value === 'string' ? value : value.lang;
   return <Box name={`“${WORDS[lang][word]}”`} note="Reads it" reads />;
 }
-/** `memo`: only draw again if a prop changes. It has no props, so it never does. */
+/** `memo`: only draw again if a prop changes. Its props never change, so it never does. */
 const Middle = memo(function Middle({ name, word }: { name: string; word: 'hello' | 'buy' }) {
   return (
     <Box name={name}>

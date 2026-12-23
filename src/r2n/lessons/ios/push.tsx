@@ -239,7 +239,7 @@ func userNotificationCenter(
           ask: 'You send a silent push every 10 minutes to keep the scores fresh. What happens on real phones?',
           right: 0,
           options: [
-            ['Many of them never wake the app', 'Apple calls them low priority and promises nothing. Its advice is at most two or three per hour, and iOS drops extra ones.'],
+            ['Many of them never wake the app', 'Apple calls them low priority and promises nothing. Its advice is at most two or three per hour. If you send more, iOS can hold them back.'],
             ['The app wakes up every 10 minutes', 'That can happen while you test on a charger. It is not a promise.'],
             ['Users see an empty banner', 'A silent push has no text, so nothing is ever shown.'],
           ],

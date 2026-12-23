@@ -65,7 +65,7 @@ function RunView({ values, index, isLast }: CodeViewProps<{ event: string; laps:
   const n = Number(values.laps);
   const laps = values.event === LAP ? n + 1 : n;
   const seconds = values.event === OPEN ? 0 : values.event === TICK && isLast ? 6 : 5;
-  const voice = values.event === TICK && index >= 2;
+  const voice = values.event === TICK && index >= 3;
   return (
     <Phone title="Run" label="Running app" height={200}>
       <div className="grid flex-1 place-items-center rounded-xl bg-muted text-center">
@@ -87,6 +87,7 @@ export const lesson: Lesson = {
     ['Stale', 'Old. The value was right once, and it isn’t any more.'],
     ['Listener', 'A function you hand to something else, to be called when something happens.'],
     ['Effect event', 'A function made with `useEffectEvent`. When it is called, it sees the newest props and state.'],
+    ['Linter', 'A tool that reads your code and warns you about likely mistakes, like a value that is missing from the list.'],
   ],
   steps: [
     {

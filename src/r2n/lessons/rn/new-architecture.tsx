@@ -551,7 +551,7 @@ export default function HelpScreen({ note }) {
           ask: 'What is the smallest fix?',
           right: 0,
           options: [
-            ['Keep `await NativePhotos.readAll()`', 'Native can do the slow work on another thread, and JS stays free. Promises are still right for slow work.'],
+            ['Keep `await NativePhotos.readAll()`', 'Native can do the slow work on another thread, and JS stays free. A promise doesn’t use the old bridge either, so it is not the slow part.'],
             ['Call `readAllSync` inside `useLayoutEffect`', 'Then the screen can’t even show up before all photos are read.'],
             ['Set `newArchEnabled=false`', 'That does nothing in 0.82 and later. And the New Architecture is not the problem.'],
           ],

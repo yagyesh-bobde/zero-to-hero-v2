@@ -247,7 +247,7 @@ export default function Songs({ songs, loading, loadMore }) {
         return [
           { at: 'onEndReachedThreshold', say: '0.5 means: half a screen before the end. So we ask early, and people often don’t have to wait.', vars: { 'songs.length': '500', loading: 'false' } },
           { at: 'onEndReached={more}', say: 'You get close to the end, and the list calls `more`.', vars: { 'songs.length': '500', loading: 'false' } },
-          { at: 'if (!loading)', say: 'We check first. The list can call this again while the first answer is still on its way. Then we don’t ask twice.', vars: { 'songs.length': '500', loading: 'true' } },
+          { at: 'if (!loading)', say: 'We are not loading yet, so we ask for more. The list can call this again while the answer is on its way. Then `loading` is `true`, and we don’t ask twice.', vars: { 'songs.length': '500', loading: 'false' } },
           { at: 'ListFooterComponent', say: 'The footer is the last thing in the list. It shows “Loading…” below the last song.', vars: { 'songs.length': '500', loading: 'true' } },
           { at: 'keyExtractor', say: '50 new songs arrive. The old rows have the same keys as before, so they stay as they are. Only new rows are built.', vars: { 'songs.length': '550', loading: 'false' } },
         ];
@@ -601,7 +601,7 @@ function Preview() {
     {
       kind: 'review',
       title: 'An agent sent you this PR',
-      pr: { title: 'Let the shop header scroll away', body: 'The big header took too much space. Now it **scrolls away** with the products. There was a yellow warning about nested lists, and I fixed that too. Tested with our 8 test products.' },
+      pr: { title: 'Let the shop header scroll away', body: 'The big header took too much space. Now it **scrolls away** with the products. There was a warning about nested lists, and I fixed that too. Tested with our 8 test products.' },
       file: 'ShopScreen.jsx',
       lang: 'jsx',
       diff: `
@@ -621,7 +621,7 @@ function Preview() {
     );
   }`,
       bug: {
-        line: '<ScrollView>',
+        line: ['<ScrollView>', '</ScrollView>'],
         why: 'Inside a `ScrollView` the list has no end of the screen. It is as tall as all its rows, so it builds **all** of them.',
         miss: 'That line is not the cause. Ask: which part scrolls now, and does the list know what is on the screen?',
         missAt: {

@@ -317,7 +317,10 @@ import { Pressable, Text } from 'react-native';
 import { FlashList, useRecyclingState } from '@shopify/flash-list';
 
 function RecipeRow({ recipe }) {
-  const [open, setOpen] = useRecyclingState([[start]], [ [[when]] ]);
+  const [open, setOpen] = useRecyclingState(
+    [[start]],
+    [ [[when]] ],
+  );
   return (
     <Pressable style={styles.row} onPress={() => setOpen(!open)}>
       <Text style={styles.name}>{recipe.name}</Text>

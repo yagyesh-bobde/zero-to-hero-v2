@@ -202,6 +202,8 @@ const isBehind = query !== lateQuery;
       kind: 'guess',
       title: 'Guess what happens',
       code: `
+const SlowChart = memo(Chart);
+
 function Stats() {
   const [tab, setTab] = useState('Week');
   const [isPending, startTransition] = useTransition();
@@ -224,7 +226,7 @@ function Stats() {
           right: 1,
           options: [
             ['A blank space where the chart was', 'React keeps the old picture until the new one is complete. It never shows half a chart.'],
-            ['The Week chart and “Busy…”', '`isPending` turns true at once. The old chart stays until the new one is ready.'],
+            ['The Week chart and “Busy…”', '`isPending` turns true at once, and `memo` skips the old chart in that quick draw. The old chart stays until the new one is ready.'],
             ['The Year chart, but empty', 'The chart gets “Year” only in the background. That draw isn’t on the screen yet.'],
           ],
         },
@@ -233,7 +235,7 @@ function Stats() {
           right: 2,
           options: [
             ['First Year, and then Month', 'React drops the Year chart as soon as it has something newer to draw.'],
-            ['Year, because it came first', 'The newest update counts. An old transition never wins from a newer one like this.'],
+            ['Year, because it came first', 'The newest update counts. Here an old transition never wins over a newer one.'],
             ['Only Month', 'React stops working on Year and goes on with Month. No time is lost on a chart nobody wants.'],
           ],
         },
@@ -241,7 +243,7 @@ function Stats() {
           ask: 'Does the transition make `SlowChart` draw **faster**?',
           right: 0,
           options: [
-            ['No, it still takes half a second', 'The work is the same. But it is cut in small pieces, so taps and typing get a turn in between.'],
+            ['No, it still takes half a second', 'The work is the same. But React can take a break between two components, so taps and typing get a turn.'],
             ['Yes, React uses a second thread', 'It all happens on the same JavaScript thread. React only takes breaks.'],
             ['Yes, it draws only what is visible', 'React draws the whole chart. If the chart itself is too slow, you still have to fix that.'],
           ],
@@ -264,7 +266,7 @@ startTransition(() => {
     {
       kind: 'fill',
       title: 'Fill the gaps',
-      intro: 'Now with the other hook. `useDeferredValue` gives you a copy of a value that may run behind. `SongList` is slow, and it is given to you. The field must stay fast, and people should see when the list is behind.',
+      intro: 'Now with the other hook. `useDeferredValue` gives you a copy of a value that may run behind. `SongList` is given to you. It is slow, and already wrapped in `memo`. The field must stay fast, and people should see when the list is behind.',
       file: 'SongSearch.jsx',
       lang: 'jsx',
       code: `
@@ -363,7 +365,7 @@ function Preview() {
     {
       kind: 'write',
       title: 'Now write it yourself',
-      task: 'A library app has two buttons, **New** and **Popular**. It starts at New. `<Shelf kind="New" />` is given to you. It is slow, and `kind` is the name of a button. When someone taps a button, the line `Tab: Popular` changes **at once**. The shelf follows in a transition. As long as the shelf is behind, show `Updating…`.',
+      task: 'A library app has two buttons, **New** and **Popular**. It starts at New. `<Shelf kind="New" />` is given to you. It is slow and already wrapped in `memo`, and `kind` is the name of a button. When someone taps a button, the line `Tab: Popular` changes **at once**. The shelf follows in a transition. As long as the shelf is behind, show `Updating…`.',
       file: 'Library.jsx',
       starter: `import { useState, useTransition } from 'react';
 
@@ -436,7 +438,7 @@ export default function Library() {
   };
   return <>
     <button onClick={open('New')}>New</button><button onClick={open('Popular')}>Popular</button>
-    <p>Tab: {state.tab} {state.tab === kind ? '' : 'Updating…'}</p>
+    <p>Tab: {state.tab} {state.tab === kind ? '' : 'Updating...'}</p>
     <Shelf kind={kind} />
   </>;
 }`,
@@ -499,7 +501,7 @@ function Preview() {
               await t.click('Popular');
               const text = await t.text();
               t.expect(text.includes('Tab: Popular') && text.includes('Popular books'), `After tapping Popular the screen says “${text}”. It should show “Tab: Popular” and the Popular shelf.`);
-              t.expect(!text.includes('Updating…'), 'The shelf is ready, but the screen still says “Updating…”.');
+              t.expect(!text.includes('Updating'), 'The shelf is ready, but the screen still says “Updating…”.');
             },
           },
           {
@@ -517,7 +519,7 @@ function Preview() {
               await t.render();
               await t.click('Popular');
               const screen = String(await t.eval("seen.find((s) => s.kind === 'Popular')?.screen"));
-              t.expect(screen.includes('Updating…'), 'While React was drawing the shelf, the screen didn’t say “Updating…”.');
+              t.expect(screen.includes('Updating'), 'While React was drawing the shelf, the screen didn’t say “Updating…”.');
             },
           },
         ],

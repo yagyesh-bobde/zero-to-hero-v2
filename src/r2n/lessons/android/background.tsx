@@ -235,22 +235,34 @@ WorkManager.getInstance(context).enqueueUniquePeriodicWork(
       file: 'AndroidManifest.xml',
       lang: 'xml',
       code: `
-<uses-permission
-  android:name="android.permission.FOREGROUND_SERVICE" />
-<uses-permission
-  android:name="android.permission.FOREGROUND_SERVICE_[[perm]]" />
+<uses-permission android:name=
+  "android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name=
+  "android.permission.[[perm]]" />
 
 <application>
   <service
     android:name=".RouteService"
-    android:[[attr]]="[[type]]"
+    android:[[attr]]=
+      "[[type]]"
     android:exported="false" />
 </application>`,
       gaps: {
         perm: {
-          answer: 'LOCATION',
-          hint: 'The service follows where you are. In permission names, every letter is a capital.',
-          say: (v) => (v === 'location' ? 'Right word. Permission names are written in capital letters.' : /DATA_?SYNC/i.test(v) ? 'Data sync is for uploads and downloads. This service follows where you are.' : undefined),
+          answer: 'FOREGROUND_SERVICE_LOCATION',
+          hint: 'Start like the line above: `FOREGROUND_SERVICE`. Then add `_` and the kind of work. This service follows where you are, so it needs your **location**.',
+          say: (v) =>
+            /DATA_?SYNC/i.test(v)
+              ? 'Data sync is for uploads and downloads. This service follows where you are.'
+              : /^ACCESS_/.test(v)
+                ? 'The app needs that one too, to read the location. But this line is about the **service**. Start with `FOREGROUND_SERVICE`.'
+                : v === 'FOREGROUND_SERVICE'
+                  ? 'That is the line above. Add `_` and the kind of work.'
+                  : v === 'LOCATION'
+                    ? 'Right kind. Now put `FOREGROUND_SERVICE_` in front.'
+                    : /[a-z]/.test(v)
+                      ? 'Permission names are written in capital letters.'
+                      : undefined,
         },
         attr: {
           answer: 'foregroundServiceType',
@@ -259,11 +271,11 @@ WorkManager.getInstance(context).enqueueUniquePeriodicWork(
         },
         type: {
           answer: 'location',
-          hint: 'The same word as in the permission, but in small letters.',
+          hint: 'The last word of the permission, but in small letters.',
           say: (v) => (v === 'LOCATION' ? 'Here the word is in small letters.' : v === 'dataSync' ? 'That type is for uploads and downloads, and Android stops it after 6 hours a day in the background.' : undefined),
         },
       },
-      wrong: { perm: 'DATA_SYNC', attr: 'foregroundServiceType', type: 'dataSync' },
+      wrong: { perm: 'FOREGROUND_SERVICE_DATA_SYNC', attr: 'foregroundServiceType', type: 'dataSync' },
       View: ({ right, passed }) => (
         <Phone os="android" label="Locked phone in a pocket" height={215}>
           <Item title={passed ? 'Recording your run' : 'No notification'} sub={passed ? 'The user can always see it' : 'The service can’t start yet'} tone={passed ? 'good' : 'bad'} />
@@ -356,7 +368,7 @@ WorkManager.getInstance(context).enqueueUniquePeriodicWork(
         'Hand it over with `WorkManager.getInstance(context).enqueueUniquePeriodicWork(...)`. It wants three things: the name, `ExistingPeriodicWorkPolicy.KEEP`, and your job.',
       ],
       checks: [
-        { name: 'The brackets match', test: (text) => balanced(clean(text)) || 'Not complete yet. A `{`, `(` or `<` has no partner.' },
+        { name: 'The brackets match', test: (text) => balanced(clean(text)) || 'Not complete yet. A `{` or `(` has no partner.' },
         {
           name: NET,
           test: (text) => {
@@ -373,7 +385,7 @@ WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             const job = /PeriodicWorkRequestBuilder\s*<\s*RefreshBooksWorker\s*>\s*\(([\s\S]*?\w\s*\)?)\s*\)|PeriodicWorkRequest\s*\.\s*Builder\s*\(\s*RefreshBooksWorker::class\.java\s*,([\s\S]*?)\)/.exec(code);
             if (!job) return 'Make the job with `PeriodicWorkRequestBuilder<RefreshBooksWorker>(...)`.';
             const time = job[0];
-            return /\b6L?\s*,\s*(repeatIntervalTimeUnit\s*=\s*)?TimeUnit\s*\.\s*HOURS|\b360L?\s*,\s*(repeatIntervalTimeUnit\s*=\s*)?TimeUnit\s*\.\s*MINUTES|ofHours\s*\(\s*6L?|ofMinutes\s*\(\s*360L?/.test(time) || 'The job must repeat every 6 hours: `(6, TimeUnit.HOURS)`.';
+            return /\b6L?\s*,\s*(repeatIntervalTimeUnit\s*=\s*)?(java\.util\.concurrent\.)?TimeUnit\s*\.\s*HOURS|\b360L?\s*,\s*(repeatIntervalTimeUnit\s*=\s*)?(java\.util\.concurrent\.)?TimeUnit\s*\.\s*MINUTES|ofHours\s*\(\s*6L?\s*\)|ofMinutes\s*\(\s*360L?\s*\)|\b6\s*\.\s*hours\b/.test(time) || 'The job must repeat every 6 hours: `(6, TimeUnit.HOURS)`.';
           },
         },
         {
@@ -461,7 +473,7 @@ WorkManager.getInstance(context).enqueueUniquePeriodicWork(
   recap: {
     points: [
       'In the background, JS timers stop on Android. Save a time, not a count.',
-      'Must get done, but not at an exact moment? WorkManager. It survives restarts, and it repeats every 15 minutes at most.',
+      'Must get done, but not at an exact moment? WorkManager. It survives restarts. The shortest repeat is 15 minutes.',
       'Going on right now, and the user knows? A foreground service, with a type and a notification.',
       'An exact time that people wait for? An exact alarm. On newer Android versions it needs a special permission.',
       'Doze and app standby can delay jobs. The less someone uses your app, the longer the wait.',
@@ -479,6 +491,6 @@ WorkManager.getInstance(context).enqueueUniquePeriodicWork(
       { title: 'React Native docs: Headless JS', url: 'https://reactnative.dev/docs/headless-js-android' },
     ],
     versions:
-      'Checked with Android 17 (API 37) and React Native 0.89. Exact alarms: calendar and alarm apps can declare `USE_EXACT_ALARM`. Other apps need `SCHEDULE_EXACT_ALARM`, and since Android 14 it is off for new installs until the user turns it on. A `dataSync` service may run 6 hours a day in the background since Android 15.',
+      'Checked with Android 17 (API 37) and React Native 0.89. Exact alarms: calendar and alarm apps can declare `USE_EXACT_ALARM`. Other apps need `SCHEDULE_EXACT_ALARM`, and since Android 14 it is off for new installs until the user turns it on. A `dataSync` service may run 6 hours a day in the background since Android 15. React Native is testing a setting that keeps JS timers going in the background. In 0.89 it is off.',
   },
 };

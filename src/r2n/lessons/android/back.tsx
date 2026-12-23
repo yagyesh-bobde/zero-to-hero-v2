@@ -247,7 +247,7 @@ onBackPressedDispatcher.addCallback(this, callback)`,
           right: 1,
           options: [
             ['It stops working', 'The flag turns off the animations of the system. React Native’s callback still runs.'],
-            ['It keeps working', 'React Native uses the AndroidX callback, and that one runs with or without the flag.'],
+            ['It keeps working', 'React Native registers its own back function, and Android calls that one with or without the flag.'],
             ['It is called two times', 'There is one press and one callback, so your listeners are asked once.'],
           ],
         },

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Btn, Item, Log, Phone, Row, Side, Sides, StateMap, type LogLine } from '../../kit';
-import { blockOf, noComments } from '../../kit/text';
+import { balanced, blockOf, noComments } from '../../kit/text';
 import { choice, codeStep, type Lesson, type WatchProps } from '../../types';
 
 type AppMode = 'gone' | 'active' | 'inactive' | 'background' | 'suspended';
@@ -90,7 +90,7 @@ function Watch({ done }: WatchProps) {
   );
 }
 
-const CALLBACK = (name: string) => new RegExp(`func\\s+${name}\\s*\\(\\s*_\\s+\\w+\\s*:\\s*UIScene\\s*\\)`);
+const CALLBACK = (name: string) => new RegExp(`func\\s+${name}\\s*\\(\\s*_(?:\\s+\\w+)?\\s*:\\s*UIScene\\s*\\)`);
 const NAMES = ['sceneDidBecomeActive', 'sceneWillResignActive', 'sceneDidEnterBackground', 'sceneWillEnterForeground'];
 const calls = (text: string, name: string, method: string) => new RegExp(`\\bworkout\\s*\\.\\s*${method}\\s*\\(\\s*\\)`).test(blockOf(noComments(text), CALLBACK(name)) ?? '');
 /** Checks that `workout.method()` stands in the function that iOS calls at the right moment. */
@@ -398,7 +398,7 @@ function Saved({ now }) {
     print("hello")
     self.workout.resume()
   }
-  func sceneWillResignActive(_ s: UIScene) {
+  func sceneWillResignActive(_: UIScene) {
     workout.pause()
     workout.save()
   }
@@ -450,6 +450,7 @@ function Saved({ now }) {
         'One of them looks like this: `func sceneDidBecomeActive(_ scene: UIScene) { workout.resume() }`.',
       ],
       checks: [
+        { name: 'The brackets match', test: (text) => balanced(noComments(text)) || 'Not complete yet. A `{` or `(` has no partner.' },
         {
           name: 'The workout pauses when the app stops being active',
           test: inside('sceneWillResignActive', 'pause', {
@@ -496,7 +497,8 @@ function Saved({ now }) {
 
     func application(
       _ application: UIApplication,
-      didFinishLaunchingWithOptions options: LaunchOptions?
+      didFinishLaunchingWithOptions
+        options: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
 +     queue.load()
       return true

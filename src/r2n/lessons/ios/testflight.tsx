@@ -36,7 +36,7 @@ function Watch({ done }: WatchProps) {
   const give = () => {
     if (!build) return;
     setBuild({ ...build, state: 'In beta review' });
-    tell('Mia is an **external** tester. The first build of a version for people like her is checked by Apple. This is called beta review. In real life it can take a day.');
+    tell('Mia is an **external** tester. The first build of a version for people like her is checked by Apple. This is called beta review. In real life you wait longer, and Apple promises no time.');
     after(1100, () => {
       setBuild({ ...build, state: 'Testing' });
       tell('Apple said yes. Now Mia can install it too.');
@@ -172,7 +172,7 @@ export const lesson: Lesson = {
           ...(there === '2.1.0 (42)'
             ? []
             : missing
-              ? [{ at: 'ITSAppUsesNonExemptEncryption', say: 'Without this key, the build waits with a warning: “Missing Compliance”. Someone must answer Apple’s questions about encryption, for **every** build. Until then, nobody can test it.', vars: { ...vars, result: 'waits for an answer' } }]
+              ? [{ at: 'ITSAppUsesNonExemptEncryption', say: 'Without this key, the build waits with a warning: “Missing Compliance”. Someone must answer Apple’s questions about encryption, for **every** build. Until then, it doesn’t go on to your testers.', vars: { ...vars, result: 'waits for an answer' } }]
               : [{ at: '<false/>', say: '**Encryption** means making data secret. Some countries have rules about it. An app that only uses normal `https` from iOS can say `false` here. Then Apple doesn’t ask, and the build goes on.', vars: { ...vars, result: 'testers can have it' } }]),
         ];
       },
@@ -189,9 +189,9 @@ export const lesson: Lesson = {
       },
       more: {
         title: 'Why does my file say $(MARKETING_VERSION)?',
-        body: 'That is normal in a React Native app. `Info.plist` holds `$(MARKETING_VERSION)` and `$(CURRENT_PROJECT_VERSION)`, and Xcode fills them in. You find both numbers in Xcode, under General, as Version and Build. A build server can give the number in the command. If you upload with Xcode’s own window, Xcode can also raise the number for you.',
+        body: 'That is normal in a React Native app. `Info.plist` holds `$(MARKETING_VERSION)` and `$(CURRENT_PROJECT_VERSION)`, and Xcode fills them in. You find both numbers in Xcode, under General, as Version and Build. A build server can give the number in the command. If you upload with Xcode’s own window, Xcode can also raise the number for you. Does your app use CocoaPods? Then write `-workspace ios/Recipes.xcworkspace` instead of `-project`.',
         lang: 'sh',
-        code: `xcodebuild -workspace ios/Recipes.xcworkspace \\
+        code: `xcodebuild -project ios/Recipes.xcodeproj \\
   -scheme Recipes \\
   -archivePath build/Recipes.xcarchive \\
   CURRENT_PROJECT_VERSION=43 \\
@@ -250,7 +250,7 @@ export const lesson: Lesson = {
       lang: 'sh',
       code: `
 # 1. Build the app for other people
-xcodebuild -workspace ios/Bakery.xcworkspace \\
+xcodebuild -project ios/Bakery.xcodeproj \\
   -scheme Bakery \\
   -archivePath build/Bakery.xcarchive \\
   [[archive]]
@@ -428,7 +428,7 @@ xcrun altool --upload-app -f build/Bakery.ipa $LOGIN`,
 + BUILD=$(date +%d)
 + echo "Uploading build $BUILD"
 
-  xcodebuild -workspace ios/Museum.xcworkspace \\
+  xcodebuild -project ios/Museum.xcodeproj \\
     -scheme Museum \\
     -archivePath build/Museum.xcarchive \\
     CURRENT_PROJECT_VERSION=$BUILD \\
@@ -478,7 +478,7 @@ xcrun altool --upload-app -f build/Bakery.ipa $LOGIN`,
     explain: {
       ask: 'A product manager asks: “you uploaded the build an hour ago, why can’t our customers test it?”',
       answer:
-        'An upload is only the first gate. After it, Apple processes the build, and that takes a while. Then our own team can test it. Customers are external testers, and for them Apple checks the first build of each version. That can take a day. So I look in App Store Connect to see what it is waiting for. If it says Missing Compliance, it waits for us, and I answer the question about encryption. For the next build of the same version it is often much faster.',
+        'An upload is only the first gate. After it, Apple processes the build, and that takes a while. Then our own team can test it. Customers are external testers, and for them Apple checks the first build of each version. Apple promises no time for that. So I look in App Store Connect to see what it is waiting for. If it says Missing Compliance, it waits for us, and I answer the question about encryption. For the next build of the same version it is often much faster.',
     },
     sources: [
       { title: 'Apple help: TestFlight overview', url: 'https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/' },
@@ -487,6 +487,6 @@ xcrun altool --upload-app -f build/Bakery.ipa $LOGIN`,
       { title: 'Apple docs: Complying with encryption export regulations', url: 'https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations' },
       { title: 'Apple: Upcoming requirements', url: 'https://developer.apple.com/news/upcoming-requirements/' },
     ],
-    versions: 'Checked in December 2026. Uploads must be built with Xcode 26 and the iOS 26 SDK or newer. Apple raises this about once a year, so look at the “Upcoming requirements” page.',
+    versions: 'The commands use `-project`, as in new React Native 0.89 apps. An app with CocoaPods needs `-workspace` and its `.xcworkspace` file. Checked in December 2026. Uploads must be built with Xcode 26 and the iOS 26 SDK or newer. Apple raises this about once a year, so look at the “Upcoming requirements” page.',
   },
 };

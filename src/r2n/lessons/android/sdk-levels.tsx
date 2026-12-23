@@ -239,7 +239,7 @@ android {
         compile: { answer: '37', hint: 'The task says it: build with API 37.' },
         min: {
           answer: 'minSdkVersion',
-          alts: ['minSdk'],
+          alts: ['minSdk', 'minSdk =', 'minSdkVersion ='],
           hint: 'The oldest phone that can install the app. In this file the names end with `Version`.',
           say: (v) => (/^max/i.test(v) ? 'That would keep **new** phones out.' : v.toLowerCase() === 'minsdkversion' ? 'Right word. Check the capital letters: `minSdkVersion`.' : undefined),
         },
@@ -255,12 +255,12 @@ android {
         },
       },
       wrong: { compile: '37', min: 'maxSdkVersion', target: '35', code: '118' },
-      View: ({ right }) => (
+      View: ({ right, values }) => (
         <Panel title="Google Play, new release">
           <Item title="Build" sub={right.compile ? 'Made with API 37' : 'No file yet'} tone={right.compile ? 'good' : undefined} />
           <Item title="Phones" sub={right.min ? 'Android 8 and newer' : 'Which phones?'} tone={right.min ? 'good' : 'warn'} />
-          <Item title="Target" sub={right.target ? 'New enough' : 'Must be 36 or higher'} tone={right.target ? 'good' : 'bad'} />
-          <Item title="Version number" sub={right.code ? '119 comes after 118' : 'Must be bigger than 118'} tone={right.code ? 'good' : 'bad'} />
+          <Item title="Target" sub={Number(values.target) >= 36 ? 'New enough' : 'Must be 36 or higher'} tone={Number(values.target) >= 36 ? 'good' : 'bad'} />
+          <Item title="Version number" sub={Number(values.code) > 118 ? `${values.code.trim()} comes after 118` : 'Must be bigger than 118'} tone={Number(values.code) > 118 ? 'good' : 'bad'} />
         </Panel>
       ),
       passed: 'Right. Built with the newest, tested with the rules of 36, open for phones back to Android 8.',

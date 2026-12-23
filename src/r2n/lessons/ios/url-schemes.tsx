@@ -295,7 +295,7 @@ export default function App() {
           <Item
             className="mt-auto [&_.truncate]:whitespace-normal"
             title={passed ? 'The library app opens' : 'No app opens'}
-            sub={passed ? 'iOS found your scheme' : right.types && right.schemes ? 'The scheme doesn’t match the link' : 'iOS can’t find your list of schemes'}
+            sub={passed ? 'iOS found your scheme' : right.types && right.schemes ? 'The scheme doesn’t match the link' : 'iOS can’t find your scheme'}
             tone={passed ? 'good' : 'bad'}
           />
         </Phone>

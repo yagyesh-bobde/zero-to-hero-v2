@@ -266,7 +266,7 @@ export default function Practice() {
           answer: 'count === days.length',
           alts: ['count === 3', 'days.every((d) => d)'],
           hint: 'It is perfect when you did as many days as there are. Compare two numbers.',
-          say: (v) => (/useState/.test(v) ? 'Then you would have to update it by hand. Work it out from `count`.' : /^(true|false)$/.test(v) ? 'That never changes. When is a week perfect?' : /^[^=]*[^=!<>]=[^=]/.test(v) ? 'One `=` changes something. To compare, use `===`.' : undefined),
+          say: (v) => (/useState/.test(v) ? 'Then you would have to update it by hand. Work it out from `count`.' : /^(true|false)$/.test(v) ? 'That never changes. Is it perfect when you did one day, or when you did all of them?' : /^[^=]*[^=!<>]=[^=>]/.test(v) ? 'One `=` changes something. To compare, use `===`.' : undefined),
         },
       },
       wrong: { test: 'd', perfect: 'useState(count === 3)[0]' },

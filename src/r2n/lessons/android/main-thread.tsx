@@ -109,7 +109,7 @@ function threadOf(source: string, target: RegExp): Thread | null {
   for (let i = 0; i < m.index; i += 1) {
     if (text[i] === '{') {
       const before = text.slice(0, i);
-      const pool = /(?:launch|withContext|async)\s*\(\s*(?:context\s*=\s*)?Dispatchers\s*\.\s*(\w+)[^(){}]*\)\s*$/.exec(before)?.[1];
+      const pool = /(?:launch|withContext|async)\s*\(\s*(?:context\s*=\s*)?Dispatchers\s*\.\s*(\w+)[^(){}]*\)\s*$/.exec(before)?.[1] ?? /CoroutineScope\s*\(\s*Dispatchers\s*\.\s*(\w+)[^(){}]*\)\s*\.\s*launch\s*$/.exec(before)?.[1];
       const next: Thread | undefined = pool ? (/^Main/.test(pool) ? 'main' : 'background') : /\bthread\s*(\([^(){}]*\))?\s*$/.test(before) ? 'background' : /(runOnUiThread|\.\s*post)\s*$/.test(before) ? 'main' : undefined;
       stack.push(next ?? stack.at(-1)!);
     }
@@ -117,8 +117,21 @@ function threadOf(source: string, target: RegExp): Thread | null {
   }
   return stack.at(-1)!;
 }
+/** Where the outer `launch { ... }` around this call begins. -1 when it is in none. */
+function launchOf(source: string, target: RegExp): number {
+  const text = noComments(source);
+  const m = target.exec(text);
+  const stack: number[] = [];
+  for (let i = 0; m && i < m.index; i += 1) {
+    if (text[i] === '{') stack.push(/\blaunch\s*(\([^{}]*\))?\s*$/.test(text.slice(0, i)) ? i : -1);
+    if (text[i] === '}') stack.pop();
+  }
+  return stack.find((at) => at >= 0) ?? -1;
+}
 const READ = /store\s*\.\s*readAll\s*\(\s*\)/;
 const SHOW = /list\s*\.\s*show\s*\(/;
+/** `launch` doesn't wait. A `show` after its block runs before the tickets are there. */
+const tooEarly = (text: string) => launchOf(text, READ) >= 0 && (launchOf(text, SHOW) < 0 || (launchOf(text, SHOW) !== launchOf(text, READ) && !/\.\s*await\s*\(/.test(noComments(text))));
 
 export const lesson: Lesson = {
   id: 'main-thread',
@@ -168,7 +181,7 @@ class PhotoScreen(private val scope: CoroutineScope) {
         return [
           { at: 'fun onSaveTap', say: 'The user taps. Every touch arrives on the **main thread**, so this function runs there.', vars: { 'this line runs on': 'main' } },
           { at: 'spinner.show()', say: 'Only the main thread may change views, so this is the right place. It must stay quick: a new frame is due every 16 ms.', vars: { 'this line runs on': 'main', 'time for a frame': '16 ms' } },
-          { at: 'scope.launch(Dispatchers.Default)', say: '`launch` starts a **coroutine**. `Dispatchers.Default` sends it to a background worker. The main thread doesn’t wait. It goes back to drawing.', vars: { 'this line runs on': 'main', 'main is': 'free again' } },
+          { at: 'scope.launch(Dispatchers.Default)', say: '`launch` starts a **coroutine**. `scope` is its owner: when the owner ends, the work stops. `Dispatchers.Default` sends it to a background worker. The main thread doesn’t wait. It goes back to drawing.', vars: { 'this line runs on': 'main', 'main is': 'free again' } },
           { at: 'val small = shrink', say: `The slow part takes ${ms} ms, far away from the screen. ${bad}`, vars: { 'this line runs on': 'background', 'main is': 'drawing' } },
           { at: 'withContext(Dispatchers.Main)', say: 'The result is ready. We want to change views, so we go back to the main thread.', vars: { 'this line runs on': 'main' } },
           { at: ['spinner.hide()', 'preview.show(small)'], say: 'Two quick changes, and the new picture is there.', vars: { 'this line runs on': 'main' } },
@@ -246,7 +259,7 @@ Reason: Input dispatching timed out
           right: 1,
           options: [
             ['The window shows after exactly 5 seconds', 'The clock for touches starts with a touch. There was none.'],
-            ['No touch is waiting, so this rule doesn’t start', 'You were lucky. The screen was frozen, and the next user will tap. Other timers, for example for services, have their own rules.'],
+            ['No touch is waiting, so this rule doesn’t start', 'You were lucky. The screen was frozen, and the next user will tap. Other timers, for example for work in the background, have their own rules.'],
             ['Android makes the thread faster', 'Android can’t speed up your work. It can only offer to close the app.'],
           ],
         },
@@ -345,6 +358,11 @@ fun openBook(id: String) {
     launch(Dispatchers.Main) { list.show(all) }
   }
 }`,
+        `fun loadTickets() {
+  scope.launch {
+    list.show(withContext(Dispatchers.IO) { store.readAll() })
+  }
+}`,
       ],
       wrong: [
         `fun loadTickets() {
@@ -358,6 +376,12 @@ fun openBook(id: String) {
     val tickets = store.readAll()
     list.show(tickets)
   }
+}`,
+        `fun loadTickets() {
+  scope.launch(Dispatchers.IO) {
+    val tickets = store.readAll()
+  }
+  list.show(tickets)
 }`,
         `fun loadTickets() {
   val tickets = runBlocking(Dispatchers.IO) { store.readAll() }
@@ -390,6 +414,7 @@ fun openBook(id: String) {
             const code = noComments(text);
             if (!SHOW.test(code)) return 'Show the result with `list.show(tickets)`.';
             if (threadOf(text, SHOW) !== 'main') return '`list.show` runs on a background thread. Only the main thread may change views. Go back with `withContext(Dispatchers.Main) { ... }`.';
+            if (tooEarly(text)) return '`list.show` is outside the `launch` block that reads. `launch` doesn’t wait, so there are no tickets yet at that line. Move it inside the block.';
             return threadOf(text, READ) === 'background' || 'It is on the main thread now. Move the reading away first.';
           },
         },
@@ -400,12 +425,13 @@ fun openBook(id: String) {
         const blocking = /runBlocking/.test(noComments(text));
         const frozen = read === 'main' || blocking;
         const work: Block = { at: 200, len: 5200, text: 'readAll', tone: frozen ? 'bad' : 'info' };
-        const last: Block = { at: 5400, len: 1100, text: 'show', tone: show === 'main' ? 'good' : 'bad' };
+        const early = read === 'background' && show !== null && tooEarly(text);
+        const last: Block = { at: early ? 200 : 5400, len: 1100, text: 'show', tone: show === 'main' && !early ? 'good' : 'bad' };
         return (
           <div className="grid gap-4 rounded-2xl border bg-card p-4">
             <Item
               title="Tickets"
-              sub={read === null ? 'Nobody reads them' : frozen ? 'Frozen while loading' : show === 'background' ? 'Crash: wrong thread' : 'Smooth while loading'}
+              sub={read === null ? 'Nobody reads them' : frozen ? 'Frozen while loading' : show === 'background' ? 'Crash: wrong thread' : early ? 'Shown before they are read' : 'Smooth while loading'}
               tone={read === null ? undefined : done ? 'good' : 'bad'}
               right={done ? <Badge tone="good">Fixed</Badge> : undefined}
             />
@@ -469,7 +495,7 @@ fun openBook(id: String) {
           right: 1,
           options: [
             ['Change `Dispatchers.IO` to `Dispatchers.Default`', 'That is another pool of workers. The main thread would still wait.'],
-            ['Start it with `lifecycleScope.launch`, and use the saved settings until it is done', 'The app opens at once with what it has. The new settings come in later.'],
+            ['Start it with `lifecycleScope.launch`, and use the saved settings until it is done', 'The app opens at once with what it has. The new settings come in later. `lifecycleScope` belongs to the window and ends with it.'],
             ['Add a timeout of 10 seconds', 'Android already steps in after 5. And 4 frozen seconds are bad too.'],
           ],
         },

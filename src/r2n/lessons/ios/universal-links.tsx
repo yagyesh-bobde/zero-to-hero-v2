@@ -168,7 +168,7 @@ const RECIPES_FILE = `
 const GYM = 'ABCDE12345.com.example.gym';
 const GYM_LINKS: { path: string; name: string; app: boolean }[] = [
   { path: '/class/yoga', name: 'Yoga class', app: true },
-  { path: '/class/print/yoga', name: 'Page for the printer', app: false },
+  { path: '/class/print/yoga', name: 'Printer page', app: false },
   { path: '/jobs', name: 'Work at the gym', app: false },
 ];
 const NAMES_APP = 'The file names the right app';
@@ -494,7 +494,7 @@ func scene(_ scene: UIScene,
           ask: 'Who gets hurt?',
           right: 0,
           options: [
-            ['People who tap a gym link: it opens Safari instead of the app', 'New installs can’t get the file, and old installs lose it when they check again. Nobody sees an error message.'],
+            ['People who tap a gym link: it opens Safari instead of the app', 'New installs can’t get the file, and old installs can lose it when they check again. Nobody sees an error message.'],
             ['Everyone who visits the website', 'The website is fine. A browser follows a redirect without a problem.'],
             ['Nobody, because iOS follows redirects', 'Safari does, but iOS doesn’t follow them for this file. Apple’s docs say so.'],
           ],
@@ -523,7 +523,7 @@ func scene(_ scene: UIScene,
     explain: {
       ask: 'A tester says: “the link in our email opens Safari, not the app”. What do you check?',
       answer:
-        'First I ask how they tested. Typing the address in Safari always stays in Safari, so I send them a link in Notes and they tap it. Then I check the app: does it list applinks and this exact domain? Then the website: I open the apple-app-site-association file with curl and look for a 200 answer, not a redirect. In the file I check the team ID, the bundle ID and the rules. If I fixed something today, I install the app again, because the phone keeps an old copy.',
+        'First I ask how they tested. Typing the address in Safari always stays in Safari, so I send them a link in Notes and they tap it. They can also press it long: iOS then offers the app and Safari, and remembers what they pick. Then I check the app: does it list applinks and this exact domain? Then the website: I open the apple-app-site-association file with curl and look for a 200 answer, not a redirect. In the file I check the team ID, the bundle ID and the rules. If I fixed something today, I install the app again, because the phone keeps an old copy.',
     },
     sources: [
       { title: 'Apple docs: Supporting associated domains', url: 'https://developer.apple.com/documentation/xcode/supporting-associated-domains' },

@@ -88,7 +88,13 @@ const NoteText = ({ text }: { text: string }) => (
 
 /* ---------- write ---------- */
 
-const words = (line: string) => line.trim().replace(/\s+/g, ' ').replace(/["']/g, '');
+/** `adb -d`, `adb -s PHONE` and `adb shell logcat` read the same log. */
+const words = (line: string) =>
+  line
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/["']/g, '')
+    .replace(/^adb (?:(?:-[de]|-s \S+|shell) )+logcat/, 'adb logcat');
 
 export const lesson: Lesson = {
   id: 'logcat',
@@ -166,6 +172,7 @@ retrace mapping.txt trace.txt  # short names back to real names`,
     {
       kind: 'guess',
       title: 'What kind of crash is it?',
+      intro: 'Say the answer in your head before you tap. These logs are made up and shortened, but they have the real shape.',
       questions: [
         {
           ask: 'Users of a release build report this. Where do you look?',
@@ -178,7 +185,7 @@ MovieRow@1:48211
 renderItem@1:51902`,
           right: 0,
           options: [
-            ['In your JavaScript, in the component `MovieRow`', '`JavascriptException` says it. In a release, an error that nobody catches in JS closes the app. `1:48211` needs the source map of this release.'],
+            ['In your JavaScript, in the component `MovieRow`', '`JavascriptException` says it. In a release, an error that nobody catches in JS closes the app. To turn `1:48211` into a real line, you need the source map of this release: a file that leads from the packed JS back to your code.'],
             ['In the Kotlin code, because it says `FATAL EXCEPTION`', 'Kotlin only delivered the bad news. The error and its lines come from JS.'],
             ['In React Native itself, because of `com.facebook.react`', 'React Native only wrapped your error. Look at what is inside.'],
           ],
@@ -189,13 +196,13 @@ renderItem@1:51902`,
           code: `Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0
 pid: 7802, tid: 7844, name: decoder  >>> com.movieclub <<<
 backtrace:
-  #00 pc 0004f1c8  .../lib/arm64/libfastimage.so
-  #01 pc 0004ee10  .../lib/arm64/libfastimage.so`,
+  #00 pc 0004f1c8  .../lib/arm64/libposterdecoder.so
+  #01 pc 0004ee10  .../lib/arm64/libposterdecoder.so`,
           right: 2,
           options: [
             ['A JS error in an image component', 'JS can’t cause a signal by itself. There is no JS name and no `JavascriptException` here.'],
             ['The phone has no internet', 'That gives an error your code can catch. A signal means that memory was used in a wrong way.'],
-            ['A crash in C++ code, inside the library `libfastimage.so`', 'The `.so` name is the best clue. Look for a newer version of the library, or a known bug.'],
+            ['A crash in C++ code, inside the library `libposterdecoder.so`', 'The `.so` name is the best clue. Look for a newer version of the library, or a known bug.'],
           ],
         },
         {
@@ -280,24 +287,24 @@ NOTE FOR THE TEAM
         {
           ask: '**Clear** the old log, so you see only what comes next.',
           answer: 'adb logcat -c',
-          alts: ['adb logcat --clear', 'adb logcat -b all -c'],
+          alts: ['adb logcat --clear', 'adb logcat -b all -c', 'adb -s emulator-5554 logcat -c'],
           wrong: 'adb clear',
           check: (line) => {
             const text = words(line);
-            if (!/^adb (-\S+ )*logcat/.test(text)) return 'Start with `adb logcat`.';
+            if (!/^adb logcat/.test(text)) return 'Start with `adb logcat`.';
             return / (-c|--clear)( |$)/.test(text) || 'Add `-c`, for clear.';
           },
         },
         {
           ask: 'Show messages from **all tags**, but only **errors** and worse.',
           answer: 'adb logcat "*:E"',
-          alts: ["adb logcat '*:E'", 'adb logcat *:E'],
+          alts: ["adb logcat '*:E'", 'adb logcat *:E', 'adb -d logcat "*:E"'],
           wrong: 'adb logcat -E',
           check: (line) => {
             const text = words(line);
             if (!/^adb logcat /.test(text)) return 'Start with `adb logcat`, then a filter.';
-            if (/\*:[VDIW]( |$)/.test(text)) return 'The star is right, but this level is lower. Errors have the letter `E`.';
-            return / \*:E( |$)/.test(text) || 'A filter is a tag, a colon and a level. The star means every tag: `"*:E"`.';
+            if (/\*:[VDIW]( |$)/i.test(text)) return 'The star is right, but this level is lower. Errors have the letter `E`.';
+            return / \*:E( |$)/i.test(text) || 'A filter is a tag, a colon and a level. The star means every tag: `"*:E"`.';
           },
         },
         {
@@ -308,8 +315,8 @@ NOTE FOR THE TEAM
           check: (line) => {
             const text = words(line);
             if (!/^adb logcat /.test(text)) return 'Start with `adb logcat`, then the filters.';
-            if (!/ ReactNativeJS(:V|:\*)?( |$)/.test(text)) return 'Add the tag and the level: `ReactNativeJS:V`.';
-            return / (\*:S|-s)( |$)/.test(text) || 'All other tags still show up. Add `"*:S"` to make them silent.';
+            if (!/ ReactNativeJS(:[Vv]|:\*)?( |$)/.test(text)) return 'Add the tag and the level: `ReactNativeJS:V`.';
+            return / (\*:[Ss]|-s)( |$)/.test(text) || 'All other tags still show up. Add `"*:S"` to make them silent.';
           },
         },
         {
@@ -326,13 +333,13 @@ NOTE FOR THE TEAM
         {
           ask: 'You saved a crash from a release in `trace.txt`. Turn the short names back with `retrace` and `mapping.txt`.',
           answer: 'retrace mapping.txt trace.txt',
-          alts: ['retrace ./mapping.txt ./trace.txt'],
+          alts: ['retrace ./mapping.txt ./trace.txt', 'retrace mapping.txt < trace.txt'],
           wrong: 'retrace trace.txt mapping.txt',
           check: (line) => {
             const text = words(line);
             if (!/^(\S*\/)?retrace /.test(text)) return 'Start with `retrace`.';
             if (/trace\.txt \S*mapping\.txt/.test(text)) return 'Turn them around. The mapping file comes first.';
-            return / \S*mapping\.txt \S*trace\.txt( |$)/.test(text) || 'It needs two files: first `mapping.txt`, then `trace.txt`.';
+            return / \S*mapping\.txt (< ?)?\S*trace\.txt( |$)/.test(text) || 'It needs two files: first `mapping.txt`, then `trace.txt`.';
           },
         },
       ],

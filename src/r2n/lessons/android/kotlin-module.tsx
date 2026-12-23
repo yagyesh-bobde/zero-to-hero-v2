@@ -76,8 +76,14 @@ function Watch({ done }: WatchProps) {
 /* ---------- write ---------- */
 
 const clean = (text: string) => noComments(text);
+/** Puts the text of `val X = "..."` in the places that use X. */
+const inlined = (text: string) =>
+  [...clean(text).matchAll(/\bval\s+(\w+)\s*(?::\s*String\s*)?=\s*("[^"\n]*")/g)].reduce(
+    (code, [, name, value]) => code.replace(new RegExp(`(?:\\bNativeStepsModule\\s*\\.\\s*)?\\b${name}\\b(?!\\s*(?::\\s*String\\s*)?=)`, 'g'), () => value),
+    clean(text),
+  );
 const body = (text: string) => {
-  const code = clean(text);
+  const code = inlined(text);
   const block = blockOf(code, /fun\s+getToday\s*\([^)]*\)\s*(:\s*Unit\s*)?(?=\{)/);
   return block ?? /fun\s+getToday\s*\([^)]*\)\s*=\s*([\s\S]*)/.exec(code)?.[1] ?? null;
 };
@@ -93,7 +99,7 @@ export const lesson: Lesson = {
     ['Native module', 'Kotlin code that your JS can call, for things JS can’t do alone, like reading the battery.'],
     ['Turbo Module', 'The modern kind of native module in React Native. It is loaded only when JS asks for it.'],
     ['Spec', 'A small TypeScript file that lists the functions and their types. JS and Kotlin both follow it.'],
-    ['Codegen', 'A tool that runs during the build. It reads the spec and writes the Kotlin class that connects both sides.'],
+    ['Codegen', 'A tool that runs during the build. It reads the spec and writes the class that connects both sides.'],
     ['Package', 'A small Kotlin class that tells React Native: these modules exist, and this is how to make them.'],
     ['Settle', 'To finish a promise: `resolve` with a value, or `reject` with an error. It happens one time.'],
   ],
@@ -319,6 +325,31 @@ PackageList(this).packages.apply {
     p.reject("E_STEPS", "no sensor")
   }
 }`,
+        `class NativeStepsModule(context: ReactApplicationContext) : NativeStepsSpec(context) {
+  private val counter = StepCounter(context)
+  override fun getName(): String {
+    return NativeStepsModule.NAME
+  }
+  override fun getToday(promise: Promise) {
+    when (val steps = counter.today()) {
+      null -> promise.reject(NO_SENSOR, "No step sensor")
+      else -> promise.resolve(steps.toDouble())
+    }
+  }
+  companion object {
+    const val NAME = "NativeSteps"
+    private const val NO_SENSOR = "E_STEPS"
+  }
+}`,
+        `class NativeStepsModule(context: ReactApplicationContext) : NativeStepsSpec(context) {
+  private val counter = StepCounter(context)
+  override fun getName() = "NativeSteps"
+  override fun getToday(promise: Promise) {
+    val steps = counter.today()
+    if (steps != null) { promise.resolve(steps.toDouble()) }
+    if (steps == null) { promise.reject("E_STEPS", "No step sensor") }
+  }
+}`,
       ],
       wrong: [
         `class NativeStepsModule(context: ReactApplicationContext) : NativeStepsSpec(context) {
@@ -369,11 +400,10 @@ PackageList(this).packages.apply {
         {
           name: NAME,
           test: (text) => {
-            const code = clean(text);
-            const direct = /override\s+fun\s+getName\s*\(\s*\)[^"\n]*[={][^"}]*"([^"]*)"/.exec(code)?.[1];
-            const viaConst = /override\s+fun\s+getName\s*\(\s*\)[^}\n]*[={]\s*(?:return\s+)?NAME\b/.test(code) ? /const\s+val\s+NAME\s*(?::\s*String\s*)?=\s*"([^"]*)"/.exec(code)?.[1] : undefined;
-            const name = viaConst ?? direct;
-            if (name === undefined) return 'Tell React Native the name: `override fun getName() = "NativeSteps"`.';
+            // Without a NAME of its own, the class uses the one Codegen put into NativeStepsSpec. That works too.
+            const found = /override\s+fun\s+getName\s*\(\s*\)\s*(?::\s*String\s*)?(?:=|\{\s*return\b)\s*(?:"([^"]*)"|(?:NativeStepsSpec\s*\.\s*)?NAME\b)/.exec(inlined(text));
+            const name = found && (found[1] ?? 'NativeSteps');
+            if (name === null) return 'Tell React Native the name: `override fun getName() = "NativeSteps"`.';
             return name === 'NativeSteps' || `Kotlin says \`${name}\`, but JS asks for \`NativeSteps\`. They must be the same.`;
           },
         },
@@ -399,8 +429,9 @@ PackageList(this).packages.apply {
             if (yes < 0) return true;
             const between = code.slice(Math.min(no, yes), Math.max(no, yes));
             const before = code.slice(0, no);
-            if (!/\bnull\b|\?:|\?\./.test(code)) return 'Check for `null` before you choose between the two answers.';
-            return /\breturn\b|\belse\b|->|\?:/.test(between) || /return\s+\w+\s*$/.test(before) || 'After the reject, the code goes on to `resolve`. Add `else`, or `return` after the first answer. A promise gets one answer.';
+            if (/!=\s*null\s*\)\s*\{?\s*\w+\s*\.\s*reject/.test(code)) return 'Turn it around. You reject when there **is** a number.';
+            if (!/\bnull\b|\?:|\?\.|\bcatch\b/.test(code)) return 'Check for `null` before you choose between the two answers.';
+            return /\breturn\b|\belse\b|\bcatch\b|\bif\s*\(|->|\?:/.test(between) || /return\s+\w+\s*$/.test(before) || 'After the reject, the code goes on to `resolve`. Add `else`, or `return` after the first answer. A promise gets one answer.';
           },
         },
       ],
@@ -489,7 +520,7 @@ PackageList(this).packages.apply {
   recap: {
     points: [
       'The way of a call: JS, the spec, the Kotlin function, the promise, back to JS.',
-      'The spec is the contract. Codegen turns it into a Kotlin class, and the build fails if you don’t follow it.',
+      'The spec is the contract. Codegen turns it into a class that your Kotlin builds on, and the build fails if you don’t follow it.',
       'The name in Kotlin and the name in JS must be the same, and the package must be in the app’s list.',
       'Every way out of the function settles the promise, one time.',
       'New native code needs a new build. A reload only brings new JS.',

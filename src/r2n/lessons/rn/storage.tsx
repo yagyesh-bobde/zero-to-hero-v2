@@ -273,7 +273,9 @@ export default function Parking() {
   useEffect(() => {
     async function load() {
       const text = [[wait]] AsyncStorage.getItem('spot');
-      if (text !== null) setSpot([[read]](text));
+      if (text !== null) {
+        setSpot([[read]](text));
+      }
     }
     load();
   }, []);
@@ -281,7 +283,8 @@ export default function Parking() {
   function save() {
     const next = { floor: 2, place: 'B14' };
     setSpot(next);
-    AsyncStorage.setItem('spot', [[write]](next));
+    const text = [[write]](next);
+    AsyncStorage.setItem('spot', text);
   }
 
   return (

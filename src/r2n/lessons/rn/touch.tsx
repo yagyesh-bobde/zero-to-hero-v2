@@ -216,8 +216,8 @@ export default function PayButton({ pay }) {
         return [
           ...down,
           { at: 'onPress={start}', say: 'The finger comes up, still on the button. Now it counts as a press, and `start` runs.', vars: { busy: 'false', pressed: 'false', payments: '0' } },
-          { at: 'setBusy(true)', say: 'This comes **first**, before any waiting. React draws again, and the button turns off.', vars: { busy: 'true', pressed: 'false', payments: '0' } },
-          { at: 'await pay()', say: 'We send the payment and wait for the answer.', vars: { busy: 'true', pressed: 'false', payments: '1' } },
+          { at: 'setBusy(true)', say: 'This comes **first**, before any waiting. It asks React to draw again, with the button off.', vars: { busy: 'false', pressed: 'false', payments: '0' } },
+          { at: 'await pay()', say: 'We send the payment. Now `start` waits for the answer, so React gets its turn: it draws, and the button turns off.', vars: { busy: 'true', pressed: 'false', payments: '1' } },
           ...(finger === 'Taps twice fast' ? [second] : []),
           { at: "busy ? 'Paying…'", say: 'While we wait, the button says “Paying…”. People see that something is going on, and don’t tap again.', vars: { busy: 'true', pressed: 'false', payments: '1' } },
           { at: 'setBusy(false)', say: 'The answer is here. `finally` also runs when the payment fails, so the button never stays off forever.', vars: { busy: 'false', pressed: 'false', payments: '1' } },
@@ -316,7 +316,9 @@ export default function RemoveSong({ remove }) {
       onPress={start}
       disabled={[[off]]}
       hitSlop={[[room]]}
-      style={(state) => ({ opacity: state.[[down]] ? 0.3 : 1 })}
+      style={(state) => ({
+        opacity: state.[[down]] ? 0.3 : 1,
+      })}
     >
       <Text style={icon}>×</Text>
     </Pressable>

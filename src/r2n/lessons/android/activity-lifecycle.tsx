@@ -37,7 +37,9 @@ function Watch({ done }: WatchProps) {
               <div className="absolute inset-x-0 top-0 opacity-40">
                 <Item title="Episode 12" sub="Playing" />
               </div>
-              <Item title="Pay for Premium" sub="Another app’s screen" tone="info" />
+              <div className="relative mt-16 rounded-xl bg-card">
+                <Item title="Pay for Premium" sub="Another app’s screen" tone="info" />
+              </div>
             </div>
           )}
           {(place === 'hidden' || place === 'none') && (
@@ -73,7 +75,10 @@ function Watch({ done }: WatchProps) {
 }
 
 const clean = (text: string) => noComments(text);
-const body = (text: string, name: string) => blockOf(clean(text), new RegExp(`override\\s+fun\\s+${name}\\s*\\(\\s*\\)`));
+const inClass = (text: string) => blockOf(clean(text), /class\s+MainActivity\b/) ?? clean(text);
+const head = (name: string) => new RegExp(`override\\s+fun\\s+${name}\\s*\\(\\s*\\)`);
+const body = (text: string, name: string) => blockOf(inClass(text), head(name));
+const outside = (text: string, name: string) => head(name).test(clean(text)) && !head(name).test(inClass(text));
 
 export const lesson: Lesson = {
   id: 'activity-lifecycle',
@@ -296,6 +301,7 @@ override fun onPause() {
           name: 'It connects when the app becomes visible',
           test: (text) => {
             const start = body(text, 'onStart');
+            if (outside(text, 'onStart')) return '`onStart` is outside the class. Move it above the last `}` of `MainActivity`.';
             if (start === null) return /chat\.connect/.test(body(text, 'onResume') ?? '') ? '`onResume` runs when the app is in front. For “visible”, use the one before it.' : 'Write `override fun onStart() { ... }`.';
             return /chat\s*\.\s*connect\s*\(\s*\)/.test(start) || 'Call `chat.connect()` inside `onStart`.';
           },
@@ -304,6 +310,7 @@ override fun onPause() {
           name: 'It disconnects when nobody can see it',
           test: (text) => {
             const stop = body(text, 'onStop');
+            if (outside(text, 'onStop')) return '`onStop` is outside the class. Move it above the last `}` of `MainActivity`.';
             if (stop === null) {
               if (/disconnect/.test(body(text, 'onDestroy') ?? '')) return '`onDestroy` is too late, and Android may never call it. Use the partner of `onStart`.';
               if (/disconnect/.test(body(text, 'onPause') ?? '')) return '`onPause` also runs when the app is only covered, but still visible. Use the next one.';
@@ -320,7 +327,7 @@ override fun onPause() {
         },
       ],
       View: ({ passed }) => (
-        <Phone os="android" title="Chat" label="Chat app" height={190}>
+        <Phone os="android" title="Chat" label="Chat app" height={225}>
           <Item title="Sam" sub={passed.includes('It connects when the app becomes visible') ? 'typing…' : 'last seen today'} tone={passed.includes('It connects when the app becomes visible') ? 'good' : undefined} />
           <Item title="After you go home" sub={passed.includes('It disconnects when nobody can see it') ? 'Connection closed' : 'Connection still open'} tone={passed.includes('It disconnects when nobody can see it') ? 'good' : 'bad'} />
         </Phone>

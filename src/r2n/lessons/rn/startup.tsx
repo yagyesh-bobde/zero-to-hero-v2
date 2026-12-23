@@ -489,6 +489,23 @@ export default function App() {
     </View>
   );
 }`,
+        `import { lazy, Suspense, useEffect, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+const Stats = lazy(() => import('./Stats'));
+export default function App() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(startAnalytics, 500);
+    return () => clearTimeout(id);
+  }, []);
+  return (
+    <View>
+      <Text>Fresh bread</Text>
+      <Pressable onPress={() => setOpen(true)}><Text>Open stats</Text></Pressable>
+      <Suspense fallback={<Text>Loading</Text>}>{open && <Stats />}</Suspense>
+    </View>
+  );
+}`,
       ],
       hints: [
         'Two things run too early in the starter: the `import` of Stats, and `startAnalytics()` at the top of the file.',
@@ -498,9 +515,9 @@ export default function App() {
       run: {
         env: 'rn',
         support: `${lateFile('./Stats', '120 breads today')}
-const analytics = { starts: 0 };
+const analytics = { starts: 0, idle: 0 };
 function startAnalytics() { analytics.starts += 1; }
-function requestIdleCallback(work) { return setTimeout(work, 50); }
+function requestIdleCallback(work) { analytics.idle += 1; return setTimeout(work, 50); }
 function cancelIdleCallback(id) { clearTimeout(id); }
 `,
         preview: `
@@ -559,6 +576,7 @@ function Preview() {
               await t.advance(1000);
               const starts = await t.eval('analytics.starts');
               t.expect(starts === 1, `After a while, \`startAnalytics\` should have run 1 time. It ran ${starts} times.`);
+              t.expect(Number(await t.eval('analytics.idle')) > 0, 'It starts later, but not at a quiet moment. A fixed delay can end right when someone taps. Use `requestIdleCallback`.');
             },
           },
           {

@@ -282,7 +282,7 @@ export const ideas: Idea[] = [
       alt: 'A tap on Sky in 3D downloads that part. A big block clicks onto a small app block, and the sky opens.',
       draw: (beat) => (
         <>
-          <Phone os="android" cx={98}>
+          <Phone wall={beat === 3 ? 'dark' : 'plain'} os="android" cx={98}>
             <AppBar title="Stars" />
             <Block x={10} y={36} w={100} h={24} fill={C.fill} />
             <Words x={18} y={51.5} size={9} bold>

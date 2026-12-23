@@ -13,6 +13,9 @@ import {
   Footprints,
   House,
   Landmark,
+  Lock,
+  LockOpen,
+  Mail,
   Map as MapIcon,
   Moon,
   Music,
@@ -941,6 +944,51 @@ export const ideas: Idea[] = [
             </Words>
             <Words x={45} y={115} size={10} bold middle>
               No question
+            </Words>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'hide-on-lock-screen',
+    name: 'Text that stays hidden until you unlock',
+    what: 'On the lock screen the notification says only “1 new letter”. The real words show after you unlock.',
+    use: 'A pen friend app hides the letter, so nobody reads it over your shoulder.',
+    android: { since: 'Any version', effort: 'library', note: 'You choose the words people see before.' },
+    ios: { since: 'iOS 11', effort: 'library', note: 'The person decides. You choose the words.' },
+    how: '`react-native-notify-kit`. Android: set `visibility` to **private**. iOS: make a notification category (a named kind of notification) with your `hiddenPreviewsBodyPlaceholder` text.',
+    trap: 'On iPhone you can’t force it: it follows the setting “Show Previews”. So never put a code or a health result in a notification. Say “You have a new result” and show it in the app.',
+    docs: [
+      { title: 'Android docs: lock screen visibility', url: 'https://developer.android.com/develop/ui/views/notifications/build-notification' },
+      { title: 'Apple docs: hiddenPreviewsBodyPlaceholder', url: 'https://developer.apple.com/documentation/usernotifications/unnotificationcategory/hiddenpreviewsbodyplaceholder' },
+      { title: 'react-native-notify-kit', url: 'https://github.com/marcocrupi/react-native-notify-kit' },
+    ],
+    words: 'VISIBILITY_PRIVATE privacy secret preview lockscreen',
+    picture: {
+      beats: 4,
+      still: 1,
+      ms: 1500,
+      alt: 'A locked phone shows only “1 new letter”. After it unlocks, the words of the letter appear.',
+      draw: (beat) => {
+        const open = beat >= 2;
+        return (
+          <>
+            <Phone os="ios" wall="dark" cx={184}>
+              <LockClock y={34} />
+              <Move show={beat > 0} y={beat > 0 ? 0 : 18}>
+                <Note y={52} title={open ? 'Aiko' : 'Pen friends'} text={open ? 'I have a secret for you' : '1 new letter'} fill={C.violet} of={Mail} />
+              </Move>
+            </Phone>
+            <circle cx={46} cy={76} r={24} fill={open ? C.green : C.fill} style={{ transition: 'fill .4s' }} />
+            <Move show={!open}>
+              <Icon of={Lock} x={34} y={64} size={24} />
+            </Move>
+            <Move show={open}>
+              <Icon of={LockOpen} x={34} y={64} size={24} color={C.on} />
+            </Move>
+            <Words x={46} y={118} size={10} bold middle>
+              {open ? 'Unlocked' : 'Locked'}
             </Words>
           </>
         );

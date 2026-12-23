@@ -915,6 +915,6 @@ function Preview() {
       { title: 'React Native docs: Headless JS', url: 'https://reactnative.dev/docs/headless-js-android' },
     ],
     versions:
-      'Checked in December 2026 with Android 17, iOS 27 and `react-native-notify-kit` 10.11 (a maintained copy of Notifee, New Architecture only). Its team lists React Native 0.88 as the newest version it tested, so try it well with 0.89. `@notifee/react-native` itself is archived. On iPhone the system starts your app hidden in the background for a reply, so your first component may run there too. Android’s docs say chats look and act differently on “many phones”, so not on all of them.',
+      'Checked in December 2026 with Android 17, iOS 27 and `react-native-notify-kit` 10.11 (a maintained copy of Notifee, New Architecture only). Its team lists React Native 0.88 as the newest version it tested, so try it well with 0.89. On iOS it needs CocoaPods, and new 0.89 apps start with Swift Package Manager instead. `@notifee/react-native` itself is archived. On iPhone the system starts your app hidden in the background for a reply, so your first component may run there too. Android’s docs say chats look and act differently on “many phones”, so not on all of them.',
   },
 };

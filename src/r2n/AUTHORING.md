@@ -132,7 +132,7 @@ node scripts/r2n-play.mjs --only react/render --size laptop --shots /tmp/x/lapto
 The player needs the dev server (`npx vite --port 5199 --strictPort`). It must end with “0 problems”.
 Then **look at the pictures**, every step at both sizes. Is there one clear thing to look at? Is anything cramped, cut off, empty or ugly? Would a 12 year old know what to press?
 
-## Notes from writing the first 75 lessons
+## Notes from writing the lessons
 
 - The player (`scripts/r2n-play.mjs`) solves `watch` by pressing the least-used button. Give each path its own button. A design with
   "pick an option, then press Run" can trap it.
@@ -166,9 +166,11 @@ versions, limits or work, they are two entries. Leave out dead things. Leave out
 - `use`: a made-up app, with a detail that makes you think “oh, nice”. Every entry a different app.
 - `since`: the lowest version where it works, exactly as the docs say. Write `Any version` when every phone React Native 0.89 runs on has it
   (Android 7 and up, and check the template for iOS). Put “better from Android 16” in `note`.
+- `on`: the real device when it isn't a phone (“Mac”, “Apple Watch”).
 - `effort`: the work for a typical React Native app today. `library` only if a **maintained** library really does it on that platform:
   look at its last release and whether it supports the New Architecture. Otherwise it is `native` or `target`.
-- `how`: name the library or the files. If you name a library, you checked it this month.
+- `how`: name the library or the files. If you name a library, you checked it this month: `npm view <name> time` (the date of its last real version, not `time.modified`).
+  Notes that fit many entries (Expo versions, CocoaPods) are added by `fits()` in `map/Details.tsx`.
 - `trap`: the thing that will bite. Limits, permissions, store rules, battery, or that people hate it.
 - `makers`: only what a source says. One phone doing something odd is not a rule.
 - `unsure`: be honest. If the docs don't say it, or two pages disagree, write what you could not confirm. It is shown to the reader.

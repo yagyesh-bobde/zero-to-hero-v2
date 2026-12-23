@@ -142,7 +142,7 @@ export const ideas: Idea[] = [
     how: '`react-native-vision-camera` gives you a `Camera` view. Your buttons and pictures on top are normal React Native views.',
     trap: 'The phone asks the person first. After a no, your app can’t keep asking: they must change it in Settings. So say why before you ask. For one quick photo, opening the phone’s own camera app is less work.',
     docs: [
-      { title: 'VisionCamera docs', url: 'https://react-native-vision-camera.com/docs' },
+      { title: 'VisionCamera docs', url: 'https://visioncamera.margelo.com/docs' },
       { title: 'Apple docs: asking for the camera', url: 'https://developer.apple.com/documentation/avfoundation/requesting-authorization-to-capture-and-save-media' },
       { title: 'Android docs: CameraX', url: 'https://developer.android.com/media/camera/camerax' },
     ],
@@ -201,8 +201,8 @@ export const ideas: Idea[] = [
     how: '`react-native-vision-camera` with `useFrameOutput`, plus `react-native-vision-camera-worklets`. Your function runs on the camera’s own thread. The finding itself is done by a model or a native plugin.',
     trap: 'At 30 pictures a second you get about 33 milliseconds for each. Slower work means skipped pictures. Look at fewer or smaller pictures, and let go of each one with `dispose()`, or the camera gets stuck.',
     docs: [
-      { title: 'VisionCamera docs: the frame output', url: 'https://react-native-vision-camera.com/docs/frame-output' },
-      { title: 'VisionCamera docs: slow work', url: 'https://react-native-vision-camera.com/docs/async-frame-processing' },
+      { title: 'VisionCamera docs: the frame output', url: 'https://visioncamera.margelo.com/docs/frame-output' },
+      { title: 'VisionCamera docs: slow work', url: 'https://visioncamera.margelo.com/docs/async-frame-processing' },
     ],
     lesson: 'possible/camera-frames',
     words: 'frame processor worklet useFrameOutput machine learning object detection pose face ML Kit Vision real time',
@@ -262,8 +262,8 @@ export const ideas: Idea[] = [
     docs: [
       { title: 'Google docs: code scanner', url: 'https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner' },
       { title: 'Apple docs: DataScannerViewController', url: 'https://developer.apple.com/documentation/visionkit/datascannerviewcontroller' },
-      { title: 'VisionCamera docs: barcode scanner', url: 'https://react-native-vision-camera.com/docs/barcode-scanner' },
-      { title: 'VisionCamera docs: your own or the ready one', url: 'https://react-native-vision-camera.com/docs/visioncamera-vs-data-scanner' },
+      { title: 'VisionCamera docs: barcode scanner', url: 'https://visioncamera.margelo.com/docs/barcode-scanner' },
+      { title: 'VisionCamera docs: your own or the ready one', url: 'https://visioncamera.margelo.com/docs/visioncamera-vs-data-scanner' },
     ],
     words: 'QR barcode EAN ML Kit GmsBarcodeScanning DataScannerViewController launchScanner',
     picture: {
@@ -426,6 +426,75 @@ export const ideas: Idea[] = [
             </Move>
             <Move show={beat === 3}>
               <Tag x={8} y={84} sub="sees only two" color={C.green}>
+                The app
+              </Tag>
+            </Move>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'pick-contact',
+    name: 'Pick a contact without a permission',
+    what: 'The phone shows the address book. The person picks someone, and your app gets only that one.',
+    use: 'A car-sharing app lets you choose who gets the message “I am here”, and never sees your other contacts.',
+    android: { since: 'Android 17', effort: 'native', note: 'Older versions have a simpler picker.' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`Contact.presentPicker()` from `expo-contacts`. The new Android picker is an intent called `ACTION_PICK_CONTACTS`: a few lines of Kotlin.',
+    trap: '`expo-contacts` adds the permission to read **all** contacts to your Android app by itself. Google Play limits that permission to apps that really need it, so take it out if you only pick.',
+    unsure: 'The docs of `expo-contacts` don’t say whether it opens the new Android 17 picker.',
+    docs: [
+      { title: 'Android docs: contact picker', url: 'https://developer.android.com/about/versions/17/features/contact-picker' },
+      { title: 'Apple docs: CNContactPickerViewController', url: 'https://developer.apple.com/documentation/contactsui/cncontactpickerviewcontroller' },
+      { title: 'Expo docs: Contacts', url: 'https://docs.expo.dev/versions/latest/sdk/contacts/' },
+      { title: 'Google Play: contacts permission', url: 'https://support.google.com/googleplay/android-developer/answer/16558241' },
+    ],
+    words: 'CNContactPickerViewController ContactsPickerSessionContract READ_CONTACTS address book phone number friends',
+    hidden: true,
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A list of contacts slides up. A finger picks Noor. The app shows only Noor.',
+      draw: (beat) => {
+        const people: [string, string][] = [['Ali', C.blue], ['Noor', C.rose], ['Theo', C.green]];
+        return (
+          <>
+            <Phone os="ios" cx={96}>
+              <AppBar title="Who picks you up?" />
+              <rect x={10} y={38} width={100} height={26} rx={8} fill={C.fill} stroke={C.line} strokeDasharray="3 3" />
+              <Words x={60} y={53.5} size={7.5} color={C.soft} middle>
+                {beat === 3 ? '' : 'Choose a person'}
+              </Words>
+              <Move show={beat === 3} y={beat === 3 ? 0 : 8}>
+                <rect x={10} y={38} width={100} height={26} rx={8} fill={C.fill} />
+                <Face x={24} y={51} r={8} fill={C.rose} />
+                <Words x={38} y={54} size={8} bold>
+                  Noor
+                </Words>
+                <Icon of={Check} x={92} y={46} size={10} color={C.green} weight={3.4} />
+              </Move>
+              <Tap x={88} y={54} on={beat === 0} />
+              <Sheet y={24} show={beat === 1 || beat === 2}>
+                {people.map(([name, fill], i) => (
+                  <g key={name}>
+                    <Block x={7} y={32 + i * 24} w={106} h={21} r={6} fill={i === 1 && beat === 2 ? C.line : C.fill} />
+                    <Face x={20} y={42.5 + i * 24} r={7} fill={fill} />
+                    <Words x={34} y={45.5 + i * 24} size={8} bold>
+                      {name}
+                    </Words>
+                  </g>
+                ))}
+              </Sheet>
+              <Tap x={84} y={67} on={beat === 2} />
+            </Phone>
+            <Move show={beat === 1 || beat === 2}>
+              <Tag x={204} y={84} sub="sees them all">
+                The phone
+              </Tag>
+            </Move>
+            <Move show={beat === 3}>
+              <Tag x={204} y={84} sub="sees one" color={C.green}>
                 The app
               </Tag>
             </Move>

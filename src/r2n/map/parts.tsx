@@ -31,7 +31,7 @@ export function MarkButtons({ idea, mark = {}, className }: { idea: Idea; mark?:
 
 const SHORT = { js: 'plain JS', library: 'a library', native: 'native code', target: 'separate program' } as const;
 const say = (name: string, support: Support) =>
-  support ? `${support.since === 'Any version' ? name : `${support.since}+`} · ${SHORT[support.effort]}` : `Not on ${name}`;
+  support ? `${support.since === 'Any version' ? (support.on ?? name) : `${support.since}+`} · ${SHORT[support.effort]}` : `Not on ${name}`;
 /** One badge per platform: the lowest version, and how much work it is. */
 export function Facts({ idea }: { idea: Idea }) {
   return (

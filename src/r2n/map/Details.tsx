@@ -23,7 +23,7 @@ function Part({ title, children, className }: { title: string; children: ReactNo
 function Platform({ name, support }: { name: string; support: Support }) {
   return (
     <div className={cn('min-w-0 rounded-xl border px-3.5 py-2.5', !support && 'border-dashed')}>
-      <h3 className="text-sm font-medium tracking-normal text-soft">{name}</h3>
+      <h3 className="text-sm font-medium tracking-normal text-soft">{(support && support.on) || name}</h3>
       {support ? (
         <>
           <p className="font-semibold">{support.since === 'Any version' ? 'Any version' : `${support.since} and up`}</p>
@@ -44,6 +44,15 @@ function Platform({ name, support }: { name: string; support: Support }) {
 }
 
 /** Everything about one thing. It has its own link, so a lesson can point at it. */
+/** Two families of libraries that many things use, and that don't fit every app. */
+function fits({ how, trap, unsure = '' }: Entry): string[] {
+  const said = `${how} ${trap} ${unsure}`;
+  const out: string[] = [];
+  if (/`expo-/.test(how) && !/SDK 5[89]/.test(said)) out.push('Libraries that start with `expo-` need Expo’s modules in your app. Expo SDK 58 goes with React Native 0.88. For 0.89, wait for SDK 59.');
+  if (/notify-kit/.test(how) && !/CocoaPods/.test(said)) out.push('On iOS, `react-native-notify-kit` still needs CocoaPods. New React Native 0.89 apps start with Swift Package Manager instead.');
+  return out;
+}
+
 export function Details({ entry, list, mark }: { entry: Entry; list: Entry[]; mark?: Mark }) {
   const at = list.findIndex((item) => item.id === entry.id);
   const before = list[(at - 1 + list.length) % list.length];
@@ -113,6 +122,11 @@ export function Details({ entry, list, mark }: { entry: Entry; list: Entry[]; ma
               </Part>
               <Part title="From React Native">
                 <Rich>{entry.how}</Rich>
+                {fits(entry).map((text) => (
+                  <p key={text} className="mt-2 text-[15px] text-soft">
+                    <Rich>{text}</Rich>
+                  </p>
+                ))}
               </Part>
               <section className="rounded-xl border border-warn-line bg-warn-bg px-3.5 py-3 text-warn">
                 <h3 className="flex items-center gap-2 text-sm font-semibold tracking-normal">

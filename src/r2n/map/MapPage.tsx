@@ -145,7 +145,7 @@ export default function MapPage({ id }: { id?: string }) {
     return [
       <section key={area.id} aria-labelledby={`area-${area.id}`} className="mt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <h2 id={`area-${area.id}`} className="scroll-mt-16 text-[24px] font-semibold">
+          <h2 id={`area-${area.id}`} className="scroll-mt-32 text-[24px] font-semibold">
             {area.name}
           </h2>
           <span className="text-sm text-soft tabular-nums">{list.length === 1 ? '1 thing' : `${list.length} things`}</span>
@@ -238,7 +238,7 @@ export default function MapPage({ id }: { id?: string }) {
         </div>
       )}
       <p className="mt-14 max-w-[72ch] border-t pt-6 text-[15px] text-soft">
-        The drawings are simple models, not screenshots: real phones look a little different. Versions and library names were checked in the official docs in December 2026. Each thing says so when we could not confirm a part.
+        The drawings are simple models, not screenshots: real phones look a little different. Versions and library names were checked in the official docs in December 2026. Each thing says so when we could not confirm a part. A library can lag behind: look which React Native versions it supports before you install it.
       </p>
       {open && <Details entry={open} list={shown.some((entry) => entry.id === open.id) ? shown : entries} mark={marks[open.id]} />}
     </main>

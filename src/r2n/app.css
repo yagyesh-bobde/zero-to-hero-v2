@@ -203,7 +203,7 @@
 .r2n-editor .cm-cursor { border-left-color: var(--foreground); }
 .r2n-editor .cm-editor .cm-selectionBackground, .r2n-editor .cm-editor.cm-focused .cm-selectionBackground { background: var(--info-line) !important; }
 .r2n-editor .cm-matchingBracket { background: var(--muted) !important; outline: 1px solid var(--strong-border); }
-.r2n-frame iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+.r2n-frame iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 0 0 15px 15px; background: transparent; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

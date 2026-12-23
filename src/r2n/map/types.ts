@@ -11,6 +11,8 @@ export type Support =
       /** Lowest system version, like "Android 12" or "iOS 16.1". "Any version" when every phone React Native 0.89 runs on has it. */
       since: string;
       effort: Effort;
+      /** The real device, when it isn't a phone: "Mac", "Apple Watch". Shown instead of Android or iOS. */
+      on?: string;
       /** One short extra fact: "best from Android 16", "only some phones". */
       note?: Rich;
     }

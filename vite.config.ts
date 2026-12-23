@@ -1,7 +1,12 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+import { r2nSandbox } from './scripts/r2n-sandbox-plugin';
 
-const courses = ['react-native-ota', 'react-native-networking', 'react-native-reels', 'shorts', 'engineering', 'dsa', 'dsa/reels'];
+const courses = ['react-native-ota', 'react-native-networking', 'react-native-reels', 'shorts', 'engineering', 'dsa', 'dsa/reels', 'react-to-native'];
+
+const R2N_ONLY =
+  /node_modules\/(?!react\/|react-dom\/|scheduler\/|lucide-react\/)/;
 
 /** Serves `/<course>` from `/<course>/index.html` (vercel.json does the same in production). */
 function rewriteCourseEntry(request: { url?: string }, _response: unknown, next: () => void) {
@@ -13,6 +18,8 @@ function rewriteCourseEntry(request: { url?: string }, _response: unknown, next:
 export default defineConfig({
   plugins: [
     react(),
+    tailwindcss(),
+    r2nSandbox(),
     {
       name: 'independent-course-entries',
       configureServer(server) {
@@ -35,9 +42,12 @@ export default defineConfig({
         engineering: 'engineering/index.html',
         dsa: 'dsa/index.html',
         dsaReels: 'dsa/reels/index.html',
+        reactToNative: 'react-to-native/index.html',
       },
       output: {
         manualChunks(id) {
+          // Only the React to Native course uses these. Keep them out of the chunk every course loads.
+          if (R2N_ONLY.test(id)) return;
           if (id.includes('node_modules')) return 'vendor';
           if (id.includes('/src/data/modules/')) return 'curriculum';
           if (id.includes('/src/components/VisualLab')) return 'visual-labs';

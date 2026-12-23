@@ -55,6 +55,14 @@
     {
       "source": "/dsa/",
       "destination": "/dsa/index.html"
+    },
+    {
+      "source": "/react-to-native",
+      "destination": "/react-to-native/index.html"
+    },
+    {
+      "source": "/react-to-native/",
+      "destination": "/react-to-native/index.html"
     }
   ]
 }

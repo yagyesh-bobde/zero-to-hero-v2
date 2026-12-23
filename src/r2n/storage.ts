@@ -1,0 +1,122 @@
+import { useSyncExternalStore } from 'react';
+
+/** Progress and drafts live in this browser only. Everything still works when storage is blocked. */
+const PREFIX = 'react-to-native:v1:';
+const DONE = `${PREFIX}done`;
+const LAST = `${PREFIX}last`;
+
+const memory = new Map<string, string>();
+function read(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return memory.get(key) ?? null;
+  }
+}
+function write(key: string, value: string | null) {
+  try {
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+  } catch {
+    if (value === null) memory.delete(key);
+    else memory.set(key, value);
+  }
+}
+
+export type Done = Record<string, number[]>;
+
+/** Reads saved progress and drops anything that isn't in the shape we expect. */
+export function parseDone(raw: string | null): Done {
+  if (!raw) return {};
+  try {
+    const data: unknown = JSON.parse(raw);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+    return Object.fromEntries(
+      Object.entries(data).flatMap(([key, steps]) =>
+        Array.isArray(steps) ? [[key, [...new Set(steps.filter((n): n is number => Number.isInteger(n) && n > 0))]]] : [],
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+let cachedRaw: string | null | undefined;
+let cached: Done = {};
+function getDone(): Done {
+  const raw = read(DONE);
+  if (raw !== cachedRaw) {
+    cachedRaw = raw;
+    cached = parseDone(raw);
+  }
+  return cached;
+}
+
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((fn) => fn());
+const subscribe = (fn: () => void) => {
+  listeners.add(fn);
+  window.addEventListener('storage', fn);
+  return () => {
+    listeners.delete(fn);
+    window.removeEventListener('storage', fn);
+  };
+};
+
+export const useDone = () => useSyncExternalStore(subscribe, getDone);
+
+export function markDone(key: string, step: number) {
+  // Read again first, so a second tab's progress isn't lost.
+  const done = getDone();
+  if (done[key]?.includes(step)) return;
+  write(DONE, JSON.stringify({ ...done, [key]: [...(done[key] ?? []), step].sort((a, b) => a - b) }));
+  notify();
+}
+
+export const getLast = () => read(LAST);
+export const useLast = () => useSyncExternalStore(subscribe, getLast);
+export function setLast(href: string) {
+  if (getLast() === href) return;
+  write(LAST, href);
+  notify();
+}
+
+export const readDraft = (id: string) => read(`${PREFIX}draft:${id}`);
+export const saveDraft = (id: string, value: string | null) => write(`${PREFIX}draft:${id}`, value);
+
+/** Clears progress and drafts of this course only. */
+export function resetAll() {
+  try {
+    for (const key of Object.keys(window.localStorage)) {
+      if (key.startsWith(PREFIX) && !key.endsWith(':theme')) window.localStorage.removeItem(key);
+    }
+  } catch {
+    memory.clear();
+  }
+  notify();
+}
+
+export type Theme = 'light' | 'dark' | 'system';
+export const THEME_KEY = `${PREFIX}theme`;
+export const useTheme = (): Theme =>
+  useSyncExternalStore(subscribe, () => {
+    const saved = read(THEME_KEY);
+    return saved === 'light' || saved === 'dark' ? saved : 'system';
+  });
+const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)');
+export const useDark = () => {
+  const theme = useTheme();
+  const system = useSyncExternalStore(
+    (fn) => {
+      const query = systemDark();
+      query.addEventListener('change', fn);
+      return () => query.removeEventListener('change', fn);
+    },
+    () => systemDark().matches,
+  );
+  return theme === 'system' ? system : theme === 'dark';
+};
+export function setTheme(theme: Theme) {
+  write(THEME_KEY, theme === 'system' ? null : theme);
+  notify();
+}

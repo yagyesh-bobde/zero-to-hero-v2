@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import type { Lang } from '../types';
 import { cn } from './cn';
 import { highlight } from './highlight';
@@ -39,15 +39,42 @@ type Props = {
   active?: number[];
   numbers?: boolean;
   bare?: boolean;
+  /** On a phone, long lines go on below instead of off the edge. */
+  wrap?: boolean;
   className?: string;
   /** Draw a line yourself. Return undefined to use the normal highlighting. */
   renderLine?: (line: string, index: number) => ReactNode | undefined;
 };
 
+/** Fades the right edge while there is more code to scroll to. */
+export function useMoreToSee(box: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const look = () => el.toggleAttribute('data-more', el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    look();
+    el.addEventListener('scroll', look, { passive: true });
+    const watcher = new ResizeObserver(look);
+    watcher.observe(el);
+    if (el.firstElementChild) watcher.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener('scroll', look);
+      watcher.disconnect();
+    };
+  }, [box]);
+}
+
+/** The rest of a wrapped line starts a little further in than the line itself. */
+function hang(line: string) {
+  const by = `${line.length - line.trimStart().length + 2}ch`;
+  return { paddingLeft: by, textIndent: `-${by}` };
+}
+
 /** Read-only code. The running line lights up and stays in view. */
-export function CodeLines({ code, lang, file, active = [], numbers = true, bare, className, renderLine }: Props) {
+export function CodeLines({ code, lang, file, active = [], numbers = true, bare, wrap, className, renderLine }: Props) {
   const lines = linesOf(code);
   const box = useRef<HTMLDivElement>(null);
+  useMoreToSee(box);
   const first = active[0];
   useEffect(() => {
     const el = box.current;
@@ -60,7 +87,7 @@ export function CodeLines({ code, lang, file, active = [], numbers = true, bare,
     <div className={cn('min-w-0 overflow-hidden bg-code', !bare && 'rounded-2xl border', className)}>
       <FileBar file={file} />
       <div ref={box} tabIndex={0} role="region" aria-label={file ? `Code, ${file}` : 'Code'} className="max-h-[70vh] overflow-auto py-3 font-mono text-[12.5px] leading-[1.75] sm:text-[13.5px]">
-        <div className="w-max min-w-full">
+        <div className={wrap ? 'w-full sm:w-max sm:min-w-full' : 'w-max min-w-full'}>
           {lines.map((line, i) => (
             <div
               key={i}
@@ -69,7 +96,7 @@ export function CodeLines({ code, lang, file, active = [], numbers = true, bare,
               className={cn('flex border-l-[3px] border-transparent pr-4 whitespace-pre transition-colors', active.includes(i) && 'border-run-edge bg-run')}
             >
               {numbers && <span aria-hidden className="w-8 shrink-0 pr-2.5 text-right sm:w-10 sm:pr-3 text-soft/70 select-none">{i + 1}</span>}
-              <span className={cn(!numbers && 'pl-3.5')}>{renderLine?.(line, i) ?? (line ? <Tokens text={line} lang={lang} /> : ' ')}</span>
+              <span className={cn(!numbers && 'pl-3.5', wrap && 'min-w-0 [overflow-wrap:anywhere] max-sm:whitespace-pre-wrap')} style={wrap ? hang(line) : undefined}>{renderLine?.(line, i) ?? (line ? <Tokens text={line} lang={lang} /> : ' ')}</span>
             </div>
           ))}
         </div>

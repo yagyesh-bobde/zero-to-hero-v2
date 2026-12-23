@@ -25,7 +25,7 @@ function useGaps(step: FillStep, id: string) {
     saveDraft(id, JSON.stringify(next));
   };
   const names = useMemo(() => gapNames(step), [step]);
-  const right = Object.fromEntries(names.map((name) => [name, isRight(step.gaps[name], values[name] ?? '')]));
+  const right = Object.fromEntries(names.map((name) => [name, isRight(step.gaps[name], values[name] ?? '', step.lang)]));
   return { values, set, names, right };
 }
 type Gaps = ReturnType<typeof useGaps>;
@@ -33,6 +33,7 @@ type Gaps = ReturnType<typeof useGaps>;
 function GapCode({ step, gaps, passed }: { step: FillStep; gaps: Gaps; passed: boolean }) {
   return (
     <CodeLines
+      wrap
       code={step.code}
       lang={step.lang}
       file={step.file}
@@ -55,7 +56,8 @@ function GapCode({ step, gaps, passed }: { step: FillStep; gaps: Gaps; passed: b
               onChange={(event) => gaps.set({ ...gaps.values, [part]: event.target.value })}
               style={{ width: `calc(${Math.max(6, step.gaps[part].answer.length, value.length) + 1}ch + 18px)` }}
               className={cn(
-                'mx-0.5 rounded-md border-2 bg-card px-1.5 py-0 font-mono text-base leading-[1.6] placeholder:text-soft/60 sm:text-[13.5px]',
+                'mx-0.5 max-w-full indent-0 rounded-md border-2 bg-card px-1.5 py-0 font-mono text-base leading-[1.6] placeholder:text-soft/60 sm:text-[13.5px]',
+                Math.max(step.gaps[part].answer.length, value.length) > 24 && 'max-sm:px-1 max-sm:tracking-[-0.06em]',
                 passed || gaps.right[part] ? 'border-good-line text-good' : 'border-info-line',
               )}
             />

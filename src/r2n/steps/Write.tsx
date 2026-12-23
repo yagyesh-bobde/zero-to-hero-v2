@@ -34,7 +34,11 @@ function Pad({ file, lang, text, setText, starter }: { file?: string; lang: Lang
           </Btn>
         }
       />
-      <Suspense fallback={<div className="h-52" />}>
+      <Suspense
+        fallback={
+          <pre data-busy className="min-h-52 overflow-hidden py-3 pl-12 font-mono text-[16px] leading-[1.7] lg:text-[14px]">{text}</pre>
+        }
+      >
         <Editor value={text} onChange={setText} lang={lang} label="Your code. Press Escape, then Tab, to leave." />
       </Suspense>
     </Card>

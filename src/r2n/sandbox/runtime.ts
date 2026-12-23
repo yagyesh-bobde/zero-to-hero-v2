@@ -349,10 +349,11 @@ export function start(createEnv: EnvModules) {
       const given: Dict = { ...shadow, ...scope, ...more, exports, require, __t: withGuard ? tick : () => undefined };
       // A learner may declare a name we also give them. Theirs wins.
       const names = Object.keys(given).filter((name) => !unit.names.includes(name) && name !== 'default' && /^[\w$]+$/.test(name));
-      const back = unit.names.map((name) => `${name}: typeof ${name} === 'undefined' ? undefined : ${name}`);
+      // Getters, so a check sees the newest value of a `let` that changes later.
+      const back = unit.names.map((name) => `get ${name}() { return typeof ${name} === 'undefined' ? undefined : ${name}; }`);
       const fn = new Function(...names, `"use strict";\n${unit.js}\n;return {${back.join(',')}};`);
       const made = fn(...names.map((name) => given[name])) as Dict;
-      Object.assign(scope, made);
+      Object.defineProperties(scope, Object.getOwnPropertyDescriptors(made));
       if (exports.default) scope.default = exports.default;
     };
     run(support, false, { defineModule });
@@ -403,15 +404,15 @@ export function start(createEnv: EnvModules) {
 
   /* ---------- finding things on screen ---------- */
   const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
-  const nameOf = (element: Element) => {
-    const label = element.getAttribute('aria-label');
-    if (label) return label;
+  /** Every name a person could use for it: the best one comes first. */
+  const namesOf = (element: Element): string[] => {
+    const names = [element.getAttribute('aria-label')];
     if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) {
-      const tied = element.labels?.[0];
-      return text(tied ?? null) || element.getAttribute('placeholder') || element.getAttribute('name') || '';
-    }
-    return text(element);
+      names.push(text(element.labels?.[0] ?? null), element.getAttribute('placeholder'), element.getAttribute('name'));
+    } else names.push(text(element));
+    return names.filter((name): name is string => !!name);
   };
+  const nameOf = (element: Element) => namesOf(element)[0] ?? '';
   const page = () => document.body;
   const CONTROLS = 'button,a,input,textarea,select,[role],[tabindex],label,summary';
   function all(target: string): Element[] {
@@ -422,9 +423,9 @@ export function start(createEnv: EnvModules) {
     const clean = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
     const want = clean(target);
     const controls = [...page().querySelectorAll(CONTROLS)];
-    const exact = controls.filter((el) => clean(nameOf(el)) === want);
+    const exact = controls.filter((el) => namesOf(el).some((name) => clean(name) === want));
     if (exact.length) return exact;
-    const loose = controls.filter((el) => clean(nameOf(el)).includes(want));
+    const loose = controls.filter((el) => namesOf(el).some((name) => clean(name).includes(want)));
     if (loose.length) return loose;
     return [...page().querySelectorAll('*')].filter(
       (el) => clean(text(el)) === want && ![...el.children].some((child) => clean(text(child)) === want),

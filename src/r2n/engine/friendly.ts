@@ -9,13 +9,18 @@ export function friendly(raw: string): string {
   if (/R2N_LOOP/.test(message)) return 'Your code ran for a whole second without stopping. Look for a loop, or an update, that never ends.';
   if (/R2N_TIMEOUT/.test(message)) return 'Your code stopped answering, so we restarted the preview. Look for a loop that never ends.';
   if ((m = /R2N_MISSING (\S+)/.exec(message))) return `We can't find ${m[1]}. Keep that name, so the checks can find it.`;
-  if ((m = /R2N_NOTFOUND (.+)/.exec(message))) return `We looked for “${m[1].replace(/^css:/, '')}” on the screen, but it isn't there.`;
+  if ((m = /R2N_NOTFOUND (.+)/.exec(message))) {
+    if (/^[a-z][a-z0-9]*$/.test(m[1])) return `We looked for a <${m[1]}> on the screen, but there is none.`;
+    if (/^css:|^[#.[]/.test(m[1])) return "Something this check needs isn't on the screen.";
+    return `We looked for “${m[1]}” on the screen, but it isn't there.`;
+  }
   if ((m = /R2N_MODULE (\S+)/.exec(message))) return `You can't import from '${m[1]}' in this exercise.`;
   if ((m = /^(\S+) is not defined/.exec(message))) {
     if (REACT_NAMES.test(m[1])) return `You use ${m[1]}, but you didn't import it. Add it to the import line from 'react'.`;
     if (RN_NAMES.test(m[1])) return `You use ${m[1]}, but you didn't import it. Add it to the import line from 'react-native'.`;
     return `The code uses “${m[1]}”, but nothing has that name. Check the spelling and capital letters.`;
   }
+  if (/error during concurrent rendering/.test(message)) return 'Something changes state while React is drawing. Look for a call like onClick={save()}. It should be onClick={save} or onClick={() => save()}.';
   if (/Too many re-renders/.test(message)) {
     return 'React stopped your code: it sets state while it draws, so it draws again forever. Put the set call inside a tap handler or an effect.';
   }

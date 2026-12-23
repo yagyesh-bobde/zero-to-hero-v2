@@ -112,7 +112,7 @@ export function lessonSuite(part: PartId) {
         expect(new Set(names).size).toBe(names.length);
         expect(Object.keys(step.wrong).sort()).toEqual([...names].sort());
         const good = answersOf(step);
-        const matches = (values: Record<string, string>) => names.every((name) => isRight(step.gaps[name], values[name] ?? ''));
+        const matches = (values: Record<string, string>) => names.every((name) => isRight(step.gaps[name], values[name] ?? '', step.lang));
         if (step.run) {
           const right = await run(fillCode(step, good), step.run);
           expect(right.passed, why(right.out)).toBe(true);
@@ -128,7 +128,7 @@ export function lessonSuite(part: PartId) {
           expect(matches(good)).toBe(true);
           expect(matches(step.wrong)).toBe(false);
           expect(matches({})).toBe(false);
-          if (step.View) for (const values of [good, step.wrong, {}]) renderToStaticMarkup(createElement(step.View, { values, right: Object.fromEntries(names.map((n) => [n, isRight(step.gaps[n], values[n] ?? '')])), passed: matches(values) }));
+          if (step.View) for (const values of [good, step.wrong, {}]) renderToStaticMarkup(createElement(step.View, { values, right: Object.fromEntries(names.map((n) => [n, isRight(step.gaps[n], values[n] ?? '', step.lang)])), passed: matches(values) }));
         }
       });
 

@@ -1,9 +1,9 @@
 import { Bug, GitPullRequest } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReviewStep } from '../types';
 import { Card, Note, Rich } from '../ui/basics';
 import { cn } from '../ui/cn';
-import { FileBar, linesOf, Tokens } from '../ui/CodeLines';
+import { FileBar, linesOf, Tokens, useMoreToSee } from '../ui/CodeLines';
 import { Questions } from './Questions';
 import { Split, StepHead, type StepProps } from './shared';
 
@@ -14,6 +14,8 @@ export function Review({ step, isDone, onDone }: StepProps<ReviewStep>) {
   const lines = diffLines(step.diff);
   const [picked, setPicked] = useState<number | null>(null);
   const [answered, setAnswered] = useState(isDone);
+  const box = useRef<HTMLDivElement>(null);
+  useMoreToSee(box);
   const found = picked !== null && isBugLine(step, lines[picked].text);
   const missed = picked !== null && !found ? (Object.entries(step.bug.missAt ?? {}).find(([part]) => lines[picked].text.includes(part))?.[1] ?? step.bug.miss) : null;
 
@@ -36,7 +38,7 @@ export function Review({ step, isDone, onDone }: StepProps<ReviewStep>) {
           <Rich>{step.bug.ask ?? 'Tap the line that causes the problem.'}</Rich>
         </p>
       )}
-      <div role="group" aria-label="Changed lines" className="overflow-x-auto bg-code py-2 font-mono text-[12.5px] leading-[1.7] sm:text-[13px]">
+      <div ref={box} role="group" aria-label="Changed lines" className="overflow-x-auto bg-code py-2 font-mono text-[12.5px] leading-[1.7] sm:text-[13px]">
         <div className="w-max min-w-full">
           {lines.map((line, i) => (
             <button

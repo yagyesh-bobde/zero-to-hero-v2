@@ -4,6 +4,7 @@
  *
  *   node scripts/r2n-play.mjs --only react/render,rn/touch      some lessons
  *   node scripts/r2n-play.mjs --part ios                        one part
+ *   --slice 2/4                                                 a quarter, to run several at the same time
  *   --base URL                                                  play another copy, like the live site
  *   --size phone|laptop   --theme light|dark   --shots dir      default: phone dark, no pictures
  *
@@ -32,7 +33,11 @@ await setup.goto(`${source}/react-to-native`);
 const all = await setup.evaluate(async () => (await import('/src/r2n/curriculum.ts')).lessons.map((l) => ({ key: l.key, part: l.part })));
 const only = arg('only')?.split(',');
 const part = arg('part');
-const queue = all.filter((l) => (!only || only.includes(l.key)) && (!part || l.part === part)).map((l) => l.key);
+const [slice, slices] = arg('slice', '1/1').split('/').map(Number);
+const queue = all
+  .filter((l) => (!only || only.includes(l.key)) && (!part || l.part === part))
+  .map((l) => l.key)
+  .filter((_, i) => i % slices === slice - 1);
 const lessons = {};
 for (const key of queue) {
   lessons[key] = await setup.evaluate(async (k) => JSON.parse(JSON.stringify((await import(`/src/r2n/lessons/${k}.tsx`)).lesson)), key);
@@ -75,6 +80,8 @@ async function play(key) {
         if (/`|\*\*/.test(node.data) && !node.parentElement.closest('pre,code,.font-mono,[data-verbatim],.r2n-editor,.cm-editor,textarea')) return `raw marks: "${node.data.slice(0, 60)}"`;
       }
       for (const input of document.querySelectorAll('main [role=region] input')) {
+        const edge = input.closest('[role=region]').getBoundingClientRect();
+        if (input.getBoundingClientRect().right > edge.right + 1 && innerWidth < 640) return `gap past the edge: "${input.placeholder}"`;
         if (input.scrollWidth > input.clientWidth + 2) return `gap cut off: "${input.value || input.placeholder}"`;
       }
       // Some starters crash on purpose, so this only counts once the answer is in.

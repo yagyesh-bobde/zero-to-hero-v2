@@ -159,6 +159,8 @@
   }
 }
 
+[data-more] { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+
 /* Code colours, shared by static code and the editor. */
 .tk-key { color: var(--c-key); }
 .tk-str { color: var(--c-str); }

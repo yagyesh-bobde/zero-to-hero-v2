@@ -1,0 +1,808 @@
+{
+ "py-first": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "py-lists-dicts": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "py-truthy": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "py-functions": {
+  "steps": [
+   "watch",
+   "code",
+   "watch",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "py-comprehensions": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "py-classes": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "py-inheritance": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "py-decorators": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "py-exceptions": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "py-modules": {
+  "steps": [
+   "watch",
+   "code",
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "py-types": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "web-request": {
+  "steps": [
+   "watch",
+   "code",
+   "watch",
+   "fill",
+   "watch",
+   "guess",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "web-json": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "web-server": {
+  "steps": [
+   "watch",
+   "code",
+   "watch",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "dj-project": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "dj-urls": {
+  "steps": [
+   "watch",
+   "code",
+   "watch",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "dj-views": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "dj-class-views": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "dj-admin": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "db-sql": {
+  "steps": [
+   "watch",
+   "code",
+   "fill",
+   "watch",
+   "write",
+   "watch",
+   "guess",
+   "review"
+  ],
+  "django": true
+ },
+ "db-models": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "db-migrations": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "code",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "db-relations": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "db-querysets": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "orm-filter": {
+  "steps": [
+   "watch",
+   "code",
+   "fill",
+   "watch",
+   "guess",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "orm-q-f": {
+  "steps": [
+   "watch",
+   "code",
+   "fill",
+   "watch",
+   "code",
+   "guess",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "orm-pages": {
+  "steps": [
+   "watch",
+   "code",
+   "fill",
+   "code",
+   "guess",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "orm-annotate": {
+  "steps": [
+   "watch",
+   "code",
+   "watch",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "orm-exists": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "orm-n1": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "orm-indexes": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "orm-json": {
+  "steps": [
+   "watch",
+   "code",
+   "watch",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "orm-raw": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "tx-atomic": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "tx-locks": {
+  "steps": [
+   "watch",
+   "code",
+   "sim",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "tx-get-or-create": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "tx-on-commit": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "tx-webhooks": {
+  "steps": [
+   "watch",
+   "sim",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "tx-ledger": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "req-middleware": {
+  "steps": [
+   "watch",
+   "code",
+   "sim",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "req-auth": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "req-csrf": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "req-validate": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "req-ratelimit": {
+  "steps": [
+   "watch",
+   "sim",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "req-security": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review",
+   "review"
+  ],
+  "django": true
+ },
+ "req-drf": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "review"
+  ],
+  "django": true
+ },
+ "bg-cache": {
+  "steps": [
+   "watch",
+   "code",
+   "sim",
+   "guess",
+   "fill",
+   "code",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "bg-celery": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "bg-retries": {
+  "steps": [
+   "watch",
+   "sim",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "bg-schedule": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "bg-stores": {
+  "steps": [
+   "watch",
+   "watch",
+   "fill",
+   "code",
+   "guess",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "as-async": {
+  "steps": [
+   "watch",
+   "code",
+   "sim",
+   "guess",
+   "code",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "as-django": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "as-sockets": {
+  "steps": [
+   "watch",
+   "code",
+   "sim",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "as-scale": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "code",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "ship-tests": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "ship-mocks": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "ship-logs": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "ship-migrations": {
+  "steps": [
+   "watch",
+   "sim",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "ship-versions": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "ship-pools": {
+  "steps": [
+   "watch",
+   "sim",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "ship-ports": {
+  "steps": [
+   "watch",
+   "code",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "fin-plan": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": false
+ },
+ "fin-model": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "code",
+   "review"
+  ],
+  "django": true
+ },
+ "fin-api": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "fin-offer": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "fin-task": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "fill",
+   "write",
+   "review"
+  ],
+  "django": true
+ },
+ "fin-test": {
+  "steps": [
+   "watch",
+   "code",
+   "guess",
+   "write",
+   "review",
+   "review",
+   "code",
+   "watch"
+  ],
+  "django": true
+ }
+}

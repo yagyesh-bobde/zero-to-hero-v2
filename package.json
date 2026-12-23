@@ -14,8 +14,10 @@
     "reels:qa": "node scripts/reels-qa.mjs"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.2",
     "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-python": "^6.2.1",
     "@codemirror/lang-xml": "^6.1.0",
     "@codemirror/language": "^6.13.1",
     "@codemirror/legacy-modes": "^6.5.5",
@@ -44,6 +46,7 @@
     "jsdom": "^31.3.0",
     "playwright": "^1.65.0",
     "prettier": "^3.9.10",
+    "pyodide": "0.27.7",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.8.3",
     "vite": "^6.3.5",

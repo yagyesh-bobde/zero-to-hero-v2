@@ -40,7 +40,13 @@ The independent [React to Native course](https://zero-to-hero-v2.vercel.app/reac
 
 The entry is `react-to-native/index.html` with source in `src/r2n/`, its own Tailwind styles, and storage keys that start with `react-to-native:v1:`. Read [the authoring guide](src/r2n/AUTHORING.md) before writing a lesson. `tests/r2n/` runs every exercise: the shown answer must pass, and the starter and a typical wrong answer must fail. `node scripts/r2n-play.mjs` plays every step in a real browser.
 
-### Local development
+### Django from zero
+
+The independent [Django course](https://zero-to-hero-v2.vercel.app/django) lives at `/django`: 68 short interactive lessons in 11 parts, for someone who knows some JavaScript but no Python. It ends with one feature built from the URL to the database to a background task to a test. Exercises run real Python 3.12 and real Django 5.2 with SQLite in the browser (Pyodide in a worker), and show the SQL. What a browser can't run (Postgres locks, Celery, Redis, WebSockets) is a labelled simulation or stand-in.
+
+The entry is `django/index.html` with source in `src/django/`, its own CSS, and the storage key `django-from-zero-v1`. Read [the authoring guide](src/django/AUTHORING.md) before writing a lesson. `tests/django-*` runs every exercise against real Django: the shown answer must pass, and the starter and typical wrong answers must fail. `node scripts/django-qa.mjs` plays every step in a real browser. `scripts/django-bundle.py` rebuilds the small Django zip in `public/django/`.
+
+## Local development
 
 ```sh
 npm install

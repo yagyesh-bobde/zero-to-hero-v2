@@ -63,6 +63,14 @@
     {
       "source": "/react-to-native/",
       "destination": "/react-to-native/index.html"
+    },
+    {
+      "source": "/django",
+      "destination": "/django/index.html"
+    },
+    {
+      "source": "/django/",
+      "destination": "/django/index.html"
     }
   ]
 }

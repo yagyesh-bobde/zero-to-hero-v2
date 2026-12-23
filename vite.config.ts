@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { r2nSandbox } from './scripts/r2n-sandbox-plugin';
 
-const courses = ['react-native-ota', 'react-native-networking', 'react-native-reels', 'shorts', 'engineering', 'dsa', 'dsa/reels', 'react-to-native'];
+const courses = ['react-native-ota', 'react-native-networking', 'react-native-reels', 'shorts', 'engineering', 'dsa', 'dsa/reels', 'react-to-native', 'django'];
 
 const R2N_ONLY =
   /node_modules\/(?!react\/|react-dom\/|scheduler\/|lucide-react\/)/;
@@ -43,10 +43,11 @@ export default defineConfig({
         dsa: 'dsa/index.html',
         dsaReels: 'dsa/reels/index.html',
         reactToNative: 'react-to-native/index.html',
+        django: 'django/index.html',
       },
       output: {
         manualChunks(id) {
-          // Only the React to Native course uses these. Keep them out of the chunk every course loads.
+          // Only the React to Native and Django courses use these. Keep them out of the chunk every course loads.
           if (R2N_ONLY.test(id)) return;
           if (id.includes('node_modules')) return 'vendor';
           if (id.includes('/src/data/modules/')) return 'curriculum';

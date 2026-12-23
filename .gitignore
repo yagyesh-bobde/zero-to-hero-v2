@@ -8,3 +8,4 @@ __pycache__
 .vercel
 .reels-cache
 .reels-qa*
+.django-qa

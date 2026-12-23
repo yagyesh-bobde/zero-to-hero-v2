@@ -27,6 +27,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Search,
+  Server,
   Smartphone,
   Sparkles,
   Star,
@@ -58,6 +59,7 @@ const navItems: { id: View; label: string; icon: typeof BookOpen }[] = [
 /** Other pages on this site. Each is its own entry (see vite.config.ts and vercel.json). */
 const siteLinks = [
   { href: '/react-to-native', label: 'React to Native', icon: Smartphone },
+  { href: '/django', label: 'Django from zero', icon: Server },
   { href: '/react-native-ota', label: 'React Native OTA', icon: CloudDownload },
   { href: '/react-native-networking', label: 'React Native Networking', icon: Network },
   { href: '/react-native-reels', label: 'React Native Reels', icon: Clapperboard },

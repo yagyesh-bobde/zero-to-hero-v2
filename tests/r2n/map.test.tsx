@@ -86,6 +86,26 @@ describe('the map', () => {
           if (variant.only) expect(entry[variant.only], `${variant.name} is only on ${variant.only}, but ${variant.only} can't do this thing`).toBeTruthy();
         }
       }
+      if (entry.seenIn) {
+        expect(entry.seenIn.length, '`seenIn` needs one to five apps').toBeGreaterThanOrEqual(1);
+        expect(entry.seenIn.length, '`seenIn` needs one to five apps').toBeLessThanOrEqual(5);
+        expect(new Set(entry.seenIn).size, 'an app is in `seenIn` twice').toBe(entry.seenIn.length);
+        for (const app of entry.seenIn) {
+          expect(app.length, `app name is too long: ${app}`).toBeLessThanOrEqual(24);
+          expect(app, 'name a real app in `seenIn`').not.toMatch(/^\s|\s$|[`*,]|\b(every|most|many|all)\b/i);
+        }
+      }
+      if (entry.refs) {
+        expect(entry.refs.length, '`refs` needs one to four links').toBeGreaterThanOrEqual(1);
+        expect(entry.refs.length, '`refs` needs one to four links').toBeLessThanOrEqual(4);
+        for (const ref of entry.refs) {
+          expect(ref.url, 'a link in `refs`').toMatch(/^https:\/\/[^\s/]+\.[a-z]{2,}\/?\S*$/);
+          expect(ref.url, 'no tracking bits in links').not.toMatch(/[?&](utm_|ref=|fbclid|gclid)/);
+          expect(ref.title.length, `ref title is too long: ${ref.title}`).toBeLessThanOrEqual(70);
+          expect(docs.map((doc) => doc.url), `${ref.url} is already in docs`).not.toContain(ref.url);
+        }
+        expect(new Set(entry.refs.map((ref) => ref.url)).size, 'a link is in `refs` twice').toBe(entry.refs.length);
+      }
       expect(docs.length).toBeGreaterThanOrEqual(1);
       expect(docs.length).toBeLessThanOrEqual(5);
       for (const doc of docs) expect(doc.url).toMatch(DOCS);

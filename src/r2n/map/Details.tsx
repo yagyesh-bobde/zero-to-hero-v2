@@ -9,6 +9,7 @@ import { appKinds, areaName, effortName, efforts, type AppKind } from './areas';
 import type { Entry, Mark } from './index';
 import { MarkButtons } from './parts';
 import { BigPicture } from './Play';
+import type { Source } from '../types';
 import type { Support } from './types';
 
 function Part({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
@@ -42,6 +43,24 @@ function Platform({ name, support }: { name: string; support: Support }) {
     </div>
   );
 }
+
+function Links({ list }: { list: Source[] }) {
+  return (
+    <ul>
+      {list.map((link) => (
+        <li key={link.url}>
+          <a href={link.url} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-2 text-[15px] underline decoration-strong underline-offset-4 hover:decoration-foreground">
+            {link.title}
+            <ExternalLink aria-label="opens in a new tab" className="size-3.5 shrink-0 text-soft" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** "A, B and C". */
+const listWords = (words: string[]) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
 
 /** Everything about one thing. It has its own link, so a lesson can point at it. */
 /** Two families of libraries that many things use, and that don't fit every app. */
@@ -144,6 +163,7 @@ export function Details({ entry, list, mark, onApp }: { entry: Entry; list: Entr
                       );
                     })}
                   </ul>
+                  {entry.seenIn && <p className="mt-2 text-[15px] text-soft">Like {listWords(entry.seenIn)}.</p>}
                 </Part>
               )}
               {entry.variants && (
@@ -190,17 +210,13 @@ export function Details({ entry, list, mark, onApp }: { entry: Entry; list: Entr
                   <Rich>{entry.unsure}</Rich>
                 </Part>
               )}
+              {entry.refs && (
+                <Part title="Ideas and examples">
+                  <Links list={entry.refs} />
+                </Part>
+              )}
               <Part title="Official docs">
-                <ul>
-                  {entry.docs.map((doc) => (
-                    <li key={doc.url}>
-                      <a href={doc.url} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-2 text-[15px] underline decoration-strong underline-offset-4 hover:decoration-foreground">
-                        {doc.title}
-                        <ExternalLink aria-label="opens in a new tab" className="size-3.5 shrink-0 text-soft" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                <Links list={entry.docs} />
               </Part>
             </div>
           </div>

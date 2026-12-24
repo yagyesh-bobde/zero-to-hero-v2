@@ -74,5 +74,9 @@ export type Idea = {
   apps: AppKind[];
   /** Two to five common versions people pick between: sizes, styles, places. Only real ones. */
   variants?: Variant[];
+  /** One to five real, popular apps that ship this today, by name: "Uber", "Duolingo". 24 characters each at most. */
+  seenIn?: string[];
+  /** One to four pages where the idea comes from or is shown well: a design award, a design blog, a talk, a gallery. Not the official docs (those go in `docs`). */
+  refs?: Source[];
   picture: Picture;
 };

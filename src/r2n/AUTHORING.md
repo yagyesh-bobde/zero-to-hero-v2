@@ -191,6 +191,11 @@ The file name is the area id: `map/index.ts` finds it by itself.
 - `variants`: two to five common versions a reader picks between: sizes, styles, places, or behaviours (“Small square”, “Inbox style”,
   “Swipe from both sides”). Only real ones from the docs or that big apps ship. Set `only: 'android'` or `'ios'` when one platform has it.
   `name` 40 characters, `about` 140: what is different and when to pick it. Leave `variants` out when there is only one way.
+- `seenIn`: one to five popular real apps that ship it today, by their plain name (“Uber”, “Duolingo”). Only apps you saw do it, in a
+  source or in the app itself. Text only: no logos or screenshots of them. Every new thing needs it.
+- `refs`: one to four pages where the idea comes from or is shown well: Apple Design Awards, Google Play “Best of”, Material Design or
+  Apple design pages that aren't API docs, design blogs, talks, case studies, galleries. Open every link. Not the same links as `docs`,
+  and no tracking bits like `utm_`. Every new thing needs it.
 - `id` is saved in people's browsers. Never change one that is live.
 
 **The picture is the main point.** Someone who reads nothing must still get it.

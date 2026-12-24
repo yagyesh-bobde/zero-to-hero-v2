@@ -28,7 +28,7 @@ const appName = (id: AppKind) => appKinds.find((kind) => kind.id === id)?.name ?
 const searchText = new Map(
   entries.map((entry) => [
     entry.id,
-    [entry.name, entry.what, entry.use, entry.words, entry.how, ...(entry.variants ?? []).map((variant) => variant.name), ...entry.apps.map(appName)]
+    [entry.name, entry.what, entry.use, entry.words, entry.how, ...(entry.variants ?? []).map((variant) => variant.name), ...entry.apps.map(appName), ...(entry.seenIn ?? [])]
       .join(' ')
       .toLowerCase()
       .replace(/[`*]/g, ''),

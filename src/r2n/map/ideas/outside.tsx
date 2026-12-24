@@ -1,6 +1,7 @@
 import {
-  Bike, BookOpen, Bus, Cake, Check, CloudRain, Dog, FileText, Fish, Flashlight, Folder, Globe, Mail, Mic, Milk, Moon, Music, Paperclip, Pause, Phone as Call, PhoneOff,
-  Pizza, QrCode, Sailboat, ScanLine, Search, Share, ShoppingBasket, Sparkles, Sprout, Sun, Tent, Volume2, Waves, Wifi,
+  Bike, BookOpen, Bus, Cake, Check, Clock, CloudRain, CloudSun, Dog, FileText, Fish, Flashlight, Folder, Footprints, Gavel, Globe, Mail, Mic, Milk, Moon, Music, Paperclip,
+  Pause, Phone as Call, PhoneOff, Pizza, Podcast, QrCode, Sailboat, ScanLine, Search, Server, Share, Ship, ShoppingBasket, Sparkles, Sprout, Sun, Tent, TrainFront,
+  Volume2, Waves, Wheat, Wifi, Zap,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AppBar, AppIcon, Bar, Block, Button, C, Face, HomeIcons, Icon, Lines, LockClock, Move, Phone, Photo, Tag, Tap, Words } from '../pic';
@@ -36,6 +37,14 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/widgets',
     words: 'WidgetKit AppWidgetProvider Glance RemoteViews timeline homescreen',
+    apps: ['tools', 'work', 'fitness', 'social'],
+    variants: [
+      { name: 'Small square', about: 'About two by two icons. Make this one first: iOS also uses it in StandBy and in CarPlay.' },
+      { name: 'Wide', about: 'Four icons wide and two high. Room for three rows of a list, or a small chart.' },
+      { name: 'Big square', about: 'Four by four. Good for a calendar or a long list, but it pushes a whole screen of icons away.' },
+      { name: 'Extra large', about: 'On iPad from iPadOS 15, and on the Mac. From macOS 14, people can also put iPhone widgets on the Mac desktop.', only: 'ios' },
+      { name: 'Any size people drag', about: 'Android widgets can be resized cell by cell. You set the smallest and largest size, and it must look good at both.', only: 'android' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -76,6 +85,11 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/widgets',
     words: 'interactive widget Button Toggle AppIntent clickAction PendingIntent checkbox',
+    apps: ['work', 'media', 'home'],
+    variants: [
+      { name: 'A button', about: 'Does one thing when tapped: mark as done, play, next. Your code runs, then the widget is drawn again.' },
+      { name: 'A switch or tick box', about: 'Shows on or off and flips it, like a lamp. iOS calls it a `Toggle`. Real ones came with Android 12.' },
+    ],
     picture: {
       beats: 5,
       still: 2,
@@ -125,6 +139,13 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/widgets',
     words: 'accessoryCircular accessoryRectangular keyguard not_keyguard lockscreen complication',
+    apps: ['rides', 'fitness', 'tools'],
+    variants: [
+      { name: 'Small circle', about: 'Circular: a ring, a gauge, or one number with an icon.', only: 'ios' },
+      { name: 'Wide box', about: 'Rectangular: two or three short lines, or a tiny chart.', only: 'ios' },
+      { name: 'One line of text', about: 'Inline: one short row of text with an optional small picture, above the clock.', only: 'ios' },
+      { name: 'Your normal widget', about: 'Android has no special lock screen sizes: the widget people already know goes on a page next to the lock screen.', only: 'android' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -177,6 +198,14 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/live-activities',
     words: 'ActivityKit Dynamic Island ProgressStyle promoted ongoing notification status chip StandBy',
+    apps: ['food', 'rides', 'travel'],
+    variants: [
+      { name: 'Card on the lock screen', about: 'The main view on both. On iPhones without a Dynamic Island it also drops down as a banner, and in StandBy it fills the screen.' },
+      { name: 'Pill around the camera', about: 'Compact: a little on each side of the Dynamic Island. When two run at once, it can shrink to a small round view.', only: 'ios' },
+      { name: 'Bigger when held', about: 'Expanded: touch and hold the pill, or an important update comes in, and it grows for a moment with room for more.', only: 'ios' },
+      { name: 'Chip next to the clock', about: 'Android 16 shows a small chip in the status bar while the Live Update runs. Tap it to see the whole card.', only: 'android' },
+      { name: 'On the watch, car and Mac', about: 'iOS also shows it on a paired Apple Watch, in CarPlay and in the Mac menu bar, often with no extra code.', only: 'ios' },
+    ],
     picture: {
       beats: 5,
       still: 2,
@@ -221,6 +250,396 @@ export const ideas: Idea[] = [
     },
   },
   {
+    id: 'widget-setup',
+    name: 'Widget people set up themselves',
+    what: 'People pick what the widget shows: a city, a stop, an account. They can place it twice, with a different choice in each.',
+    use: 'A ferry app: one widget for the morning boat to town, one for the evening boat back from the island.',
+    android: { since: 'Any version', effort: 'library', note: 'Changing it later (touch and hold, then **Reconfigure**) came with Android 12.' },
+    ios: { since: 'Any version', effort: 'library', note: 'People touch and hold, then tap **Edit Widget**. The libraries need iOS 17, where this moved to app intents.' },
+    how: '`voltra` does both: `appIntent` parameters on iOS and a `configurationScreen` on Android. `react-native-android-widget` lets you draw the Android setup screen in JSX. In an Expo project, `expo-widgets` does it on iOS.',
+    trap: 'Give every choice a good default, so the widget is useful before anybody sets it up. On Android the setup screen opens as soon as the widget is added, unless you add `configuration_optional`. Leave it early, and the widget is not added.',
+    docs: [
+      { title: 'Apple docs: making a configurable widget', url: 'https://developer.apple.com/documentation/widgetkit/making-a-configurable-widget' },
+      { title: 'Android docs: let people configure widgets', url: 'https://developer.android.com/develop/ui/compose/glance/configuration' },
+      { title: 'react-native-android-widget: configurable widget', url: 'https://saleksovski.github.io/react-native-android-widget/docs/tutorial/make-widget-configurable' },
+      { title: 'Voltra', url: 'https://github.com/callstackincubator/voltra' },
+    ],
+    lesson: 'possible/widgets',
+    words: 'configurable widget AppIntentConfiguration WidgetConfigurationIntent Edit Widget APPWIDGET_CONFIGURE reconfigurable configuration_optional',
+    apps: ['tools', 'rides', 'money', 'travel'],
+    variants: [
+      { name: 'Asks as soon as it is added', about: 'The setup screen opens right away. Good when there is no sensible default, like which bank account to show.', only: 'android' },
+      { name: 'Works first, change it later', about: 'It starts with a default and people edit it when they like. iOS always works this way. On Android, add `configuration_optional`.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A home screen with one ferry widget for Town. A finger adds a second one, picks Island from a list, and now two widgets show two piers.',
+      draw: (beat) => {
+        const open = beat === 1 || beat === 2;
+        const picked = beat >= 2 ? 2 : 0;
+        return (
+          <Phone os="android" wall="dark">
+            <Block x={10} y={22} w={48} h={48} r={12} fill={C.blue} />
+            <Icon of={Ship} x={17} y={29} size={11} color={C.on} />
+            <Words x={31} y={37.5} size={7.5} bold color={C.on}>
+              Town
+            </Words>
+            <Words x={17} y={61} size={13} bold color={C.on}>
+              8:15
+            </Words>
+            <Move show={beat < 3}>
+              <Block x={62} y={22} w={48} h={48} r={12} fill="none" stroke={C.onNight} strokeOpacity={0.5} strokeDasharray="3 3" />
+              <Words x={86} y={51} size={16} middle color={C.onNight}>
+                +
+              </Words>
+            </Move>
+            <Move show={beat === 3} scale={beat === 3 ? 1 : 0.6} origin={[86, 46]}>
+              <Block x={62} y={22} w={48} h={48} r={12} fill={C.blue} />
+              <Icon of={Ship} x={69} y={29} size={11} color={C.on} />
+              <Words x={83} y={37.5} size={7.5} bold color={C.on}>
+                Island
+              </Words>
+              <Words x={69} y={61} size={13} bold color={C.on}>
+                17:40
+              </Words>
+            </Move>
+            <HomeIcons y={78} rows={1} />
+            <Tap x={86} y={46} on={beat === 0} />
+            <Move y={open ? 0 : 110}>
+              <Block x={0} y={18} w={120} h={110} r={12} fill={C.paper} />
+              <Words x={12} y={33} size={9} bold>
+                Which pier?
+              </Words>
+              {['Town', 'Old mill', 'Island'].map((pier, i) => (
+                <g key={pier}>
+                  <Block x={8} y={40 + i * 20} w={104} h={17} r={8} fill={picked === i ? C.blue : C.fill} opacity={picked === i ? 0.2 : 1} />
+                  <circle cx={18} cy={48.5 + i * 20} r={4} fill={picked === i ? C.blue : C.paper} stroke={picked === i ? C.blue : C.soft} strokeWidth={1.2} />
+                  <Words x={28} y={51.5 + i * 20} size={8} bold={picked === i}>
+                    {pier}
+                  </Words>
+                </g>
+              ))}
+            </Move>
+            <Tap x={60} y={89} on={beat === 2} />
+          </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'scrolling-widget',
+    name: 'Widget with a list that scrolls',
+    what: 'A widget with more rows than fit. People scroll it up and down with a finger, right on the home screen.',
+    use: 'A podcast app lists the new episodes, and you scroll back to Monday’s without opening the app.',
+    android: { since: 'Any version', effort: 'library', note: 'Easier from Android 12, where the whole list can be handed over in one go.' },
+    ios: false,
+    gap: 'iOS widgets can’t scroll. Show the first few rows and open the app for the rest, or, from iOS 17, add buttons that show the next few.',
+    how: '`react-native-android-widget` has a `ListWidget`. `voltra` and `expo-widgets` have a `LazyColumn` for Android. By hand it is a `ListView` in the widget plus a `RemoteViewsService` in Kotlin.',
+    trap: 'Only up and down: no sideways swipe, no pull to refresh. With the older Kotlin way, new rows load a moment late when people scroll. Keep the list short and the newest things on top.',
+    docs: [
+      { title: 'Android docs: widgets with collections', url: 'https://developer.android.com/develop/ui/views/appwidgets/collections' },
+      { title: 'react-native-android-widget: ListWidget', url: 'https://saleksovski.github.io/react-native-android-widget/docs/primitives/list-widget' },
+      { title: 'Expo docs: widgets', url: 'https://docs.expo.dev/versions/latest/sdk/widgets/' },
+    ],
+    lesson: 'possible/widgets',
+    words: 'collection widget ListView GridView StackView RemoteViewsService RemoteCollectionItems LazyColumn scrollable list',
+    apps: ['media', 'news', 'work'],
+    variants: [
+      { name: 'A list', about: 'Rows from top to bottom, like a small inbox. The most common one.', only: 'android' },
+      { name: 'A grid', about: 'Tiles in rows and columns that scroll together. Good for photos or album covers.', only: 'android' },
+      { name: 'Cards you flick', about: 'A pile of cards. People flick the front one up or down to see the next. It can also move on by itself, like a slideshow.', only: 'android' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A widget with a list of podcast episodes. A finger pushes the list up inside the widget, and older days come into view.',
+      draw: (beat) => (
+        <>
+          <Phone os="android" view="bottom" wall="dark" cx={100}>
+            <Block x={8} y={150} w={104} h={88} r={12} fill={C.paper} />
+            <Icon of={Podcast} x={15} y={155} size={10} color={C.violet} />
+            <Words x={29} y={163} size={7.5} bold>
+              New episodes
+            </Words>
+            <svg x={8} y={169} width={104} height={65} overflow="hidden">
+              <Move y={-[0, 0, 44, 68][beat]}>
+                {['Fri', 'Thu', 'Wed', 'Tue', 'Mon', 'Sun'].map((day, i) => (
+                  <g key={day}>
+                    <Block x={6} y={2 + i * 22} w={92} h={19} r={6} fill={C.fill} />
+                    <Block x={10} y={5 + i * 22} w={13} h={13} r={3} fill={[C.violet, C.amber, C.green, C.sky, C.rose, C.blue][i]} />
+                    <Words x={28} y={14.5 + i * 22} size={7.5} bold>
+                      {day}
+                    </Words>
+                    <Lines x={48} y={10 + i * 22} w={[40]} />
+                  </g>
+                ))}
+              </Move>
+            </svg>
+            <Move y={beat >= 2 ? -34 : 0}>
+              <Tap x={92} y={222} on={beat === 1 || beat === 2} hold />
+            </Move>
+          </Phone>
+          <Tag x={204} y={86} sub="up and down">
+            Scrolls
+          </Tag>
+        </>
+      ),
+    },
+  },
+  {
+    id: 'standby-widget',
+    name: 'Big widget on a charging iPhone',
+    what: 'An iPhone lying on its side while it charges turns into a bedside screen. Two widgets fill it, big enough to read from across the room.',
+    use: 'A sourdough app: the phone charges on the kitchen counter and shows, big, how long the dough still has to rise.',
+    android: false,
+    gap: 'Android has no StandBy. Some phones and tablets show your normal widgets on the lock screen while they charge: see “Widget on the lock screen”.',
+    ios: { since: 'iOS 17', effort: 'library', note: 'Called **StandBy**. It shows your small widget, made bigger.' },
+    how: 'Nothing extra to build: iOS picks from your small widgets. Make the background removable with `containerBackground` (in `voltra` and `expo-widgets`), and use big, short text.',
+    trap: 'It is the small widget scaled up, so tiny text and busy pictures look bad. iOS removes the background, and in Night Mode it shows a one-colour version. The same small widget also shows in CarPlay.',
+    docs: [
+      { title: 'Apple docs: StandBy and CarPlay', url: 'https://developer.apple.com/documentation/widgetkit/adding-standby-and-carplay-support-to-your-widget' },
+      { title: 'Apple docs: other places and looks', url: 'https://developer.apple.com/documentation/widgetkit/preparing-widgets-for-additional-contexts-and-appearances' },
+      { title: 'Android blog: widgets on the lock screen', url: 'https://android-developers.googleblog.com/2025/03/widgets-on-lock-screen-faq.html' },
+    ],
+    lesson: 'possible/widgets',
+    words: 'StandBy Night Mode nightstand charging landscape systemSmall containerBackground removable background CarPlay',
+    apps: ['tools', 'home', 'fitness'],
+    picture: {
+      beats: 4,
+      still: 3,
+      alt: 'A phone lies on its side on a stand. A cable plugs in, and the dark screen shows a big clock and a big timer for the dough, which counts down.',
+      draw: (beat) => {
+        const on = beat >= 2;
+        return (
+          <>
+            <path d="M108 136 L172 136 L182 160 L98 160 Z" fill={C.line} />
+            <Block x={20} y={160} w={240} h={6} r={3} fill={C.line} />
+            <Move show={beat >= 1} x={beat >= 1 ? 0 : 24}>
+              <rect x={250} y={80} width={30} height={4} rx={2} fill={C.soft} />
+              <Block x={244} y={77} w={10} h={10} r={2} fill={C.soft} />
+            </Move>
+            <Block x={35} y={29} w={210} h={106} r={21} fill={C.ink} opacity={0.9} />
+            <Block x={40} y={34} w={200} h={96} r={16} fill={C.night} />
+            <Block x={45} y={68} w={9} h={28} r={4.5} fill="#000" />
+            <Move show={beat === 1} scale={beat === 1 ? 1 : 0.5} origin={[140, 82]}>
+              <Icon of={Zap} x={128} y={70} size={24} color={C.green} />
+            </Move>
+            <Move show={on}>
+              <Words x={90} y={66} size={10} middle color={C.onNight}>
+                Tuesday
+              </Words>
+              <Words x={90} y={98} size={30} bold middle color={C.onNight}>
+                9:41
+              </Words>
+              <Icon of={Wheat} x={152} y={50} size={14} color={C.amber} />
+              <Words x={170} y={61} size={10} bold color={C.onNight}>
+                Dough
+              </Words>
+              <Words x={152} y={98} size={30} bold color={C.amber}>
+                {beat === 3 ? '0:15' : '0:40'}
+              </Words>
+              <Bar x={153} y={108} w={70} h={4} value={beat === 3 ? 0.8 : 0.4} fill={C.amber} />
+            </Move>
+            <Block x={64} y={124} w={152} h={14} r={6} fill={C.soft} />
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'smart-stack',
+    name: 'Widget that comes to the top of a stack',
+    what: 'People pile widgets into one Smart Stack. iOS turns the stack to your widget at the moment it matters.',
+    use: 'A train app rises to the top 20 minutes before your usual train, and the weather comes back once you are on board.',
+    android: false,
+    gap: 'Android has no stack that turns to a widget by itself. The closest is a notification, or a widget that changes what it shows.',
+    ios: { since: 'Any version', effort: 'target', note: 'On Apple Watch the Smart Stack works differently, with its own clues like place and bedtime.' },
+    how: 'In the Swift widget code, give each timeline entry a `relevance` score and how long it lasts. Also donate an app intent when people look at that thing in your app. We found no React Native widget library that sets this.',
+    trap: 'It is a hint, not an order. iOS mixes your score with what it learned about the person, and limits how often a widget may jump to the top. A score of 0 or less means “not now”.',
+    docs: [
+      { title: 'Apple docs: widgets in Smart Stacks', url: 'https://developer.apple.com/documentation/widgetkit/widget-suggestions-in-smart-stacks' },
+      { title: 'Apple docs: TimelineEntryRelevance', url: 'https://developer.apple.com/documentation/widgetkit/timelineentryrelevance' },
+    ],
+    words: 'Smart Stack Smart Rotate Widget Suggestions TimelineEntryRelevance relevance score PredictableIntent donate RelevanceKit',
+    hidden: true,
+    apps: ['travel', 'tools', 'work'],
+    variants: [
+      { name: 'Turns to your widget', about: 'Your widget is already in the stack, and iOS rotates it to the top for a while. Comes from the scores you give.', only: 'ios' },
+      { name: 'Suggested to the person', about: 'Your widget is not in the stack yet. iOS adds it for a moment, set up to match what the person often looks at in your app.', only: 'ios' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A stack of widgets shows the weather. When the clock nears train time, the stack turns to a train widget. Later it turns back.',
+      draw: (beat) => {
+        const train = beat === 2;
+        return (
+          <>
+            <Phone os="ios" wall="dark" cx={100}>
+              <svg x={10} y={22} width={94} height={50} overflow="hidden">
+                <Move y={train ? -50 : 0}>
+                  <Block x={0} y={0} w={94} h={50} r={10} fill={C.blue} />
+                  <Icon of={CloudSun} x={8} y={7} size={14} color={C.on} />
+                  <Words x={8} y={42} size={16} bold color={C.on}>
+                    18°
+                  </Words>
+                  <Block x={0} y={50} w={94} h={50} r={10} fill={C.amber} />
+                  <Icon of={TrainFront} x={8} y={57} size={13} color={C.on} />
+                  <Words x={26} y={67} size={7.5} bold color={C.on}>
+                    Platform 4
+                  </Words>
+                  <Words x={8} y={92} size={16} bold color={C.on}>
+                    8:12
+                  </Words>
+                </Move>
+              </svg>
+              {[0, 1].map((i) => (
+                <circle key={i} cx={110} cy={42 + i * 8} r={1.8} fill={C.onNight} opacity={(i === 1) === train ? 1 : 0.35} style={{ transition: 'opacity .4s ease' }} />
+              ))}
+              <HomeIcons y={80} rows={1} />
+            </Phone>
+            <Icon of={Clock} x={204} y={44} size={24} color={beat === 1 || beat === 2 ? C.amber : C.soft} />
+            <Tag x={204} y={92} sub={['at home', 'train soon', 'train soon', 'on board'][beat]}>
+              {['7:30', '7:50', '7:52', '8:20'][beat]}
+            </Tag>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'tinted-widget',
+    name: 'Widget that fits a tinted home screen',
+    what: 'People can tint all icons and widgets in one colour, or make them clear like glass. A good widget still reads well.',
+    use: 'A step counter: on an all-blue home screen its ring still stands out, and the number of steps stays easy to read.',
+    android: { since: 'Android 12', effort: 'library', note: 'Here it goes the other way: your widget can take the colours of the wallpaper.' },
+    ios: { since: 'iOS 18', effort: 'library', note: 'Tinted from iOS 18, clear like glass from iOS 26.' },
+    how: 'iOS: mark the parts that keep the accent colour with `widgetAccentable`, and check `widgetRenderingMode`. Android: use the system theme colours. `voltra` has both. `expo-widgets` tells you the mode on iOS.',
+    trap: 'In these looks iOS removes your background and turns solid pictures into one flat colour. A logo or chart that only works in colour becomes a blob. Test every look, and dark mode too.',
+    docs: [
+      { title: 'Apple docs: accented mode and Liquid Glass', url: 'https://developer.apple.com/documentation/widgetkit/optimizing-your-widget-for-accented-rendering-mode-and-liquid-glass' },
+      { title: 'Apple docs: WidgetRenderingMode', url: 'https://developer.apple.com/documentation/widgetkit/widgetrenderingmode' },
+      { title: 'Android docs: dynamic colours in widgets', url: 'https://developer.android.com/develop/ui/views/appwidgets/enhance' },
+      { title: 'Voltra', url: 'https://github.com/callstackincubator/voltra' },
+    ],
+    lesson: 'possible/widgets',
+    words: 'tinted clear Liquid Glass accented widgetAccentable widgetRenderingMode WidgetAccentedRenderingMode dynamic colors Material You',
+    apps: ['fitness', 'tools', 'work'],
+    variants: [
+      { name: 'Tinted', about: 'iOS 18 and up. Everything takes one colour the person picks. The parts you mark as accent stay apart from the rest.', only: 'ios' },
+      { name: 'Clear like glass', about: 'iOS 26 and up. The background turns to glass and the content to white. Big, bold text works best.', only: 'ios' },
+      { name: 'Wallpaper colours', about: 'Android 12 and up. Use the system theme colours, and your widget matches the wallpaper and the other widgets.', only: 'android' },
+      { name: 'Dark mode', about: 'Both switch at night. Give the widget a dark version, or use colours that change by themselves.' },
+    ],
+    picture: {
+      beats: 3,
+      still: 2,
+      alt: 'Three home screens side by side with the same step widget: first in full colour, then all tinted blue, then clear like glass.',
+      draw: (beat) => (
+        <>
+          {['Colour', 'Tinted', 'Clear'].map((look, n) => {
+            const box = [C.green, C.blue, C.onNight][n];
+            const ring = [C.on, C.sky, C.onNight][n];
+            const text = n === 0 ? C.on : C.onNight;
+            return (
+              <Move key={look} show={beat >= n} y={beat >= n ? 0 : 12}>
+                <Phone os="ios" view="whole" wall="dark" cx={50 + n * 90}>
+                  <Block x={10} y={24} w={100} h={52} r={13} fill={box} opacity={n === 0 ? 1 : n === 1 ? 0.45 : 0.16} />
+                  <circle cx={36} cy={50} r={15} fill="none" stroke={ring} strokeOpacity={0.3} strokeWidth={5} />
+                  <circle cx={36} cy={50} r={15} fill="none" stroke={ring} strokeWidth={5} strokeLinecap="round" strokeDasharray="66 95" transform="rotate(-90 36 50)" />
+                  <Icon of={Footprints} x={29} y={43} size={14} color={text} />
+                  <Words x={58} y={56} size={14} bold color={text}>
+                    8,204
+                  </Words>
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <rect
+                      key={i}
+                      x={10 + (i % 4) * 27}
+                      y={88 + Math.floor(i / 4) * 27}
+                      width={19}
+                      height={19}
+                      rx={5}
+                      fill={n === 0 ? [C.blue, C.amber, C.rose, C.violet, C.sky, C.green][i % 6] : n === 1 ? C.blue : C.onNight}
+                      opacity={n === 0 ? 0.85 : n === 1 ? 0.5 : 0.18}
+                    />
+                  ))}
+                  <Words x={60} y={214} size={15} bold middle color={C.onNight}>
+                    {look}
+                  </Words>
+                </Phone>
+              </Move>
+            );
+          })}
+        </>
+      ),
+    },
+  },
+  {
+    id: 'widget-push',
+    name: 'Widget your server can refresh',
+    what: 'Your server sends a quiet push, and the widget on the home screen shows the new data. No timer, and the app stays closed.',
+    use: 'An auction app: somebody bids more than you on the old armchair, and your widget soon shows the new top bid.',
+    android: { since: 'Any version', effort: 'library', note: 'A **data message** from Firebase wakes your app in the background to draw the widget again.' },
+    ios: { since: 'iOS 26', effort: 'target', note: 'A special push type, `widgets`, makes iOS reload the widget. Your server talks to Apple’s push service.' },
+    how: 'Android: `@react-native-firebase/messaging` runs your JS for a data message, then `requestWidgetUpdate` from `react-native-android-widget` draws it again. iOS: a `WidgetPushHandler` in the Swift widget code gives you the push token.',
+    trap: 'Not instant on iOS: these pushes share the widget’s update budget, and iOS delivers them when it suits. No sending to everybody at once: each widget needs its token. On Android, normal messages can wait until the phone wakes up.',
+    unsure: 'We found no React Native library that sets up widget pushes on iOS yet, so that part is Swift.',
+    docs: [
+      { title: 'Apple docs: updating widgets with pushes', url: 'https://developer.apple.com/documentation/widgetkit/updating-widgets-with-widgetkit-push-notifications' },
+      { title: 'Apple docs: WidgetPushHandler', url: 'https://developer.apple.com/documentation/widgetkit/widgetpushhandler' },
+      { title: 'Android docs: update a Glance widget', url: 'https://developer.android.com/develop/ui/compose/glance/glance-app-widget' },
+      { title: 'Firebase docs: message priority on Android', url: 'https://firebase.google.com/docs/cloud-messaging/android-message-priority' },
+      { title: 'react-native-android-widget: requestWidgetUpdate', url: 'https://saleksovski.github.io/react-native-android-widget/docs/api/request-widget-update' },
+    ],
+    lesson: 'possible/widgets',
+    words: 'WidgetKit push notifications WidgetPushHandler apns-push-type widgets content-changed FCM data message reload widget from server',
+    apps: ['shopping', 'news', 'money'],
+    variants: [
+      { name: 'Your server pushes', about: 'The widget changes after something happens on the server. No wasted checks, but iOS 26 or a Firebase setup on Android.' },
+      { name: 'The widget asks your server', about: '`voltra` can make a widget fetch from a web address on a timer, 15 minutes apart at best. Simpler, but never faster.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 3,
+      alt: 'A new bid reaches the server on the left. A small dot flies from the server to the phone, and the widget on the home screen shows 55 pounds instead of 40.',
+      draw: (beat) => (
+        <>
+          <Move show={beat === 1 || beat === 2} y={beat >= 1 ? 0 : 10}>
+            <Block x={6} y={22} w={60} h={20} r={10} fill={C.rose} />
+            <Words x={36} y={35.5} size={9} bold middle color={C.on}>
+              New bid
+            </Words>
+          </Move>
+          <Block x={12} y={52} w={48} h={78} r={9} fill={C.paper} line={C.line} />
+          <Icon of={Server} x={20} y={62} size={32} color={C.violet} />
+          <Lines x={20} y={106} w={[32, 24]} gap={9} />
+          <Words x={36} y={148} size={10} bold middle>
+            Server
+          </Words>
+          <Phone os="ios" wall="dark" cx={182}>
+            <Block x={10} y={22} w={100} h={48} r={10} fill={C.paper} />
+            <Icon of={Gavel} x={17} y={28} size={11} color={C.rose} />
+            <Words x={33} y={36.5} size={7.5} bold>
+              Top bid
+            </Words>
+            <Words x={17} y={61} size={17} bold color={beat === 3 ? C.rose : C.ink}>
+              {beat === 3 ? '£55' : '£40'}
+            </Words>
+            <Lines x={66} y={52} w={[34, 24]} />
+            <HomeIcons y={78} rows={1} />
+          </Phone>
+          <Move show={beat === 2}>
+            <path d="M62 84 Q90 50 118 58" fill="none" stroke={C.violet} strokeWidth={2} strokeDasharray="4 4" strokeLinecap="round" />
+          </Move>
+          <Move show={beat === 2} x={beat >= 2 ? 56 : 0} y={beat >= 2 ? -26 : 0} ms={700}>
+            <circle cx={62} cy={84} r={7} fill={C.violet} stroke={C.paper} strokeWidth={1.5} />
+          </Move>
+        </>
+      ),
+    },
+  },
+  {
     id: 'quick-settings-tile',
     name: 'Your own switch in Quick Settings',
     what: 'The panel you pull down from the top, with Wi-Fi and the torch. Your app can add its own tile there.',
@@ -236,6 +655,7 @@ export const ideas: Idea[] = [
     ],
     words: 'TileService requestAddTileService notification shade toggle',
     hidden: true,
+    apps: ['tools', 'home'],
     picture: {
       beats: 4,
       still: 3,
@@ -281,6 +701,11 @@ export const ideas: Idea[] = [
       { title: 'expo-apple-targets', url: 'https://github.com/EvanBacon/expo-apple-targets' },
     ],
     words: 'ControlWidget Control Centre Action button ControlWidgetToggle WidgetKit AppIntent',
+    apps: ['home', 'tools', 'cars'],
+    variants: [
+      { name: 'A button', about: 'Does one thing, like feed the fish now, or opens your app on one screen.', only: 'ios' },
+      { name: 'A switch', about: 'Shows on or off and flips it, like the light of the fish tank.', only: 'ios' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -345,6 +770,11 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/extensions',
     words: 'share sheet share extension ACTION_SEND intent filter receive NSExtensionActivationRule',
+    apps: ['social', 'work', 'chat'],
+    variants: [
+      { name: 'Opens your app', about: 'The thing lands in your full app. Normal on Android. Some iOS libraries do it too, but Apple does not officially support it.' },
+      { name: 'A small screen on top', about: 'A share extension: your own small screen over the other app. People save and stay where they were.', only: 'ios' },
+    ],
     picture: {
       beats: 5,
       still: 2,
@@ -397,6 +827,7 @@ export const ideas: Idea[] = [
     lesson: 'possible/extensions',
     words: 'direct share sharing shortcuts INSendMessageIntent INInteraction donate conversation suggestions',
     hidden: true,
+    apps: ['chat', 'social'],
     picture: {
       beats: 4,
       still: 1,
@@ -465,6 +896,7 @@ export const ideas: Idea[] = [
     ],
     words: 'ACTION_PROCESS_TEXT text selection toolbar context menu translate dictionary action extension',
     hidden: true,
+    apps: ['learning', 'tools'],
     picture: {
       beats: 4,
       still: 1,
@@ -522,6 +954,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/app-intents',
     words: 'AppIntent AppShortcutsProvider SiriKit voice assistant Shortcuts automation App Actions',
+    apps: ['fitness', 'home', 'tools', 'work'],
     picture: {
       beats: 4,
       still: 2,
@@ -580,6 +1013,7 @@ export const ideas: Idea[] = [
     lesson: 'possible/app-intents',
     words: 'AppFunctions MCP Gemini Apple Intelligence agent schema AppEntity tool',
     hidden: true,
+    apps: ['work', 'chat', 'shopping'],
     picture: {
       beats: 4,
       still: 3,
@@ -645,6 +1079,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/app-intents',
     words: 'Spotlight CoreSpotlight CSSearchableItem AppSearch IndexedEntity index',
+    apps: ['work', 'chat', 'media'],
     picture: {
       beats: 5,
       still: 2,
@@ -708,6 +1143,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'ios/universal-links',
     words: 'universal links app links deep link assetlinks.json apple-app-site-association Linking',
+    apps: ['shopping', 'social', 'travel', 'food'],
     picture: {
       beats: 4,
       still: 3,
@@ -762,6 +1198,7 @@ export const ideas: Idea[] = [
       { title: 'Android docs: the end of Play Instant', url: 'https://developer.android.com/topic/google-play-instant' },
     ],
     words: 'App Clip instant app Google Play Instant QR code NFC no install demo',
+    apps: ['food', 'cars', 'rides'],
     picture: {
       beats: 5,
       still: 2,
@@ -822,6 +1259,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/extensions',
     words: 'InputMethodService IME UIInputViewController keyboard extension full access emoji',
+    apps: ['tools', 'chat'],
     picture: {
       beats: 4,
       still: 3,
@@ -875,6 +1313,7 @@ export const ideas: Idea[] = [
     ],
     words: 'Safari web extension content script content blocker browser plugin ad blocker',
     hidden: true,
+    apps: ['tools', 'shopping'],
     picture: {
       beats: 4,
       still: 3,
@@ -934,6 +1373,7 @@ export const ideas: Idea[] = [
       { title: 'Android docs: custom document provider', url: 'https://developer.android.com/guide/topics/providers/create-document-provider' },
     ],
     words: 'DocumentsProvider Storage Access Framework NSFileProviderExtension UIFileSharingEnabled cloud drive',
+    apps: ['work', 'tools'],
     picture: {
       beats: 5,
       still: 1,
@@ -1010,6 +1450,12 @@ export const ideas: Idea[] = [
     ],
     words: 'CallScreeningService CXCallDirectoryProvider CallKit spam blocker phone number Live Caller ID Lookup',
     hidden: true,
+    apps: ['tools', 'chat'],
+    variants: [
+      { name: 'A list made before the call', about: 'iOS reads your list of names and spam numbers ahead of time. Fast and private, but only as fresh as your last update.', only: 'ios' },
+      { name: 'Asks your server as it rings', about: 'Live Caller ID Lookup, from iOS 18: iOS asks your server in a private way. Apple must say yes first.', only: 'ios' },
+      { name: 'Decides as it rings', about: 'Android asks your app about each call and waits up to 5 seconds for “block it” or “let it ring”.', only: 'android' },
+    ],
     picture: {
       beats: 4,
       still: 3,

@@ -59,6 +59,12 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/dynamic-splash',
     words: 'AnimatedVectorDrawable AVD launch screen core-splashscreen loading',
+    apps: ['shopping', 'food', 'media'],
+    variants: [
+      { name: 'Icon on a plain colour', about: 'Your icon sits on one colour that fills the screen. The icon can be bigger here. The usual choice.' },
+      { name: 'Icon in a coloured circle', about: 'A circle of another colour sits behind the icon. Pick it when the icon is hard to see on the background.' },
+      { name: 'Brand picture at the bottom', about: 'A small picture with your name under the icon. Android’s design guide says not to use it.' },
+    ],
     picture: {
       beats: 5,
       still: 2,
@@ -118,6 +124,7 @@ export const ideas: Idea[] = [
     lesson: 'possible/dynamic-splash',
     words: 'dynamic splash holiday christmas personal seasonal launch screen UILaunchScreens theme',
     hidden: true,
+    apps: ['shopping', 'food'],
     picture: {
       beats: 3,
       still: 1,
@@ -171,6 +178,12 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/dynamic-splash',
     words: 'bootsplash expo-splash-screen hide fade white flash transition setOnExitAnimationListener',
+    apps: ['money', 'shopping', 'social'],
+    variants: [
+      { name: 'Fade away', about: 'The splash slowly turns see-through and the app is behind it. The easiest one, and it fits every app.' },
+      { name: 'Slide away', about: 'The whole splash moves up and off the screen, like a curtain. Android’s own docs show this one.' },
+      { name: 'Logo glides into place', about: 'The logo shrinks and moves to where it sits on the first screen. Pick it when your first screen shows the logo too.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -216,6 +229,7 @@ export const ideas: Idea[] = [
       { title: 'expo-alternate-app-icons', url: 'https://github.com/pchalupa/expo-alternate-app-icons' },
     ],
     words: 'setAlternateIconName alternate dynamic icon activity-alias CFBundleAlternateIcons',
+    apps: ['chat', 'social', 'money'],
     picture: {
       beats: 4,
       still: 2,
@@ -271,6 +285,12 @@ export const ideas: Idea[] = [
       { title: 'Apple: what came with iOS 18', url: 'https://support.apple.com/en-us/121161' },
     ],
     words: 'monochrome tinted dark clear adaptive icon material you liquid glass',
+    apps: ['tools', 'media', 'news'],
+    variants: [
+      { name: 'One colour', about: 'Every icon takes one colour that the person picks. Android calls it themed, iOS calls it tinted.' },
+      { name: 'Dark', about: 'A dark version of your icon for people who like a dark home screen. Since iOS 18.', only: 'ios' },
+      { name: 'Clear', about: 'The icon looks like see-through glass over the wallpaper. Since iOS 26.', only: 'ios' },
+    ],
     picture: {
       beats: 2,
       still: 1,
@@ -319,6 +339,11 @@ export const ideas: Idea[] = [
       { title: 'react-native-notify-kit', url: 'https://github.com/marcocrupi/react-native-notify-kit' },
     ],
     words: 'badge count unread red dot notification dot setNumber',
+    apps: ['chat', 'social', 'work'],
+    variants: [
+      { name: 'Number', about: 'A red number, like 3 new posts. iOS shows the number you set. On Android only some home screens show a number.' },
+      { name: 'Dot', about: 'A small dot that only says “something new”. Android shows it while one of your notifications is waiting.', only: 'android' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -369,6 +394,11 @@ export const ideas: Idea[] = [
       { title: 'expo-quick-actions', url: 'https://github.com/EvanBacon/expo-quick-actions' },
     ],
     words: 'quick actions app shortcuts long press ShortcutManager UIApplicationShortcutItem 3D touch dynamic',
+    apps: ['money', 'chat', 'rides'],
+    variants: [
+      { name: 'Fixed menu', about: 'The same choices for everybody, written in native files, like “Scan a ticket”. They are there right after install.' },
+      { name: 'Menu that changes', about: 'Your code sets the choices, like the last three chats. They show up only after the app has run once.' },
+    ],
     picture: {
       beats: 5,
       still: 2,
@@ -434,6 +464,7 @@ export const ideas: Idea[] = [
     ],
     words: 'pin shortcut add to home screen requestPinShortcut ShortcutManager',
     hidden: true,
+    apps: ['chat', 'rides', 'work'],
     picture: {
       beats: 4,
       still: 3,
@@ -488,6 +519,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'android/intents',
     words: 'deep link initialRouteName back stack cold start universal link app link synthetic',
+    apps: ['shopping', 'social', 'news'],
     picture: {
       beats: 4,
       still: 1,
@@ -561,6 +593,7 @@ export const ideas: Idea[] = [
       { title: 'Apple docs: localize the property list', url: 'https://developer.apple.com/documentation/bundleresources/managing-your-app-s-information-property-list' },
     ],
     words: 'localize translate display name label InfoPlist.strings app_name i18n',
+    apps: ['tools', 'travel', 'news'],
     picture: {
       beats: 3,
       still: 1,

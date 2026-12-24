@@ -33,6 +33,11 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/extensions',
     words: 'watchOS Apple Watch Wear OS SwiftUI Compose WatchConnectivity WCSession Data Layer wearable',
+    apps: ['fitness', 'media', 'chat'],
+    variants: [
+      { name: 'Works without the phone', about: 'Installs and runs on its own, with its own internet. Pick it for workouts, when the phone stays home.' },
+      { name: 'Needs the phone app', about: 'Gets its data from your phone app. Less work, but it waits when the phone is far away.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -101,6 +106,13 @@ export const ideas: Idea[] = [
     lesson: 'possible/widgets',
     words: 'complication tile watch face WidgetKit accessoryCircular Smart Stack ProtoLayout WFF glance',
     hidden: true,
+    apps: ['fitness', 'tools', 'travel'],
+    variants: [
+      { name: 'A short number or word', about: 'A few letters in a small spot, like “4 m” for the tide. Fits on most faces.' },
+      { name: 'A ring that fills up', about: 'A circle that fills, like steps out of 10,000. Good for progress toward a goal.' },
+      { name: 'A card in the Smart Stack', about: 'A wider card in a list people scroll with the crown. More room for a few lines.', only: 'ios' },
+      { name: 'A full tile', about: 'A whole screen with your info and buttons, one swipe away from the watch face.', only: 'android' },
+    ],
     picture: {
       beats: 4,
       still: 1,
@@ -157,6 +169,7 @@ export const ideas: Idea[] = [
       { title: 'React Native docs: other platforms', url: 'https://reactnative.dev/docs/out-of-tree-platforms' },
     ],
     words: 'Android TV Apple TV tvOS react-native-tvos leanback focus remote D-pad TVFocusGuideView',
+    apps: ['media', 'fitness', 'games'],
     picture: {
       beats: 4,
       still: 2,
@@ -211,6 +224,14 @@ export const ideas: Idea[] = [
       { title: 'react-native-auto-play', url: 'https://github.com/Iternio-Planning-AB/react-native-auto-play' },
     ],
     words: 'CarPlay Android Auto Automotive OS CPTemplate Car App Library entitlement driver navigation',
+    apps: ['rides', 'media', 'cars', 'chat'],
+    variants: [
+      { name: 'Music, podcasts and books', about: 'The car shows its own player and lists. You give it the songs and the buttons, and draw nothing.' },
+      { name: 'Maps and directions', about: 'Your own map with the route and the next turn. The most work of all kinds, because you draw the map.' },
+      { name: 'Messages', about: 'Mostly by voice: the car reads messages aloud, and the driver answers by speaking.' },
+      { name: 'Charging and parking', about: 'Ready lists and a map with pins. The driver picks a place, and the car starts the way there.' },
+      { name: 'Built into the car', about: 'Android Automotive OS runs in the car itself, no phone needed. Your app comes from Google Play in the car.', only: 'android' },
+    ],
     picture: {
       beats: 4,
       still: 1,
@@ -282,6 +303,12 @@ export const ideas: Idea[] = [
     ],
     lesson: 'rn/flexbox',
     words: 'iPad foldable split view master detail list-detail window size class multi-window Stage Manager landscape',
+    apps: ['work', 'chat', 'news'],
+    variants: [
+      { name: 'Two panes: list and page', about: 'The list on the left, the thing you picked on the right. The most common one, for mail, chats and recipes.' },
+      { name: 'Three panes: menu, list, page', about: 'A menu of folders, then the list, then the page. For apps with many folders, like mail or notes.' },
+      { name: 'Next to another app', about: 'People can put your app beside another one. Then your window is narrow, so go back to one pane.' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -338,6 +365,7 @@ export const ideas: Idea[] = [
     ],
     words: 'Mac Apple silicon Designed for iPad ChromeOS Chromebook desktop windowing freeform resize mouse keyboard',
     hidden: true,
+    apps: ['games', 'media', 'work'],
     picture: {
       beats: 4,
       still: 3,
@@ -391,6 +419,7 @@ export const ideas: Idea[] = [
       { title: 'React Native docs: other platforms', url: 'https://reactnative.dev/docs/out-of-tree-platforms' },
     ],
     words: 'macOS Windows desktop WinAppSDK react-native-windows react-native-macos menu bar shortcut Mac Catalyst',
+    apps: ['work', 'chat'],
     picture: {
       beats: 4,
       still: 3,
@@ -460,6 +489,12 @@ export const ideas: Idea[] = [
       { title: 'expo-horizon', url: 'https://github.com/software-mansion-labs/expo-horizon' },
     ],
     words: 'visionOS Vision Pro Android XR Jetpack XR Meta Quest Horizon VR AR spatial RealityKit immersive',
+    apps: ['media', 'games', 'work'],
+    variants: [
+      { name: 'A flat window', about: 'Your normal app in a window in the air, next to other apps. A phone app can do this with no change.' },
+      { name: 'A 3D thing next to other apps', about: 'A box with a 3D model people can walk around. visionOS calls it a volume. Needs Swift and RealityKit.', only: 'ios' },
+      { name: 'All around you', about: 'Your app fills the whole room, and other apps go away. For games and calm places. Needs native code.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -522,6 +557,12 @@ export const ideas: Idea[] = [
     ],
     lesson: 'rn/not-the-web',
     words: 'react-native-web browser website PWA universal app Expo web react-dom',
+    apps: ['social', 'shopping', 'work'],
+    variants: [
+      { name: 'One page for the whole app', about: 'Expo Router calls it single. Easy to host, but search engines see almost nothing. Fine for an app behind a login.' },
+      { name: 'A ready page for each screen', about: 'Expo Router calls it static. Each screen becomes HTML ahead of time. Better for search and a fast first look.' },
+      { name: 'With your own server', about: 'Expo Router calls it server. Like static, plus API routes: code on your server that your screens can call.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -596,6 +637,7 @@ export const ideas: Idea[] = [
     ],
     words: 'external display HDMI USB-C AirPlay Presentation UISceneAccessory projector presenter mirror cast',
     hidden: true,
+    apps: ['work', 'games', 'media'],
     picture: {
       beats: 4,
       still: 2,
@@ -654,6 +696,7 @@ export const ideas: Idea[] = [
     lesson: 'ios/universal-links',
     words: 'Handoff NSUserActivity Continuity setHandoffEnabled HandoffActivityData cross-device universal links',
     hidden: true,
+    apps: ['work', 'news'],
     picture: {
       beats: 4,
       still: 3,

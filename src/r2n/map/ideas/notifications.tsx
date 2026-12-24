@@ -83,6 +83,7 @@ export const ideas: Idea[] = [
     lesson: 'possible/custom-notifications',
     words: 'RemoteViews DecoratedCustomViewStyle setCustomContentView setCustomBigContentView custom view small icon launcher icon',
     hidden: true,
+    apps: ['food', 'shopping', 'rides'],
     picture: {
       beats: 4,
       still: 3,
@@ -128,6 +129,7 @@ export const ideas: Idea[] = [
     lesson: 'possible/custom-notifications',
     words: 'UNNotificationContentExtension content extension custom UI expanded haptic touch peek',
     hidden: true,
+    apps: ['chat', 'travel', 'social'],
     picture: {
       beats: 4,
       still: 3,
@@ -179,6 +181,13 @@ export const ideas: Idea[] = [
       { title: 'react-native-notify-kit', url: 'https://github.com/marcocrupi/react-native-notify-kit' },
     ],
     words: 'BigPictureStyle rich push image attachment photo video gif UNNotificationServiceExtension mutable-content',
+    apps: ['shopping', 'news', 'social', 'food'],
+    variants: [
+      { name: 'Small photo on the side', about: 'A little picture next to the text while the notification is closed. Good for a face or a product.' },
+      { name: 'Big photo when opened', about: 'The photo fills the notification after you open it. Pick it when the picture is the news, like a new owl.' },
+      { name: 'Big photo even when closed', about: 'From Android 12 the photo can take the place of the small one in the closed notification too.', only: 'android' },
+      { name: 'Short video', about: 'The notification can play a video clip. Up to 50 MB, and the helper program must download it in time.', only: 'ios' },
+    ],
     picture: {
       beats: 3,
       still: 2,
@@ -225,6 +234,11 @@ export const ideas: Idea[] = [
     lesson: 'possible/conversations',
     words: 'MessagingStyle conversation shortcut avatar INSendMessageIntent communication notifications chat person',
     hidden: true,
+    apps: ['chat', 'social'],
+    variants: [
+      { name: 'One person', about: 'The face and name of the one person who wrote. For a chat between two people.' },
+      { name: 'Group chat', about: 'The group name comes first, and each line says who wrote it. Without the group name it looks like a chat with one person.' },
+    ],
     picture: {
       beats: 3,
       still: 2,
@@ -289,6 +303,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/conversations',
     words: 'RemoteInput direct reply inline reply quick reply UNTextInputNotificationAction',
+    apps: ['chat', 'social', 'work'],
     picture: {
       beats: 4,
       still: 2,
@@ -344,6 +359,13 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/conversations',
     words: 'action buttons addAction UNNotificationAction category snooze quick actions',
+    apps: ['chat', 'work', 'fitness'],
+    variants: [
+      { name: 'Button that works in the background', about: 'The job is done and the app stays closed, like “Took it” or “Mark as read”. This is the most useful kind.' },
+      { name: 'Button that opens the app', about: 'Opens the app on the right page, like “Show on map”. Pick it when the job needs the whole screen.' },
+      { name: 'Button that asks to unlock first', about: 'A locked phone asks for the face, finger or code before it runs. For things like “Pay” or “Delete”. Android needs 12 or newer.' },
+      { name: 'Red button for delete', about: 'iOS paints the button red, so people see that it removes or ends something. Use `destructive` on the action.', only: 'ios' },
+    ],
     picture: {
       beats: 4,
       still: 1,
@@ -385,6 +407,11 @@ export const ideas: Idea[] = [
       { title: 'react-native-notify-kit', url: 'https://github.com/marcocrupi/react-native-notify-kit' },
     ],
     words: 'setProgress download upload indeterminate loading bar setOnlyAlertOnce',
+    apps: ['media', 'social', 'work'],
+    variants: [
+      { name: 'Bar that fills up', about: 'You know how much is done, like 40 of 100 MB. The bar grows each time you update it.' },
+      { name: 'Bar that keeps moving', about: 'A bar that moves without an end, for when you can’t tell how long it takes, like “Getting ready”.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -432,6 +459,12 @@ export const ideas: Idea[] = [
     lesson: 'possible/live-activities',
     words: 'ProgressStyle promoted ongoing MetricStyle status bar chip live updates POST_PROMOTED_NOTIFICATIONS now bar',
     hidden: true,
+    apps: ['food', 'rides', 'fitness'],
+    variants: [
+      { name: 'A road with a moving icon', about: 'A bar with steps and an icon that moves along it, like a van on the way. This is `ProgressStyle`, from Android 16.' },
+      { name: 'Words only', about: 'A title and some text that you update, like “Table ready in 10 minutes”. A normal or big text notification.' },
+      { name: 'Up to three numbers', about: 'Big numbers like steps, time and speed. One of them can go into the chip. This is `MetricStyle`, from Android 17.' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -487,6 +520,11 @@ export const ideas: Idea[] = [
     ],
     words: 'chronometer countdown timer stopwatch setUsesChronometer elapsed time',
     hidden: true,
+    apps: ['cars', 'fitness', 'tools'],
+    variants: [
+      { name: 'Counts down', about: 'Shows the time left until an end time, like 12:04, 12:03... Good for a washing machine or a parking meter.' },
+      { name: 'Counts up', about: 'Shows how long something is going on, like a stopwatch. Good for a run or a call. This is the normal way.' },
+    ],
     picture: {
       beats: 4,
       still: 1,
@@ -540,6 +578,11 @@ export const ideas: Idea[] = [
       { title: 'react-native-notify-kit', url: 'https://github.com/marcocrupi/react-native-notify-kit' },
     ],
     words: 'setGroup group summary thread-id threadIdentifier stack bundle',
+    apps: ['chat', 'work', 'news'],
+    variants: [
+      { name: 'One pile for the whole app', about: 'You set no group. iOS piles them by app, and Android does it once there are four or more. Fine for a small app.' },
+      { name: 'One pile for each chat or topic', about: 'You give each its own group name, so the class trip and the maths test lie on two piles. Best for chat and email.' },
+    ],
     picture: {
       beats: 4,
       still: 1,
@@ -594,6 +637,7 @@ export const ideas: Idea[] = [
       { title: 'Android 17 release notes', url: 'https://developer.android.com/about/versions/17/release-notes' },
     ],
     words: 'BubbleMetadata bubbles chat heads floating overlay conversation shortcut',
+    apps: ['chat'],
     picture: {
       beats: 4,
       still: 3,
@@ -647,6 +691,7 @@ export const ideas: Idea[] = [
       { title: 'Expo docs: notifications', url: 'https://docs.expo.dev/versions/latest/sdk/notifications/' },
     ],
     words: 'custom sound vibration pattern setVibrationPattern setSound caf wav ringtone haptic',
+    apps: ['chat', 'food', 'money'],
     picture: {
       beats: 4,
       still: 1,
@@ -698,6 +743,13 @@ export const ideas: Idea[] = [
       { title: 'Android docs: Do Not Disturb', url: 'https://developer.android.com/develop/ui/compose/notifications' },
     ],
     words: 'interruptionLevel interruption-level time sensitive focus mode do not disturb DND setBypassDnd',
+    apps: ['food', 'rides', 'money', 'travel'],
+    variants: [
+      { name: 'Quiet', about: 'No sound and the screen stays dark. It waits in the list. Good for “New recipes this week”. In code: `passive`.' },
+      { name: 'Normal', about: 'Sound and a banner, but a Focus holds it back. What you get if you set nothing. In code: `active`.' },
+      { name: 'Time Sensitive', about: 'Gets through a Focus. Only for things that matter now, like the driver at the door. In code: `timeSensitive`.' },
+      { name: 'Critical', about: 'Rings even on a muted phone. Only with Apple’s permit. It has its own card on this map.' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -772,6 +824,7 @@ export const ideas: Idea[] = [
       { title: 'Expo docs: channels and audio usage', url: 'https://docs.expo.dev/versions/latest/sdk/notifications/' },
     ],
     words: 'critical alert entitlement mute switch silent do not disturb emergency volume defaultCritical USAGE_ALARM AndroidAudioUsage AlarmKit',
+    apps: ['home', 'fitness'],
     picture: {
       beats: 4,
       still: 2,
@@ -819,6 +872,7 @@ export const ideas: Idea[] = [
       { title: 'Apple docs: CallKit', url: 'https://developer.apple.com/documentation/callkit' },
     ],
     words: 'USE_FULL_SCREEN_INTENT setFullScreenIntent incoming call CallKit AlarmKit CallStyle alarm clock ringing',
+    apps: ['chat', 'tools'],
     picture: {
       beats: 4,
       still: 2,
@@ -870,6 +924,13 @@ export const ideas: Idea[] = [
       { title: 'Expo docs: notifications', url: 'https://docs.expo.dev/versions/latest/sdk/notifications/' },
     ],
     words: 'NotificationChannel categories importance channel group settings mute providesAppNotificationSettings',
+    apps: ['news', 'social', 'shopping'],
+    variants: [
+      { name: 'Urgent', about: 'Makes a sound and pops up over the screen. Only for things that can’t wait, like “Your race starts early”.' },
+      { name: 'High', about: 'Makes a sound, but does not pop up. The normal level for most notifications.' },
+      { name: 'Medium', about: 'No sound. It waits in the list. Good for things like “New photos from the race”.' },
+      { name: 'Low', about: 'No sound and no icon at the top of the screen. For things people look at only when they want to.' },
+    ],
     picture: {
       beats: 3,
       still: 2,
@@ -915,6 +976,7 @@ export const ideas: Idea[] = [
     ],
     words: 'provisional authorization quiet delivery permission prompt opt-in POST_NOTIFICATIONS',
     hidden: true,
+    apps: ['news', 'shopping'],
     picture: {
       beats: 4,
       still: 2,
@@ -965,6 +1027,13 @@ export const ideas: Idea[] = [
       { title: 'react-native-notify-kit', url: 'https://github.com/marcocrupi/react-native-notify-kit' },
     ],
     words: 'VISIBILITY_PRIVATE privacy secret preview lockscreen',
+    apps: ['chat', 'money', 'fitness'],
+    variants: [
+      { name: 'Everything shows', about: 'All the words are on the lock screen. Fine when nothing is private, like a bus time.', only: 'android' },
+      { name: 'Icon and title only', about: 'The lock screen shows your icon and the title, and hides the rest of the text.', only: 'android' },
+      { name: 'Your own cover words', about: 'You write what shows instead, like “1 new letter”. On iOS it is used when the person turned previews off.' },
+      { name: 'Nothing on the lock screen', about: 'No part of the notification is on the lock screen. For things that must stay secret.', only: 'android' },
+    ],
     picture: {
       beats: 4,
       still: 1,
@@ -1010,6 +1079,7 @@ export const ideas: Idea[] = [
       { title: 'Apple docs: sending requests to APNs', url: 'https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns' },
     ],
     words: 'notify same id cancel removeDeliveredNotifications apns-collapse-id setOnlyAlertOnce setTimeoutAfter replace',
+    apps: ['rides', 'food', 'travel'],
     picture: {
       beats: 4,
       still: 1,
@@ -1058,6 +1128,13 @@ export const ideas: Idea[] = [
       { title: 'Expo docs: notifications', url: 'https://docs.expo.dev/versions/latest/sdk/notifications/' },
     ],
     words: 'local notification schedule trigger UNCalendarNotificationTrigger UNLocationNotificationTrigger AlarmManager SCHEDULE_EXACT_ALARM offline reminder',
+    apps: ['fitness', 'learning', 'work'],
+    variants: [
+      { name: 'At a date and time', about: 'Once, at the time you give, like Tuesday at 9:41. Good for a meeting or a plant to water.' },
+      { name: 'Again every day or week', about: 'The same reminder comes back in a rhythm, like every day at 8. Good for a habit or a lesson.' },
+      { name: 'After a wait', about: 'Comes after a number of minutes, like 20 minutes from now. Good for “Your tea is ready”.' },
+      { name: 'When you arrive at a place', about: 'iOS shows it when the phone enters an area, like the shop. Needs location permission and some Swift.', only: 'ios' },
+    ],
     picture: {
       beats: 4,
       still: 3,

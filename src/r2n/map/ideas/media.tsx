@@ -74,6 +74,13 @@ export const ideas: Idea[] = [
       { title: 'expo-audio', url: 'https://docs.expo.dev/versions/latest/sdk/audio/' },
     ],
     words: 'background audio MediaSession MPNowPlayingInfoCenter MPRemoteCommandCenter control center music podcast track player foreground service',
+    apps: ['media', 'news'],
+    variants: [
+      { name: 'Next and previous song', about: 'Two arrows jump between songs. Pick it for music and playlists.' },
+      { name: 'Jump 15 seconds back or ahead', about: 'Buttons skip a few seconds instead of a whole track. Pick it for podcasts and audiobooks, where people miss a sentence.' },
+      { name: 'A bar you drag to any moment', about: 'People drag to any point of the track. Tell the phone the length and where you are, or the bar stands still.' },
+      { name: 'Live radio, no bar', about: 'A live stream has no end, so there is nothing to drag. Mark it as live, and show play and stop only.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -132,6 +139,7 @@ export const ideas: Idea[] = [
       { title: 'react-native-callkeep', url: 'https://github.com/react-native-webrtc/react-native-callkeep' },
     ],
     words: 'CallKit ConnectionService Telecom CallStyle VoIP PushKit video call incoming full screen intent LiveCommunicationKit',
+    apps: ['chat', 'work'],
     picture: {
       beats: 4,
       still: 1,
@@ -206,6 +214,12 @@ export const ideas: Idea[] = [
       { title: 'react-native-nitro-screen-recorder', url: 'https://github.com/ChristopherGabba/react-native-nitro-screen-recorder' },
     ],
     words: 'MediaProjection ReplayKit RPScreenRecorder ScreenCaptureKit broadcast extension screen sharing capture',
+    apps: ['games', 'chat', 'work'],
+    variants: [
+      { name: 'Only inside your app', about: 'Records your own screens and no others. No second program needed. Good for a clip of a game level.', only: 'ios' },
+      { name: 'The whole phone', about: 'Also records other apps and the home screen. iOS needs a separate small program for it. Pick it for how-to videos.' },
+      { name: 'Live, to share in a call', about: 'The picture goes out live instead of into a file. Pick it to show your screen in a video call.' },
+    ],
     picture: {
       beats: 5,
       still: 3,
@@ -275,6 +289,11 @@ export const ideas: Idea[] = [
       { title: 'react-native-google-cast', url: 'https://github.com/react-native-google-cast/react-native-google-cast' },
     ],
     words: 'Chromecast Google Cast AirPlay AVRoutePickerView Apple TV second screen receiver stream television',
+    apps: ['media', 'social'],
+    variants: [
+      { name: 'Google Cast', about: 'The TV gets a link and plays it by itself, so the phone can sleep. For Chromecast and many smart TVs, from Android and iOS.' },
+      { name: 'AirPlay', about: 'Built into iOS. Sends to an Apple TV or a TV with AirPlay. Little code: a ready button in your player.', only: 'ios' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -328,6 +347,7 @@ export const ideas: Idea[] = [
       { title: 'react-native-video-trim', url: 'https://github.com/maitrungduc1410/react-native-video-trim' },
     ],
     words: 'trim edit crop compress merge mute Transformer AVAssetExportSession AVMutableComposition UIVideoEditorController ffmpeg',
+    apps: ['social', 'chat'],
     picture: {
       beats: 4,
       still: 2,
@@ -382,6 +402,7 @@ export const ideas: Idea[] = [
       { title: 'W3C: Web Audio API', url: 'https://www.w3.org/TR/webaudio/' },
     ],
     words: 'Web Audio AudioContext GainNode PannerNode AVAudioEngine Oboe spatial audio 3D sound synthesizer effects equalizer metronome instrument',
+    apps: ['fitness', 'games', 'media'],
     picture: {
       beats: 4,
       still: 3,
@@ -436,6 +457,7 @@ export const ideas: Idea[] = [
     ],
     words: 'SNClassifySoundRequest SoundAnalysis YAMNet MediaPipe audio classification recognise noise alarm accessibility deaf',
     hidden: true,
+    apps: ['tools', 'home'],
     picture: {
       beats: 4,
       still: 3,
@@ -487,6 +509,12 @@ export const ideas: Idea[] = [
       { title: 'expo-speech-recognition', url: 'https://github.com/jamsch/expo-speech-recognition' },
     ],
     words: 'dictation transcription SFSpeechRecognizer SpeechTranscriber SpeechRecognizer voice input whisper captions subtitles',
+    apps: ['chat', 'work', 'learning'],
+    variants: [
+      { name: 'On the phone only', about: 'The voice never leaves the phone and it works without internet. Some languages need a download first.' },
+      { name: 'On Apple’s or Google’s server', about: 'Often knows more languages, but needs internet, and the voice leaves the phone. Tell people.' },
+      { name: 'Long recordings', about: 'The new engine from iOS 26 is made for long talks, like a class or a meeting. It runs on the phone.', only: 'ios' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -533,6 +561,7 @@ export const ideas: Idea[] = [
       { title: 'Apple docs: AVSpeechSynthesizer', url: 'https://developer.apple.com/documentation/avfaudio/avspeechsynthesizer' },
     ],
     words: 'text to speech TTS AVSpeechSynthesizer TextToSpeech voice speak audiobook',
+    apps: ['news', 'learning', 'rides'],
     picture: {
       beats: 4,
       still: 2,
@@ -583,6 +612,7 @@ export const ideas: Idea[] = [
     ],
     words: 'Personal Voice AVSpeechSynthesizer requestPersonalVoiceAuthorization voice clone accessibility ALS Live Speech',
     hidden: true,
+    apps: ['chat', 'tools'],
     picture: {
       beats: 4,
       still: 3,
@@ -636,6 +666,12 @@ export const ideas: Idea[] = [
       { title: 'expo-image', url: 'https://docs.expo.dev/versions/latest/sdk/image/' },
     ],
     words: 'OCR text recognition Live Text VNRecognizeTextRequest ML Kit scan receipt document ImageAnalysisInteraction',
+    apps: ['work', 'money', 'travel'],
+    variants: [
+      { name: 'Read one photo', about: 'Runs once on a photo the person took or picked. The simple way, good for receipts and seed packets.' },
+      { name: 'Read live from the camera', about: 'Looks for text in the camera picture while the person aims. Feels quick, but uses more battery.' },
+      { name: 'People select the text themselves', about: 'Words in the photo become text people can press, select and copy. Your code reads nothing.', only: 'ios' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -699,6 +735,7 @@ export const ideas: Idea[] = [
       { title: 'react-native-vision-camera-face-detector', url: 'https://github.com/luicfrr/react-native-vision-camera-face-detector' },
     ],
     words: 'face detection pose estimation landmarks keypoints skeleton Vision ML Kit VNDetectHumanBodyPoseRequest fitness yoga',
+    apps: ['fitness', 'social'],
     picture: {
       beats: 4,
       still: 3,
@@ -758,6 +795,11 @@ export const ideas: Idea[] = [
     ],
     words: 'background removal remove background subject lift segmentation sticker VNGenerateForegroundInstanceMaskRequest ML Kit mask',
     hidden: true,
+    apps: ['social', 'shopping'],
+    variants: [
+      { name: 'The main thing in the photo', about: 'Finds a pet, a thing or a person. From iOS 17. Pick it for stickers and photos of things to sell.' },
+      { name: 'Only people', about: 'Made for people, and fast enough for video. From iOS 15. Pick it to blur or swap the room behind you in a call.' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -801,6 +843,11 @@ export const ideas: Idea[] = [
       { title: 'expo-translate-text', url: 'https://github.com/TomAtterton/expo-translate-text' },
     ],
     words: 'translation TranslationSession ML Kit offline language localize chat',
+    apps: ['chat', 'travel', 'learning'],
+    variants: [
+      { name: 'Your app shows the result', about: 'You get the text back and put it in your own screen. From iOS 18. Pick it for chats and lists.' },
+      { name: 'Apple’s translate sheet', about: 'Apple’s own sheet slides over your app, from iOS 17.4. Little work, but it looks like Apple’s, not like yours.', only: 'ios' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -860,6 +907,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/on-device-ai',
     words: 'LLM Apple Intelligence Foundation Models Gemini Nano AICore ML Kit GenAI Prompt API summarize rewrite chat offline AI',
+    apps: ['work', 'chat', 'news'],
     picture: {
       beats: 4,
       still: 3,
@@ -919,6 +967,12 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/on-device-ai',
     words: 'machine learning TensorFlow Lite LiteRT ExecuTorch Core ML Core AI tflite pte PyTorch image classification custom model offline',
+    apps: ['tools', 'social'],
+    variants: [
+      { name: 'LiteRT (.tflite)', about: 'Google’s format, and it runs on both. Many ready models for photos and sound. Use `react-native-fast-tflite`.' },
+      { name: 'ExecuTorch (.pte)', about: 'Made from PyTorch models. `react-native-executorch` has ready hooks for common jobs.' },
+      { name: 'Core ML', about: 'Apple’s own format, made for the chips in iPhones. You often need some Swift for it.', only: 'ios' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -978,6 +1032,7 @@ export const ideas: Idea[] = [
     ],
     words: 'Image Playground image generation text to image ImageCreator Genmoji Apple Intelligence AI picture',
     hidden: true,
+    apps: ['chat', 'work'],
     picture: {
       beats: 4,
       still: 2,

@@ -160,6 +160,16 @@ One page with everything a phone lets a React Native app do. The data is in `map
 **What goes in.** Things a person can see or feel, that a developer could ask an agent for. One thing per entry: if two things have different
 versions, limits or work, they are two entries. Leave out dead things. Leave out what every React developer already knows (a list, a text field).
 
+The area **Parts most apps use** (`patterns`) is the one exception to “what every developer knows”: it holds the screens and parts you see in
+the big apps every day (bottom tabs, a row you swipe, stories, a paywall, a map with a sheet). They go in when building them well on a phone is
+different from the web: gestures, the keyboard, native parts, store rules. Its entries live in `ideas/patterns/moving.tsx` (things that move:
+tabs, sheets, swipes) and `ideas/patterns/screens.tsx` (whole screens).
+
+**Add a thing in four steps.** (1) Copy an entry in the right `ideas/<area>.tsx` file and give it a new `id`. (2) Fill the words below, with
+`apps` and, when there are real versions, `variants`. (3) Draw the picture. (4) Run the checks at the end of this section.
+**Add an area in two steps.** A row in `map/areas.ts` (id, name, about, a `lucide-react` icon) and a file `ideas/<id>.tsx` that exports `ideas`.
+The file name is the area id: `map/index.ts` finds it by itself.
+
 **The words.** The same simple words as in lessons. Limits: `name` 44 characters, `what` and `use` 150, `gap` 180, `how` and `trap` 260, `makers` and `unsure` 240.
 
 - `name`: what a person sees, not the API name (“Answer from the notification”, not “RemoteInput”). API names go in `words`, so search finds them.
@@ -176,6 +186,11 @@ versions, limits or work, they are two entries. Leave out dead things. Leave out
 - `unsure`: be honest. If the docs don't say it, or two pages disagree, write what you could not confirm. It is shown to the reader.
 - `docs`: the official page first. Open every link.
 - `hidden: true`: only when most React Native developers don't know it exists. About a third of an area at most.
+- `apps`: one to four kinds from `appKinds` in `map/areas.ts`, where you really see this in popular apps today. Not “every app”. Pick the
+  kinds a reader would think of first: a bottom sheet with a map is `rides` and `food`; a Live Activity is `food`, `rides`, `travel`.
+- `variants`: two to five common versions a reader picks between: sizes, styles, places, or behaviours (“Small square”, “Inbox style”,
+  “Swipe from both sides”). Only real ones from the docs or that big apps ship. Set `only: 'android'` or `'ios'` when one platform has it.
+  `name` 40 characters, `about` 140: what is different and when to pick it. Leave `variants` out when there is only one way.
 - `id` is saved in people's browsers. Never change one that is live.
 
 **The picture is the main point.** Someone who reads nothing must still get it.

@@ -3,9 +3,9 @@ import { Dialog } from 'radix-ui';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { findLesson } from '../curriculum';
 import { go, hrefTo, mapHref } from '../route';
-import { btnClass, Rich } from '../ui/basics';
+import { Badge, btnClass, Rich } from '../ui/basics';
 import { cn } from '../ui/cn';
-import { areaName, effortName, efforts } from './areas';
+import { appKinds, areaName, effortName, efforts, type AppKind } from './areas';
 import type { Entry, Mark } from './index';
 import { MarkButtons } from './parts';
 import { BigPicture } from './Play';
@@ -53,7 +53,7 @@ function fits({ how, trap, unsure = '' }: Entry): string[] {
   return out;
 }
 
-export function Details({ entry, list, mark }: { entry: Entry; list: Entry[]; mark?: Mark }) {
+export function Details({ entry, list, mark, onApp }: { entry: Entry; list: Entry[]; mark?: Mark; /** Shows every thing that this kind of app uses. */ onApp: (app: AppKind) => void }) {
   const at = list.findIndex((item) => item.id === entry.id);
   const before = list[(at - 1 + list.length) % list.length];
   const after = list[(at + 1) % list.length];
@@ -120,6 +120,49 @@ export function Details({ entry, list, mark }: { entry: Entry; list: Entry[]; ma
               <Part title="Good for">
                 <Rich>{entry.use}</Rich>
               </Part>
+              {entry.apps && (
+                <Part title="You see it in">
+                  <ul className="mt-1 flex flex-wrap gap-1.5">
+                    {entry.apps.map((id) => {
+                      const kind = appKinds.find((item) => item.id === id)!;
+                      const Icon = kind.icon;
+                      return (
+                        <li key={id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onApp(id);
+                              go(mapHref());
+                            }}
+                            title={`Show everything ${kind.name.toLowerCase()} apps use`}
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border bg-card px-3 text-sm font-medium hover:border-strong [&_svg]:size-4 [&_svg]:text-soft"
+                          >
+                            <Icon aria-hidden />
+                            {kind.name}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </Part>
+              )}
+              {entry.variants && (
+                <Part title={`${entry.variants.length} common versions`}>
+                  <ul className="mt-1 grid gap-1.5">
+                    {entry.variants.map((variant) => (
+                      <li key={variant.name} className="rounded-xl border px-3.5 py-2.5">
+                        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
+                          {variant.name}
+                          {variant.only && <Badge className="font-medium">{variant.only === 'ios' ? 'iOS only' : 'Android only'}</Badge>}
+                        </p>
+                        <p className="mt-0.5 text-[15px] text-soft">
+                          <Rich>{variant.about}</Rich>
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </Part>
+              )}
               <Part title="From React Native">
                 <Rich>{entry.how}</Rich>
                 {fits(entry).map((text) => (

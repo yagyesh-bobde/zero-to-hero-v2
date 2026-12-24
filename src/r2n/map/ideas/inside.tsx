@@ -72,6 +72,12 @@ export const ideas: Idea[] = [
       { title: 'Expo docs: Haptics', url: 'https://docs.expo.dev/versions/latest/sdk/haptics/' },
     ],
     words: 'haptic feedback vibration Taptic Engine UIImpactFeedbackGenerator HapticFeedbackConstants performHapticFeedback',
+    apps: ['money', 'games', 'chat'],
+    variants: [
+      { name: 'A knock: light, medium or heavy', about: 'A tap with weight, for a thing that lands or snaps into place. Pick heavier for bigger things.' },
+      { name: 'A tiny tick while you choose', about: 'A very small tick for each step of a wheel or a slider. Use it while something changes, not when it is done.' },
+      { name: 'Success, warning or error', about: 'A short rhythm that says how something ended, like a payment that went through or failed.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -118,6 +124,7 @@ export const ideas: Idea[] = [
     ],
     words: 'Core Haptics AHAP CHHapticEngine VibrationEffect composition envelope primitives pattern',
     hidden: true,
+    apps: ['games', 'fitness'],
     picture: {
       beats: 4,
       still: 2,
@@ -158,6 +165,11 @@ export const ideas: Idea[] = [
       { title: 'Expo docs: Video', url: 'https://docs.expo.dev/versions/latest/sdk/video/' },
     ],
     words: 'PiP picture in picture AVPictureInPictureController enterPictureInPictureMode floating window',
+    apps: ['media', 'chat'],
+    variants: [
+      { name: 'A film or a lesson', about: 'The video keeps playing small, with play and pause. People can drag it to a corner or make it bigger.' },
+      { name: 'A video call', about: 'The other person stays in the small window while you look at something else. On iOS it is its own kind, from iOS 15.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -202,6 +214,11 @@ export const ideas: Idea[] = [
       { title: 'Expo docs: zoom transition', url: 'https://docs.expo.dev/router/advanced/zoom-transition/' },
     ],
     words: 'shared element transition hero animation zoom sharedTransitionTag SharedTransitionBoundary',
+    apps: ['shopping', 'social'],
+    variants: [
+      { name: 'A photo that flies to its place', about: 'Reanimated moves the photo from the list to its place on the next page. Works on both phones.' },
+      { name: 'Apple’s zoom you can pull back', about: 'The whole page grows out of the photo, and you can drag it back down with a finger. From iOS 18.', only: 'ios' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -249,6 +266,12 @@ export const ideas: Idea[] = [
       { title: 'react-native-blur: glass on both phones', url: 'https://sbaiahmed1.github.io/react-native-blur/docs/liquid-glass-view/' },
     ],
     words: 'Liquid Glass UIGlassEffect GlassView blur frosted translucent material BlurView',
+    apps: ['media', 'rides', 'tools'],
+    variants: [
+      { name: 'Regular glass', about: 'Blurs more of what is behind it, so words on it stay readable. The default, for bars and most buttons.' },
+      { name: 'Clear glass', about: 'Much more see-through, for buttons that float over photos or video. Words on it are harder to read.' },
+      { name: 'Glass with a colour', about: 'A tint in the glass, for the one main button on a bar, like Done.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -295,6 +318,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/shaders',
     words: 'shader SkSL GLSL AGSL Metal WebGPU Skia GPU canvas RuntimeEffect dissolve particles',
+    apps: ['games', 'social', 'media'],
     picture: {
       beats: 5,
       still: 2,
@@ -345,6 +369,7 @@ export const ideas: Idea[] = [
       { title: 'react-native-webgpu', url: 'https://github.com/wcandillon/react-native-webgpu' },
     ],
     words: '3D model glb gltf Filament three.js WebGPU RealityKit SceneKit rotate',
+    apps: ['shopping', 'learning', 'games'],
     picture: {
       beats: 4,
       still: 2,
@@ -391,6 +416,12 @@ export const ideas: Idea[] = [
       { title: 'Expo docs: link preview', url: 'https://docs.expo.dev/router/reference/link-preview/' },
     ],
     words: 'context menu long press UIContextMenuInteraction PopupMenu peek and pop preview UIMenu',
+    apps: ['chat', 'social', 'work'],
+    variants: [
+      { name: 'A menu when you hold', about: 'Hold a row and a list of actions opens next to it. Works on both phones.' },
+      { name: 'A menu with a peek', about: 'The row grows into a preview of its page, with the menu under it. Tap the preview to open the page.', only: 'ios' },
+      { name: 'A menu from a button', about: 'A button with three dots opens the same menu with one tap. Easier to find than a hold, so use it for main actions.' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -453,6 +484,12 @@ export const ideas: Idea[] = [
       { title: 'react-native-true-sheet', url: 'https://github.com/lodev09/react-native-true-sheet' },
     ],
     words: 'bottom sheet modal detents formSheet UISheetPresentationController BottomSheetBehavior ModalBottomSheet grabber drawer half',
+    apps: ['rides', 'food', 'shopping'],
+    variants: [
+      { name: 'Half, then full', about: 'Stops at half and full height, and dims the page behind. For a short choice, like a size or a filter.' },
+      { name: 'A sheet that sits on a map', about: 'Stays open low, and the page behind still works. For a map with a list of places.' },
+      { name: 'As tall as what is inside', about: 'The sheet takes the height of its content. Good for a few buttons, like share or delete.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -523,6 +560,11 @@ export const ideas: Idea[] = [
       { title: 'KeyboardGestureArea', url: 'https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/views/keyboard-gesture-area' },
     ],
     words: 'keyboard interactive dismiss WindowInsetsAnimation keyboardLayoutGuide KeyboardAvoidingView chat',
+    apps: ['chat', 'social'],
+    variants: [
+      { name: 'Goes away when you scroll', about: 'The keyboard drops as soon as the list moves. Works on both phones with `keyboardDismissMode="on-drag"`. Good for search.' },
+      { name: 'Follows your finger', about: 'The keyboard moves with your finger and can come back up. Best for chat, where people peek at old messages.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -573,6 +615,11 @@ export const ideas: Idea[] = [
     ],
     lesson: 'rn/safe-areas',
     words: 'edge-to-edge edge to edge insets safe area status bar navigation bar notch enableEdgeToEdge SafeAreaView full screen immersive',
+    apps: ['media', 'social'],
+    variants: [
+      { name: 'Bars stay, the page goes under', about: 'The clock and the bar float over your page. The usual way for pages with photos or maps.' },
+      { name: 'Bars hidden until a swipe', about: 'The clock and the back bar hide, for video and games. A swipe from the edge brings them back for a moment.', only: 'android' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -630,6 +677,7 @@ export const ideas: Idea[] = [
       { title: 'React Navigation: native stack', url: 'https://reactnavigation.org/docs/native-stack-navigator' },
     ],
     words: 'predictive back gesture OnBackInvokedCallback enableOnBackInvokedCallback swipe back BackHandler',
+    apps: ['work', 'tools'],
     picture: {
       beats: 4,
       still: 2,
@@ -682,6 +730,11 @@ export const ideas: Idea[] = [
     ],
     words: 'drag and drop split screen multi-window UIDragInteraction UIDropInteraction startDragAndDrop DropHelper drop target',
     hidden: true,
+    apps: ['work', 'social'],
+    variants: [
+      { name: 'Drag out of your app', about: 'People pull a photo or text from your app into another one, like a note into an email.' },
+      { name: 'Drop into your app', about: 'Your app takes what people pull in, like photos for a new post. Show clearly where they can let go.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -734,6 +787,7 @@ export const ideas: Idea[] = [
     ],
     words: 'Material You dynamic color Monet system_accent1 PlatformColor theme wallpaper',
     hidden: true,
+    apps: ['chat', 'work', 'tools'],
     picture: {
       beats: 3,
       still: 1,
@@ -786,6 +840,7 @@ export const ideas: Idea[] = [
     ],
     words: 'foldable hinge tabletop posture book FoldingFeature WindowManager reserved region iPhone Duo flex',
     hidden: true,
+    apps: ['media', 'chat'],
     picture: {
       beats: 4,
       still: 3,
@@ -841,6 +896,7 @@ export const ideas: Idea[] = [
       { title: 'Android docs: adaptive refresh rate', url: 'https://developer.android.com/develop/ui/views/animations/adaptive-refresh-rate' },
     ],
     words: '120 Hz ProMotion refresh rate fps frame rate CADisplayLink setFrameRate ARR smooth',
+    apps: ['games', 'social', 'rides'],
     picture: {
       beats: 4,
       still: 3,
@@ -886,6 +942,7 @@ export const ideas: Idea[] = [
       { title: 'Gesture Handler docs: stylusData', url: 'https://docs.swmansion.com/react-native-gesture-handler/docs/gestures/use-pan-gesture/' },
     ],
     words: 'stylus Apple Pencil PencilKit S Pen Ink API pressure tilt handwriting signature low latency',
+    apps: ['work', 'learning'],
     picture: {
       beats: 5,
       still: 3,
@@ -936,6 +993,14 @@ export const ideas: Idea[] = [
       { title: 'Android 14: bigger letters', url: 'https://developer.android.com/about/versions/14/features' },
     ],
     words: 'accessibility Dynamic Type font scale text size reduce motion bold text high contrast VoiceOver TalkBack',
+    apps: ['news', 'money', 'chat'],
+    variants: [
+      { name: 'Bigger letters', about: 'Text grows with the phone’s setting. Let rows wrap and stack, so nothing gets cut off.' },
+      { name: 'Less motion', about: 'For people who get dizzy. Swap slides and zooms for a soft fade.' },
+      { name: 'Bold text', about: 'Your app can ask if it is on, and make its own text heavier too.', only: 'ios' },
+      { name: 'More contrast', about: 'Darker words and clearer edges. Each phone asks about it in its own way.' },
+      { name: 'A screen reader', about: 'VoiceOver or TalkBack reads the screen aloud. Every button needs a name it can say.' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -993,6 +1058,7 @@ export const ideas: Idea[] = [
       { title: 'react-native-localize', url: 'https://github.com/zoontek/react-native-localize' },
     ],
     words: 'per-app language locale localeConfig i18n translation localization settings',
+    apps: ['learning', 'travel', 'shopping'],
     picture: {
       beats: 3,
       still: 2,
@@ -1055,6 +1121,7 @@ export const ideas: Idea[] = [
       { title: 'Expo docs: ScreenCapture', url: 'https://docs.expo.dev/versions/latest/sdk/screen-capture/' },
     ],
     words: 'FLAG_SECURE prevent screenshot screen recording capture protection secure privacy',
+    apps: ['money', 'chat'],
     picture: {
       beats: 4,
       still: 3,
@@ -1105,6 +1172,7 @@ export const ideas: Idea[] = [
     ],
     words: 'screenshot detection onScreenCapture registerScreenCaptureCallback userDidTakeScreenshotNotification',
     hidden: true,
+    apps: ['social', 'chat'],
     picture: {
       beats: 4,
       still: 3,
@@ -1168,6 +1236,7 @@ export const ideas: Idea[] = [
     ],
     words: 'app switcher recents privacy screen snapshot blur overlay setRecentsScreenshotEnabled',
     hidden: true,
+    apps: ['money', 'fitness'],
     picture: {
       beats: 4,
       still: 2,

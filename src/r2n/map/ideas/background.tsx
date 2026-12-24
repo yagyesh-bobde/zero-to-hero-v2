@@ -41,6 +41,12 @@ export const ideas: Idea[] = [
     ],
     lesson: 'ios/background',
     words: 'BGAppRefreshTask WorkManager PeriodicWorkRequest background fetch sync offline standby buckets',
+    apps: ['news', 'tools', 'work'],
+    variants: [
+      { name: 'Again and again', about: 'The phone runs it now and then. On Android at most every 15 minutes. Pick it to keep news or mail fresh.' },
+      { name: 'Once, when the time is right', about: 'Runs one time, for example when there is internet again. Pick it to send a post that failed offline.' },
+      { name: 'As soon as possible', about: 'Starts right away, with a small time budget. Android calls it expedited. Pick it for a short job people wait for.', only: 'android' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -94,6 +100,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'android/background',
     words: 'BGProcessingTask requiresExternalPower WorkManager constraints requiresCharging DeviceIdle overnight',
+    apps: ['social', 'chat', 'work'],
     picture: {
       beats: 4,
       still: 3,
@@ -162,6 +169,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'android/background',
     words: 'URLSession background UIDT setUserInitiated DownloadManager upload resume large files',
+    apps: ['media', 'rides', 'social'],
     picture: {
       beats: 4,
       still: 2,
@@ -217,6 +225,7 @@ export const ideas: Idea[] = [
     lesson: 'ios/background',
     words: 'BGContinuedProcessingTask mediaProcessing dataSync export render beginBackgroundTask Live Activity',
     hidden: true,
+    apps: ['social', 'work'],
     picture: {
       beats: 4,
       still: 2,
@@ -278,6 +287,14 @@ export const ideas: Idea[] = [
     ],
     lesson: 'android/background',
     words: 'foreground service FOREGROUND_SERVICE foregroundServiceType startForeground ongoing notification keep alive',
+    apps: ['fitness', 'rides', 'chat'],
+    variants: [
+      { name: 'Location', about: 'For a run or a drive you follow on a map. Needs the location permission as well.' },
+      { name: 'Health', about: 'For a workout with sensors, like steps or heart rate. Needs a body sensor or activity permission.' },
+      { name: 'Data sync', about: 'For uploads and backups. From Android 15 it may run at most 6 hours a day.' },
+      { name: 'Short job', about: 'For work that must not stop, like saving a file. About 3 minutes at most, and no extra permission.' },
+      { name: 'Connected device', about: 'For talking to a watch, a scale or a bike light over Bluetooth while you use other apps.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -339,6 +356,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'android/background',
     words: 'AlarmManager setExactAndAllowWhileIdle SCHEDULE_EXACT_ALARM USE_EXACT_ALARM Doze reminder timer',
+    apps: ['tools', 'work', 'fitness'],
     picture: {
       beats: 4,
       still: 2,
@@ -386,6 +404,12 @@ export const ideas: Idea[] = [
     ],
     words: 'AlarmKit AlarmManager setAlarmClock snooze wake up timer countdown focus full-screen intent',
     hidden: true,
+    apps: ['tools', 'fitness'],
+    variants: [
+      { name: 'Wake-up alarm at a time', about: 'Rings at 6:30, also in silent mode. Pick it for alarm clocks and early shifts.' },
+      { name: 'Repeats on some days', about: 'The same time on the days the person picks, like weekdays. On Android you set the next one each time it rings.' },
+      { name: 'Countdown timer', about: 'Rings when the time is up, like 12 minutes for the bread. On iOS it can show the countdown on the lock screen.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -451,6 +475,11 @@ export const ideas: Idea[] = [
     ],
     lesson: 'ios/push',
     words: 'content-available data message background notification FCM APNs headless JS remote-notification sync',
+    apps: ['chat', 'work'],
+    variants: [
+      { name: 'Right now (high priority)', about: 'Wakes a sleeping phone at once. Google may slow your pushes down if they don’t lead to a notification.', only: 'android' },
+      { name: 'When the phone is awake (normal)', about: 'Waits until the phone wakes up for other reasons. Kinder to the battery. On iOS, quiet pushes must use this one.' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -521,6 +550,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'ios/background',
     words: 'UIBackgroundModes audio location voip bluetooth-central mediaPlayback phoneCall CallKit navigation GPS',
+    apps: ['media', 'rides', 'chat', 'fitness'],
     picture: {
       beats: 3,
       still: 0,
@@ -604,6 +634,11 @@ export const ideas: Idea[] = [
     lesson: 'android/background',
     words: 'BOOT_COMPLETED RECEIVE_BOOT_COMPLETED BroadcastReceiver reboot autostart force stop',
     hidden: true,
+    apps: ['tools', 'fitness'],
+    variants: [
+      { name: 'After the first unlock', about: 'The normal signal. Your files are ready to read. Pick it for most reminders.' },
+      { name: 'Before the first unlock', about: 'Comes earlier, but most of your files are still locked. For an alarm clock that must ring before anyone unlocks.' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -657,6 +692,12 @@ export const ideas: Idea[] = [
     ],
     words: 'Play Asset Delivery PAD install-time fast-follow on-demand Background Assets AssetPack On-Demand Resources game models',
     hidden: true,
+    apps: ['games'],
+    variants: [
+      { name: 'Part of the install', about: 'The app opens only after these files are there, so the install takes longer. Google says install-time, Apple essential.' },
+      { name: 'Right after the install', about: 'Comes in the background after the install. The app can open before it is done, so check. Google: fast-follow, Apple: prefetch.' },
+      { name: 'Only when you ask', about: 'Downloads when your code asks, like when a child opens level 5. Both stores call it on-demand.' },
+    ],
     picture: {
       beats: 4,
       still: 1,
@@ -727,6 +768,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/extensions',
     words: 'App Groups UserDefaults suiteName shared container SharedPreferences keychain sharing widget data',
+    apps: ['fitness', 'tools', 'work'],
     picture: {
       beats: 4,
       still: 3,
@@ -787,6 +829,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'android/process-death',
     words: 'force quit force stop app switcher recents kill terminate onTaskRemoved dontkillmyapp OEM battery',
+    apps: ['fitness', 'rides', 'social'],
     picture: {
       beats: 4,
       still: 2,

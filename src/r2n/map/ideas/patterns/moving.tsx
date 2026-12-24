@@ -1,0 +1,679 @@
+import { Droplet, Heart, Leaf, Search, Trash2, User, Waves, Wine, X } from 'lucide-react';
+import { useId, type ReactNode } from 'react';
+import { AppBar, Bar, Block, Button, C, Icon, Lines, Move, Phone, Photo, SCREEN, Tag, Tap, Words } from '../../pic';
+import type { Idea } from '../../types';
+
+/** Shows its children only inside the given boxes. */
+function Clip({ boxes, children }: { boxes: { x: number; y: number; w: number; h: number; r?: number }[]; children: ReactNode }) {
+  const id = useId();
+  return (
+    <g>
+      <clipPath id={id}>
+        {boxes.map(({ x, y, w, h, r = 3 }, i) => (
+          <rect key={i} x={x} y={y} width={w} height={h} rx={r} />
+        ))}
+      </clipPath>
+      <g clipPath={`url(#${id})`}>{children}</g>
+    </g>
+  );
+}
+/** A label beside a phone that shows only on some beats. */
+function Say({ x, y, on, children, sub, end }: { x: number; y: number; on: boolean; children: string; sub?: string; end?: boolean }) {
+  return (
+    <Move show={on} y={on ? 0 : 6}>
+      <Tag x={x} y={y} sub={sub} end={end}>
+        {children}
+      </Tag>
+    </Move>
+  );
+}
+
+/** The grey shapes of a page that loads: two rows of a square and two lines. */
+const BONES = [0, 1].flatMap((row) => [
+  { x: 10, y: 54 + row * 28, w: 22, h: 22, r: 5 },
+  { x: 38, y: 57 + row * 28, w: 58, h: 6 },
+  { x: 38, y: 67 + row * 28, w: 38, h: 5 },
+]);
+
+export const ideas: Idea[] = [
+  {
+    id: 'bottom-tabs',
+    name: 'Tabs at the bottom',
+    what: 'A row of three to five buttons at the bottom. Each one opens its own part of the app and remembers where you were in it.',
+    use: 'A plant-care app: the Water tab shows a small “3” for the plants that are thirsty today.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library', note: 'The glass bar that shrinks when you scroll needs iOS 26.' },
+    how: 'A native bar: `createNativeBottomTabNavigator` from `@react-navigation/bottom-tabs/unstable`, `NativeTabs` in Expo Router, or `react-native-bottom-tabs`. A bar drawn in JS: `createBottomTabNavigator`.',
+    trap: 'A native bar moves and looks like the phone, but you only get the shapes the phone allows. Android’s own bar holds five tabs at most. A JS bar can look like anything, but it won’t turn to glass on iOS 26.',
+    unsure: 'React Navigation still calls its native tabs “unstable”, so option names may change in a later version.',
+    docs: [
+      { title: 'React Navigation: native bottom tabs', url: 'https://reactnavigation.org/docs/native-bottom-tab-navigator' },
+      { title: 'React Navigation: bottom tabs drawn in JS', url: 'https://reactnavigation.org/docs/bottom-tab-navigator' },
+      { title: 'Expo docs: native tabs', url: 'https://docs.expo.dev/router/advanced/native-tabs/' },
+      { title: 'Apple docs: tab bars', url: 'https://developer.apple.com/design/human-interface-guidelines/tab-bars' },
+      { title: 'Android docs: navigation bar', url: 'https://developer.android.com/develop/ui/compose/components/navigation-bar' },
+    ],
+    words: 'bottom tabs tab bar bottom navigation UITabBarController BottomNavigationView NavigationBar native tabs NativeTabs tabBarBadge badge minimize search tab',
+    apps: ['social', 'shopping', 'food', 'media'],
+    variants: [
+      { name: 'Glass bar that shrinks', about: 'iOS 26 draws the bar as glass. While you scroll down it can shrink to one button: `tabBarMinimizeBehavior`.', only: 'ios' },
+      { name: 'Search as its own button', about: 'A round search button sits apart on the right and opens a search field. `tabBarRole: "search"`, iOS 26.1 and up.', only: 'ios' },
+      { name: 'A number on a tab', about: 'A small red dot or number, like “3” new messages. `tabBarBadge` sets it in the native bar and in the JS bar.' },
+      { name: 'A big button in the middle', about: 'A round “+” that stands out, to post or to scan. Draw it in a JS bar. iOS 27 can set one native tab apart: `tabBarRole: "prominent"`.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A plant app with a glass bar of three tabs at the bottom, one with a small 3. A finger taps it and its page opens. Then the list scrolls and the bar shrinks to one round button.',
+      draw: (beat) => {
+        const water = beat >= 1;
+        const small = beat === 2;
+        return (
+          <Phone os="ios" view="bottom" bare>
+            <Move y={small ? -34 : 0} ms={700}>
+              <Move show={!water}>
+                <Words x={10} y={154} size={8} bold>
+                  My plants
+                </Words>
+                {[0, 1, 2, 3].map((i) => (
+                  <g key={i}>
+                    <Block x={10 + (i % 2) * 52} y={160 + Math.floor(i / 2) * 26} w={48} h={22} r={6} fill={C.green} opacity={0.25 + (i % 3) * 0.15} />
+                    <Icon of={Leaf} x={29 + (i % 2) * 52} y={166 + Math.floor(i / 2) * 26} size={10} color={C.green} />
+                  </g>
+                ))}
+              </Move>
+              <Move show={water}>
+                <Words x={10} y={154} size={8} bold>
+                  Water today
+                </Words>
+                {[0, 1, 2, 3].map((i) => (
+                  <g key={i}>
+                    <circle cx={20} cy={170 + i * 22} r={8} fill={C.blue} opacity={0.18} />
+                    <Icon of={Droplet} x={15} y={165 + i * 22} size={10} color={C.blue} />
+                    <Lines x={34} y={166 + i * 22} w={[50, 30]} gap={6} />
+                  </g>
+                ))}
+              </Move>
+            </Move>
+            <Block x={8} y={219} w={small ? 24 : 80} h={24} r={12} fill={C.paper} line={C.line} opacity={0.94} />
+            <Move x={small ? -5 : water ? 26 : 0} ms={450}>
+              <Block x={13} y={222} w={24} h={18} r={9} fill={C.blue} opacity={0.16} />
+            </Move>
+            <Move show={!small}>
+              <Icon of={Leaf} x={19} y={225} size={12} color={water ? C.soft : C.blue} />
+              <Icon of={User} x={71} y={225} size={12} color={C.soft} />
+            </Move>
+            <Move x={small ? -31 : 0} ms={450}>
+              <Icon of={Droplet} x={45} y={225} size={12} color={water ? C.blue : C.soft} />
+              <circle cx={57} cy={224} r={4.6} fill={C.rose} />
+              <Words x={57} y={226.4} size={6.5} bold color={C.on} middle>
+                3
+              </Words>
+            </Move>
+            <circle cx={102} cy={231} r={12} fill={C.paper} stroke={C.line} opacity={0.94} />
+            <Icon of={Search} x={96} y={225} size={12} color={C.soft} />
+            <Tap x={51} y={231} on={beat === 1} />
+            <Move y={small ? -30 : 0} ms={700}>
+              <Tap x={74} y={200} on={small} />
+            </Move>
+          </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'swipe-row',
+    name: 'Swipe a row to delete or archive',
+    what: 'You slide a row sideways. A coloured button shows under it, and a long swipe does the action at once.',
+    use: 'A bakery’s order list: swipe left to throw out an order, swipe right to mark it as baked.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`ReanimatedSwipeable` from `react-native-gesture-handler`. `renderLeftActions` and `renderRightActions` draw the buttons under the row. The long swipe that acts at once is not built in: you or your agent add it.',
+    trap: 'The row must not fight the list: a sideways move swipes, an up move scrolls. Screen readers can’t swipe, so give the same actions with `accessibilityActions`. Close an open row when another one opens.',
+    docs: [
+      { title: 'Gesture Handler: ReanimatedSwipeable', url: 'https://docs.swmansion.com/react-native-gesture-handler/docs/components/reanimated_swipeable' },
+      { title: 'React Native docs: accessibility actions', url: 'https://reactnative.dev/docs/accessibility#accessibility-actions' },
+      { title: 'Apple docs: swipe actions', url: 'https://developer.apple.com/documentation/uikit/uiswipeactionsconfiguration' },
+      { title: 'Android docs: ItemTouchHelper', url: 'https://developer.android.com/reference/androidx/recyclerview/widget/ItemTouchHelper' },
+    ],
+    words: 'swipe to delete swipe actions Swipeable ReanimatedSwipeable leading trailing UISwipeActionsConfiguration ItemTouchHelper SwipeToDismissBox archive row',
+    apps: ['chat', 'work', 'shopping'],
+    variants: [
+      { name: 'Buttons on one side', about: 'Swipe left to show one or two buttons, then tap one. Safer for “Delete”, because it needs a second step.' },
+      { name: 'Swipe from both sides', about: 'Swipe right to archive, swipe left to delete, each with its own colour. Common in mail apps.' },
+      { name: 'Long swipe acts at once', about: 'Pull far enough and it acts without a tap. Fast, so pair it with an Undo message.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A list of bakery orders. A finger pulls one row to the left and a red bin shows under it. A long pull removes the row and the rows below move up.',
+      draw: (beat) => {
+        const pull = [0, -36, -54, -54][beat];
+        const rows = ['Rye loaf', 'Croissants', 'Lemon tart', 'Bagels'];
+        return (
+          <Phone os="android">
+            <AppBar title="Orders" />
+            {rows.map((name, i) => {
+              const swiped = i === 1;
+              const up = i > 1 && beat === 3 ? -24 : 0;
+              return (
+                <Move key={name} y={up} show={!(swiped && beat === 3)} ms={500}>
+                  {swiped && (
+                    <g>
+                      <Block x={0} y={36} w={SCREEN.w} h={22} r={0} fill={C.rose} />
+                      <Move x={beat >= 2 ? -45 : 0} scale={beat >= 2 ? 1.3 : 1} origin={[105, 47]} ms={500}>
+                        <Icon of={Trash2} x={99} y={41} size={12} color={C.on} />
+                      </Move>
+                    </g>
+                  )}
+                  <Move x={swiped ? pull : 0} show={!(swiped && beat >= 2)} ms={500}>
+                    <Block x={0} y={12 + i * 24} w={SCREEN.w} h={22} r={0} fill={C.paper} />
+                    <circle cx={14} cy={23 + i * 24} r={5} fill={[C.amber, C.violet, C.green, C.sky][i]} />
+                    <Words x={24} y={22 + i * 24} size={7} bold>
+                      {name}
+                    </Words>
+                    <Lines x={24} y={26 + i * 24} w={[44]} h={3} />
+                    <Block x={8} y={34.6 + i * 24} w={104} h={0.6} r={0} fill={C.line} />
+                  </Move>
+                </Move>
+              );
+            })}
+            <Move x={[0, -36, -62, -62][beat]} ms={500}>
+              <Tap x={92} y={47} on={beat === 1 || beat === 2} />
+            </Move>
+          </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'pull-to-refresh',
+    name: 'Pull down to load new things',
+    what: 'At the top of a list you pull down. A spinner shows while the app fetches, then new items appear on top.',
+    use: 'A tide-times app: pull down on the beach page and the next high tide slides in at the top.',
+    android: { since: 'Any version', effort: 'js' },
+    ios: { since: 'Any version', effort: 'js' },
+    how: '`RefreshControl` is built in. Pass it as `refreshControl` to a `ScrollView`, or give a `FlatList` the props `onRefresh` and `refreshing`. Set `refreshing` back to `false` when the fetch ends.',
+    trap: 'If `refreshing` never goes back to `false`, the spinner turns forever. Under a see-through header the Android spinner can hide: move it with `progressViewOffset`. Colours differ: `colors` on Android, `tintColor` on iOS.',
+    docs: [
+      { title: 'React Native docs: RefreshControl', url: 'https://reactnative.dev/docs/refreshcontrol' },
+      { title: 'Android docs: swipe to refresh', url: 'https://developer.android.com/develop/ui/views/touch-and-input/swipe/add-swipe-interface' },
+      { title: 'Apple docs: UIRefreshControl', url: 'https://developer.apple.com/documentation/uikit/uirefreshcontrol' },
+    ],
+    words: 'pull to refresh RefreshControl onRefresh refreshing SwipeRefreshLayout PullToRefreshBox UIRefreshControl spinner reload',
+    apps: ['social', 'news', 'chat'],
+    variants: [
+      { name: 'Circle over the list', about: 'A round spinner slides down on top of the content. The list itself stays still.', only: 'android' },
+      { name: 'Spinner above the list', about: 'The whole list moves down, and the spinner turns in the gap above it.', only: 'ios' },
+      { name: 'Your own drawing', about: 'A wave or a small mascot that fills up as you pull. More work: Reanimated and your own scroll handler.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A list of tides. A finger pulls it down and a spinner shows in the gap. Then a new tide row slides in at the top, marked in yellow.',
+      draw: (beat) => {
+        const down = [0, 26, 18, 22][beat];
+        return (
+          <>
+            <Phone os="ios" cx={104}>
+              <AppBar title="Tides" />
+              <Move show={beat === 1 || beat === 2} rotate={beat === 2 ? 135 : 0} origin={[60, 43]} ms={800}>
+                {Array.from({ length: 8 }, (_, i) => {
+                  const a = (i * Math.PI) / 4;
+                  return (
+                    <line key={i} x1={60 + Math.cos(a) * 3.5} y1={43 + Math.sin(a) * 3.5} x2={60 + Math.cos(a) * 7.5} y2={43 + Math.sin(a) * 7.5} stroke={C.soft} strokeWidth={2} strokeLinecap="round" opacity={0.3 + i * 0.09} />
+                  );
+                })}
+              </Move>
+              <Move y={down} ms={600}>
+                {['Low tide 08:10', 'High tide 14:20', 'Low tide 20:35', 'High tide 02:50'].map((text, i) => (
+                  <g key={text}>
+                    <Block x={8} y={34 + i * 22} w={104} h={18} r={6} fill={C.fill} />
+                    <Icon of={Waves} x={13} y={37.5 + i * 22} size={11} color={C.sky} />
+                    <Words x={30} y={45.5 + i * 22} size={7}>
+                      {text}
+                    </Words>
+                  </g>
+                ))}
+              </Move>
+              <Move show={beat === 3} scale={beat === 3 ? 1 : 0.9} origin={[60, 34]}>
+                <Block x={8} y={34} w={104} h={18} r={6} fill={C.amber} />
+                <Icon of={Waves} x={13} y={37.5} size={11} color={C.on} />
+                <Words x={30} y={45.5} size={7} bold color={C.on}>
+                  High tide 15:05
+                </Words>
+              </Move>
+              <Move y={beat === 1 ? 26 : 0} ms={600}>
+                <Tap x={86} y={40} on={beat === 1} hold />
+              </Move>
+            </Phone>
+            <Say x={210} y={78} on={beat === 1} sub="and let go">
+              Pull down
+            </Say>
+            <Say x={210} y={78} on={beat === 2} sub="the app asks">
+              Loading
+            </Say>
+            <Say x={210} y={78} on={beat === 3} sub="on top">
+              1 new tide
+            </Say>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'photo-carousel',
+    name: 'Photos you swipe sideways',
+    what: 'A row of photos you flick left and right, one at a time. Dots under it show where you are.',
+    use: 'A cabin rental app: you flick through the rooms, and the next photo peeks in at the edge, so you know there is more.',
+    android: { since: 'Any version', effort: 'js' },
+    ios: { since: 'Any version', effort: 'js' },
+    how: 'A horizontal `FlatList` with `pagingEnabled`, or `snapToInterval` when the next photo should peek in. Read the page in `onMomentumScrollEnd` for the dots. Fancy effects: `react-native-reanimated-carousel`. Native pages: `react-native-pager-view`.',
+    trap: 'A sideways swipe inside a list that scrolls up and down must not steal the scroll. A swipe that starts at the edge of the screen may go back a page instead. Screen readers need buttons, or the “adjustable” role, to change photo.',
+    docs: [
+      { title: 'React Native docs: pagingEnabled', url: 'https://reactnative.dev/docs/scrollview#pagingenabled' },
+      { title: 'react-native-reanimated-carousel', url: 'https://github.com/dohooo/react-native-reanimated-carousel' },
+      { title: 'react-native-pager-view', url: 'https://github.com/callstack/react-native-pager-view' },
+      { title: 'Android docs: pager', url: 'https://developer.android.com/develop/ui/compose/layouts/pager' },
+      { title: 'Apple docs: UIPageControl', url: 'https://developer.apple.com/documentation/uikit/uipagecontrol' },
+    ],
+    words: 'carousel slider gallery pager paging pagingEnabled snapToInterval ViewPager2 HorizontalPager UIPageControl page dots',
+    apps: ['shopping', 'travel', 'social'],
+    variants: [
+      { name: 'One photo fills the width', about: 'Each photo is as wide as the screen and snaps in place. `pagingEnabled` does it.' },
+      { name: 'The next photo peeks in', about: 'Photos narrower than the screen, so a bit of the next one shows. `snapToInterval` and some padding.' },
+      { name: 'Plays by itself', about: 'Slides change every few seconds, like a shop banner. Stop when a finger touches it or a screen reader is on.' },
+      { name: 'Dots or a counter', about: 'Dots for a few photos. A counter like “3 / 12” when there are many.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A cabin photo fills most of the width and the next one peeks in at the right. A finger drags left, the next photo snaps in, and the dot under it moves along.',
+      draw: (beat) => {
+        const shift = [0, -34, -98, -196][beat];
+        const page = [0, 0, 1, 2][beat];
+        const skies = [C.sky, C.amber, C.violet, C.rose];
+        return (
+          <Phone os="android">
+            <AppBar title="Cabins" />
+            <Move x={shift} ms={beat === 1 ? 500 : 650}>
+              {skies.map((sky, i) => (
+                <Photo key={i} x={10 + i * 98} y={34} w={92} h={50} r={8} sky={sky} land={i % 2 ? C.blue : C.green} />
+              ))}
+            </Move>
+            {[0, 1, 2, 3].map((i) => (
+              <Block key={i} x={44 + i * 9 + (i > page ? 6 : 0)} y={90} w={i === page ? 12 : 5} h={5} r={2.5} fill={i === page ? C.green : C.line} />
+            ))}
+            <Words x={10} y={105} size={7} bold>
+              {['Pine room', 'Pine room', 'Lake view', 'Attic'][beat]}
+            </Words>
+            <Move x={beat === 1 ? -34 : 0} ms={500}>
+              <Tap x={88} y={60} on={beat === 1} />
+            </Move>
+          </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'pinch-zoom',
+    name: 'Pinch a photo to zoom in',
+    what: 'Two fingers pull a photo bigger. A double tap jumps in, and a swipe down closes it.',
+    use: 'A museum guide: pinch a painting to see the brush strokes, then swipe down to go back to the room.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library', note: 'A `ScrollView` with `maximumZoomScale` can zoom too, on iOS only.' },
+    how: '`react-native-zoom-toolkit`: `ResumableZoom` for one photo, `Gallery` for a row of them, with a callback when you pull down. Or build it with `usePinchGesture` from `react-native-gesture-handler` and Reanimated.',
+    trap: 'Gestures fight: when the photo is zoomed, a swipe must move it, not go to the next photo or close the viewer. Huge photos eat memory on cheap Android phones. The Android back button must close the viewer too.',
+    docs: [
+      { title: 'React Native Zoom Toolkit', url: 'https://glazzes.github.io/react-native-zoom-toolkit/' },
+      { title: 'Gesture Handler: pinch gesture', url: 'https://docs.swmansion.com/react-native-gesture-handler/docs/gestures/use-pinch-gesture' },
+      { title: 'Android docs: drag and scale', url: 'https://developer.android.com/develop/ui/views/touch-and-input/gestures/scale' },
+      { title: 'Apple docs: pinch gestures', url: 'https://developer.apple.com/documentation/uikit/uipinchgesturerecognizer' },
+    ],
+    words: 'pinch to zoom zoom double tap image viewer lightbox gallery usePinchGesture ScaleGestureDetector UIPinchGestureRecognizer maximumZoomScale',
+    apps: ['social', 'shopping', 'chat'],
+    variants: [
+      { name: 'Snaps back when you let go', about: 'The photo grows under your fingers and jumps back when you let go. Good for a quick look inside a feed.' },
+      { name: 'Stays zoomed', about: 'The photo keeps its size and you move around in it. Good for a full-screen viewer, a floor plan or a document.' },
+      { name: 'Swipe down to close', about: 'Pull the photo down and it shrinks back into the page you came from. Common in photo and chat apps.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A painting in a dark viewer. Two fingers move apart and the painting grows. Then a finger pulls it down, it shrinks, and the room page shows behind it.',
+      draw: (beat) => {
+        const pinch = beat === 1 || beat === 2;
+        const far = beat === 2 ? 1 : beat === 1 ? 0.25 : 0;
+        return (
+          <Phone os="ios" wall="dark" bare>
+            {[0, 1, 2, 3].map((i) => (
+              <Block key={i} x={8 + (i % 2) * 54} y={14 + Math.floor(i / 2) * 48} w={50} h={42} r={6} fill={[C.violet, C.green, C.amber, C.rose][i]} opacity={0.7} />
+            ))}
+            <Move show={beat !== 3} ms={500}>
+              <Block x={0} y={0} w={SCREEN.w} h={SCREEN.h} r={0} fill={C.night} />
+              <Icon of={X} x={8} y={8} size={11} color={C.onNight} />
+              <Words x={112} y={16} size={6.5} color={C.onNight} end>
+                2 / 9
+              </Words>
+            </Move>
+            <Move scale={beat === 2 ? 2 : beat === 3 ? 0.46 : 1} x={beat === 3 ? -27 : 0} y={beat === 3 ? 28 : 0} origin={[60, 55]} ms={650}>
+              <Photo x={6} y={28} w={108} h={54} r={beat === 3 ? 6 : 2} sky={C.amber} land={C.violet} />
+            </Move>
+            <Move x={-6 - far * 24} y={6 + far * 18} ms={650}>
+              <Tap x={60} y={55} on={pinch} />
+            </Move>
+            <Move x={6 + far * 24} y={-6 - far * 18} ms={650}>
+              <Tap x={60} y={55} on={pinch} />
+            </Move>
+            <Move y={beat === 3 ? 26 : 0} ms={650}>
+              <Tap x={40} y={58} on={beat === 3} />
+            </Move>
+          </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'swipe-cards',
+    name: 'Swipe cards left or right',
+    what: 'A stack of cards. You throw the top one right for yes or left for no, and the next one comes up.',
+    use: 'A dog shelter app: swipe right on a dog to ask for a walk with it, swipe left to meet the next one.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`rn-swiper-list` gives you the stack. Or build it: `usePanGesture` from `react-native-gesture-handler` moves and turns the card with Reanimated, and a fast flick throws it away.',
+    trap: 'Add yes and no buttons too: some people can’t swipe, and screen readers need them. Load the next photos early, or the new card shows up empty. Keep two or three cards on screen, not the whole pile, or cheap Android phones stutter.',
+    unsure: 'Libraries for this are small and update rarely. `rn-swiper-list` had its last release in October 2025. Gesture Handler and Reanimated are well kept.',
+    docs: [
+      { title: 'rn-swiper-list', url: 'https://github.com/Skipperlla/rn-swiper-list' },
+      { title: 'Gesture Handler: pan gesture', url: 'https://docs.swmansion.com/react-native-gesture-handler/docs/gestures/use-pan-gesture' },
+      { title: 'Reanimated docs', url: 'https://docs.swmansion.com/react-native-reanimated/' },
+    ],
+    words: 'swipe cards card stack deck swiper flash cards dating like dislike pan gesture fling throw',
+    apps: ['social', 'learning', 'shopping'],
+    variants: [
+      { name: 'Yes or no', about: 'Right is yes, left is no. A stamp fades in while you drag, so you know what will happen.' },
+      { name: 'Up for a third choice', about: 'Swipe up for a big yes, or to save the card for later.' },
+      { name: 'Turn it, then swipe', about: 'Flash cards: tap to turn the card over, then swipe for “I knew it” or “again”.' },
+      { name: 'Bring the last card back', about: 'A button undoes the last swipe, for the card you threw away by mistake.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A card with a dog photo. A finger drags it right, it tilts, and a green heart shows. It flies away and the next dog comes up. That card goes left with a red cross.',
+      draw: (beat) => {
+        const first = [
+          { x: 0, r: 0 },
+          { x: 24, r: 9 },
+          { x: 84, r: 14 },
+          { x: 84, r: 14 },
+        ][beat];
+        const second = beat === 3 ? { x: -24, r: -9 } : { x: 0, r: 0 };
+        const card = (name: string, sky: string, land: string, stamp: ReactNode) => (
+          <g>
+            <Block x={14} y={18} w={92} h={74} r={9} fill={C.paper} line={C.line} />
+            <Photo x={18} y={22} w={84} h={52} r={6} sky={sky} land={land} />
+            <Words x={20} y={86} size={8} bold>
+              {name}
+            </Words>
+            {stamp}
+          </g>
+        );
+        return (
+          <Phone os="android" bare>
+            <Move show={beat >= 2} scale={0.92} origin={[60, 92]}>
+              {card('Mochi', C.violet, C.amber, null)}
+            </Move>
+            <Move x={second.x} rotate={second.r} scale={beat >= 2 ? 1 : 0.92} origin={[60, 110]} ms={550}>
+              {card(
+                'Pepper',
+                C.amber,
+                C.green,
+                <Move show={beat === 3}>
+                  <circle cx={88} cy={34} r={9} fill={C.rose} />
+                  <Icon of={X} x={82.5} y={28.5} size={11} color={C.on} weight={3} />
+                </Move>,
+              )}
+            </Move>
+            <Move x={first.x} rotate={first.r} show={beat < 2} origin={[60, 110]} ms={550}>
+              {card(
+                'Biscuit',
+                C.sky,
+                C.green,
+                <Move show={beat >= 1}>
+                  <circle cx={32} cy={34} r={9} fill={C.green} />
+                  <Icon of={Heart} x={26.5} y={28.5} size={11} color={C.on} weight={3} />
+                </Move>,
+              )}
+            </Move>
+            <circle cx={44} cy={102} r={7} fill={C.paper} stroke={C.line} />
+            <Icon of={X} x={39.5} y={97.5} size={9} color={C.rose} weight={3} />
+            <circle cx={76} cy={102} r={7} fill={C.paper} stroke={C.line} />
+            <Icon of={Heart} x={71.5} y={97.5} size={9} color={C.green} weight={3} />
+            <Move x={beat === 1 ? 24 : 0} ms={550}>
+              <Tap x={56} y={52} on={beat === 1} />
+            </Move>
+            <Move x={beat === 3 ? -24 : 0} ms={550}>
+              <Tap x={64} y={52} on={beat === 3} />
+            </Move>
+          </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'collapsing-header',
+    name: 'A big header that shrinks as you scroll',
+    what: 'A big photo or title sits on top. As you scroll, it shrinks into a thin bar, and the tabs under it stick to the top.',
+    use: 'A climbing gym app: the wall photo shrinks into a bar with the gym’s name, and the Routes and People tabs stay on top.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library', note: 'The big title that shrinks is built into the native stack.' },
+    how: 'iOS big title: `headerLargeTitleEnabled` in React Navigation’s native stack, with `contentInsetAdjustmentBehavior="automatic"` on the list. Your own header: Reanimated `useAnimatedScrollHandler`. Tabs that stick: `stickyHeaderIndices`.',
+    trap: 'Changing the header height from `onScroll` with state lags, most of all on cheap Android phones. Move it with Reanimated on the UI thread. With tabs, every tab has its own list: keep their scroll in step, or the header jumps.',
+    unsure: 'We found no React Native wrapper for Android’s own collapsing bar (the large top app bar), so on Android this is your own header.',
+    docs: [
+      { title: 'React Navigation: large title', url: 'https://reactnavigation.org/docs/native-stack-navigator' },
+      { title: 'Reanimated: useAnimatedScrollHandler', url: 'https://docs.swmansion.com/react-native-reanimated/docs/scroll/useAnimatedScrollHandler/' },
+      { title: 'React Native docs: stickyHeaderIndices', url: 'https://reactnative.dev/docs/scrollview#stickyheaderindices' },
+      { title: 'Apple docs: large titles', url: 'https://developer.apple.com/documentation/uikit/uinavigationbar/preferslargetitles' },
+      { title: 'Android docs: app bars', url: 'https://developer.android.com/develop/ui/compose/components/app-bars' },
+    ],
+    words: 'collapsing header shrinking header parallax large title sticky header sticky tabs headerLargeTitleEnabled stickyHeaderIndices CollapsingToolbarLayout LargeTopAppBar useAnimatedScrollHandler',
+    apps: ['social', 'shopping', 'food', 'media'],
+    variants: [
+      { name: 'Big title', about: 'The iOS title starts big and slides into the bar as you scroll. One setting in the native stack.', only: 'ios' },
+      { name: 'Photo that shrinks', about: 'A cover photo that fades and moves slower than the list. Profiles, shops and recipes.' },
+      { name: 'Tabs that stick', about: 'The tabs under the header stay at the top while each tab scrolls its own list.' },
+      { name: 'Bar that hides and comes back', about: 'Scroll down and the bar slides away to give more room. Scroll up a little and it is back.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A gym page with a big wall photo, a big name and two tabs. A finger scrolls up: the photo slides away, the name moves into a thin bar, and the tabs stick under it.',
+      draw: (beat) => {
+        const up = beat === 1 ? 1 : beat === 2 ? 2 : 0;
+        return (
+          <>
+            <Phone os="ios" view="whole" cx={88} bare>
+              <Move y={[0, -46, -92][up]} ms={700}>
+                <Photo x={0} y={0} w={120} h={92} r={0} sky={C.violet} land={C.amber} />
+              </Move>
+              <Move y={[0, -48, -96][up]} show={up < 2} ms={700}>
+                <Words x={10} y={113} size={18} bold>
+                  Rock Gym
+                </Words>
+              </Move>
+              <Move y={[0, -48, -150][up]} ms={700}>
+                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                  <g key={i}>
+                    <circle cx={18} cy={156 + i * 30} r={8} fill={[C.green, C.rose, C.sky, C.amber, C.violet][i % 5]} />
+                    <Lines x={32} y={150 + i * 30} w={[70, 44]} gap={9} h={4.5} />
+                  </g>
+                ))}
+              </Move>
+              <Move y={[0, -48, -96][up]} ms={700}>
+                <Block x={0} y={122} w={SCREEN.w} h={22} r={0} fill={C.paper} />
+                <Words x={30} y={137} size={10} bold color={C.violet} middle>
+                  Routes
+                </Words>
+                <Words x={88} y={137} size={10} color={C.soft} middle>
+                  People
+                </Words>
+                <Block x={8} y={141} w={44} h={2.5} r={1.2} fill={C.violet} />
+                <Block x={0} y={143.5} w={SCREEN.w} h={0.8} r={0} fill={C.line} />
+              </Move>
+              <Move show={up === 2} y={up === 2 ? 0 : -8}>
+                <Block x={0} y={0} w={SCREEN.w} h={26} r={0} fill={C.paper} />
+                <Words x={60} y={19} size={11} bold middle>
+                  Rock Gym
+                </Words>
+              </Move>
+              <Move y={[0, -40, -80][up]} ms={700}>
+                <Tap x={92} y={210} on={up > 0} hold />
+              </Move>
+            </Phone>
+            <Say x={150} y={70} on={up === 0} sub="and a big name">
+              Big photo
+            </Say>
+            <Say x={150} y={70} on={up === 1} sub="as you scroll">
+              It shrinks
+            </Say>
+            <Say x={150} y={70} on={up === 2} sub="tabs stick under it">
+              A thin bar
+            </Say>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'undo-snackbar',
+    name: 'A short message with Undo',
+    what: 'You delete something and a small bar slides up for a few seconds: “Deleted”, with an Undo button.',
+    use: 'A recipe box: you throw out the tomato soup, and for five seconds you can still tap Undo and get it back.',
+    android: { since: 'Any version', effort: 'library', note: '`ToastAndroid` is built in, but it has no button.' },
+    ios: { since: 'Any version', effort: 'library', note: 'iOS has no message like this of its own.' },
+    how: '`sonner-native` shows small messages with a button, which you can swipe away. Or draw your own bar with Reanimated. `ToastAndroid` shows text only.',
+    trap: 'Wait with the real delete until the message is gone, or Undo can’t bring it back. Keep the bar above the tabs and the keyboard. Screen readers must hear it: `AccessibilityInfo.announceForAccessibility`.',
+    docs: [
+      { title: 'Android docs: a message with an action', url: 'https://developer.android.com/develop/ui/views/notifications/snackbar/action' },
+      { title: 'sonner-native', url: 'https://github.com/gunnartorfis/sonner-native' },
+      { title: 'React Native docs: ToastAndroid', url: 'https://reactnative.dev/docs/toastandroid' },
+      { title: 'Android docs: toasts', url: 'https://developer.android.com/guide/topics/ui/notifiers/toasts' },
+      { title: 'React Native docs: AccessibilityInfo', url: 'https://reactnative.dev/docs/accessibilityinfo' },
+    ],
+    words: 'snackbar toast undo message Snackbar ToastAndroid sonner announceForAccessibility deleted',
+    apps: ['work', 'chat', 'social'],
+    variants: [
+      { name: 'Bar at the bottom', about: 'The Android way: a dark bar above the tabs, with one word as a button. Good for Undo.' },
+      { name: 'Card from the top', about: 'A small card drops from the top and you flick it away. Many iOS apps do this.' },
+      { name: 'Plain text toast', about: 'Android’s own toast: text only, no button. From Android 12 it is two lines at most and shows your app icon.', only: 'android' },
+    ],
+    picture: {
+      beats: 5,
+      still: 2,
+      alt: 'A list of recipes. A finger taps the bin on the soup. The soup is gone and a dark bar slides up with Undo. The finger taps Undo and the soup comes back.',
+      draw: (beat) => {
+        const gone = beat === 2 || beat === 3;
+        return (
+          <>
+            <Phone os="android" view="bottom" cx={176} bare>
+              <Words x={10} y={152} size={8} bold>
+                Recipes
+              </Words>
+              {['Pancakes', 'Tomato soup', 'Lentil stew', 'Fig jam'].map((name, i) => (
+                <Move key={name} y={gone && i > 1 ? -22 : 0} show={!(gone && i === 1)} scale={gone && i === 1 ? 0.9 : 1} origin={[60, 168 + i * 22]} ms={450}>
+                  <Block x={8} y={158 + i * 22} w={104} h={18} r={5} fill={C.fill} />
+                  <Words x={15} y={169.5 + i * 22} size={7}>
+                    {name}
+                  </Words>
+                  {i === 1 && <Icon of={Trash2} x={98} y={162 + i * 22} size={10} color={C.soft} />}
+                </Move>
+              ))}
+              <Move y={gone ? 0 : 40} ms={500}>
+                <Block x={6} y={218} w={108} h={22} r={5} fill={C.night} line={C.line} />
+                <Words x={13} y={231.5} size={7} color={C.onNight}>
+                  Soup deleted
+                </Words>
+                <Words x={106} y={231.5} size={7} bold color={C.sky} end>
+                  Undo
+                </Words>
+                <Bar x={10} y={237} w={100} h={1.6} value={beat === 3 ? 0.55 : 1} fill={C.sky} track={C.night} />
+              </Move>
+              <Tap x={103} y={189} on={beat === 1} />
+              <Tap x={96} y={229} on={beat === 3} />
+            </Phone>
+            <Say x={18} y={84} on={gone} sub="to tap Undo">
+              5 seconds
+            </Say>
+            <Say x={18} y={84} on={beat === 4} sub="all fine">
+              Back again
+            </Say>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'skeleton-loading',
+    name: 'Grey shapes while it loads',
+    what: 'Before the content comes, grey shapes show where photos and text will be. A soft light runs over them.',
+    use: 'A wine-tasting app: grey bottles and lines shine while it loads, then the real labels fade in at the same place.',
+    android: { since: 'Any version', effort: 'js' },
+    ios: { since: 'Any version', effort: 'js' },
+    how: 'No library needed: grey `View`s, a `backgroundImage: "linear-gradient(...)"` band of light, and `Animated` with `useNativeDriver: true` to slide it. `expo-image` can show a blurry `placeholder` before the photo.',
+    trap: 'Make the grey shapes the same size as the real content, or the page jumps when it comes. A very short wait looks calmer with no shapes at all. Stop the shine when Reduce Motion is on: `AccessibilityInfo.isReduceMotionEnabled()`.',
+    docs: [
+      { title: 'React Native docs: backgroundImage', url: 'https://reactnative.dev/docs/view-style-props' },
+      { title: 'React Native docs: Animated', url: 'https://reactnative.dev/docs/animated' },
+      { title: 'React Native docs: AccessibilityInfo', url: 'https://reactnative.dev/docs/accessibilityinfo' },
+      { title: 'Expo docs: Image placeholder', url: 'https://docs.expo.dev/versions/latest/sdk/image/' },
+      { title: 'Apple docs: redacted placeholder', url: 'https://developer.apple.com/documentation/swiftui/view/redacted(reason:)' },
+    ],
+    words: 'skeleton loading shimmer placeholder loading state redacted blurhash thumbhash linear-gradient backgroundImage',
+    apps: ['shopping', 'social', 'news', 'food'],
+    variants: [
+      { name: 'Light that runs over', about: 'A bright band slides across the grey shapes. Needs a gradient.' },
+      { name: 'Soft pulse', about: 'The grey shapes fade lighter and darker. The easiest: only the opacity moves.' },
+      { name: 'Blurry photo first', about: 'A tiny blurry version of the photo shows at once, then the sharp one. `expo-image` with a blurhash.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 1,
+      ms: 700,
+      alt: 'A finger taps Reds. Grey squares and lines show with a light band sliding over them. Then two wines with their names fade in at the same places.',
+      draw: (beat) => {
+        const done = beat === 3;
+        return (
+          <Phone os="ios">
+            <AppBar title="Wines" />
+            <Button x={10} y={35} w={34} h={12} label="Reds" fill={C.rose} size={7} />
+            <Button x={48} y={35} w={40} h={12} label="Whites" fill={C.fill} color={C.ink} size={7} />
+            <Tap x={27} y={41} on={beat === 0} />
+            <Move show={!done}>
+              {BONES.map((bone, i) => (
+                <Block key={i} x={bone.x} y={bone.y} w={bone.w} h={bone.h} r={bone.r ?? 3} fill={C.line} opacity={0.7} />
+              ))}
+              <Clip boxes={BONES}>
+                <Move x={[-24, 30, 78, 78][beat]} ms={680}>
+                  <path d="M2 48 L18 48 L6 112 L-10 112 Z" fill={C.on} opacity={0.6} />
+                </Move>
+              </Clip>
+            </Move>
+            <Move show={done} y={done ? 0 : 3}>
+              {[0, 1].map((row) => (
+                <g key={row}>
+                  <Block x={10} y={54 + row * 28} w={22} h={22} r={5} fill={row ? C.violet : C.rose} />
+                  <Icon of={Wine} x={14} y={58 + row * 28} size={14} color={C.on} />
+                  <Words x={38} y={62.5 + row * 28} size={7.5} bold>
+                    {row ? 'Valley red' : 'Hill red'}
+                  </Words>
+                  <Lines x={38} y={67 + row * 28} w={[38]} h={3.5} />
+                </g>
+              ))}
+            </Move>
+          </Phone>
+        );
+      },
+    },
+  },
+];

@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { findLesson, lessonsOf } from '../../src/r2n/curriculum';
-import { areas, efforts } from '../../src/r2n/map/areas';
-import { entries, findEntry, matches, NO_FILTER } from '../../src/r2n/map';
+import { appKinds, areas, efforts } from '../../src/r2n/map/areas';
+import { entries, findEntry, matches, NO_FILTER, strayFiles } from '../../src/r2n/map';
 import { related } from '../../src/r2n/related';
 import { parseHash } from '../../src/r2n/route';
 import { parseMarks } from '../../src/r2n/storage';
@@ -17,6 +17,7 @@ describe('the map', () => {
   it('has unique ids, and things in every area', () => {
     expect(new Set(entries.map((entry) => entry.id)).size).toBe(entries.length);
     for (const area of areas) expect(entries.filter((entry) => entry.area === area.id).length, area.id).toBeGreaterThanOrEqual(6);
+    expect(strayFiles, 'every file in map/ideas needs a row in areas.ts').toEqual([]);
   });
 
   it('links lessons and the map both ways', () => {
@@ -40,6 +41,7 @@ describe('the map', () => {
     expect(show({ mark: 'none' })).toHaveLength(entries.length - 1);
     for (const { id } of efforts) for (const entry of show({ platform: 'ios', effort: id })) expect(entry.ios && entry.ios.effort).toBe(id);
     expect(show({ text: 'ZZZ nothing' })).toHaveLength(0);
+    for (const { id } of appKinds) for (const entry of show({ app: id })) expect(entry.apps).toContain(id);
   });
 
   it('drops broken saved marks', () => {
@@ -65,6 +67,25 @@ describe('the map', () => {
         expect((text.replace(/`[^`]*`/g, '').match(/\*\*/g) ?? []).length % 2, `${key}: ** is not closed`).toBe(0);
       }
       expect(entry.name).not.toMatch(/[`*]/);
+
+      const kinds = appKinds.map((kind) => kind.id as string);
+      expect(entry.apps?.length ?? 0, 'say in `apps` which one to four kinds of real apps use it').toBeGreaterThanOrEqual(1);
+      expect(entry.apps!.length).toBeLessThanOrEqual(4);
+      expect(new Set(entry.apps).size, 'an app kind is there twice').toBe(entry.apps!.length);
+      for (const kind of entry.apps!) expect(kinds, kind).toContain(kind);
+      if (entry.variants) {
+        expect(entry.variants.length, '`variants` needs two to five').toBeGreaterThanOrEqual(2);
+        expect(entry.variants.length, '`variants` needs two to five').toBeLessThanOrEqual(5);
+        expect(new Set(entry.variants.map((variant) => variant.name)).size, 'two variants have the same name').toBe(entry.variants.length);
+        for (const variant of entry.variants) {
+          expect(variant.name.length, `variant name is too long: ${variant.name}`).toBeLessThanOrEqual(40);
+          expect(variant.name).not.toMatch(/[`*]/);
+          expect(variant.about.length, `variant about is too long: ${variant.about}`).toBeLessThanOrEqual(140);
+          expect(`${variant.name} ${variant.about}`, 'variant').not.toMatch(/—|\bjust\b|\bsimply\b|\bobviously\b|'/);
+          expect((variant.about.match(/`/g) ?? []).length % 2, `${variant.name}: a backtick is not closed`).toBe(0);
+          if (variant.only) expect(entry[variant.only], `${variant.name} is only on ${variant.only}, but ${variant.only} can't do this thing`).toBeTruthy();
+        }
+      }
       expect(docs.length).toBeGreaterThanOrEqual(1);
       expect(docs.length).toBeLessThanOrEqual(5);
       for (const doc of docs) expect(doc.url).toMatch(DOCS);

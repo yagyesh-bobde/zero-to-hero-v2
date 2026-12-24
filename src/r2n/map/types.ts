@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import type { Rich, Source } from '../types';
+import type { AppKind } from './areas';
 
-export type AreaId = 'notifications' | 'launch' | 'outside' | 'inside' | 'sensors' | 'media' | 'background' | 'growth' | 'screens';
+export type { AppKind, AreaId } from './areas';
 /** How much work it is from a React Native app. */
 export type Effort = 'js' | 'library' | 'native' | 'target';
 
@@ -32,6 +33,16 @@ export type Picture = {
   draw: (beat: number) => ReactNode;
 };
 
+/** One common version of a thing, so a reader can pick the one that fits their app. */
+export type Variant = {
+  /** What a person sees: "Small square", "Inbox style". 40 characters at most. */
+  name: string;
+  /** What is different about it, and when to pick it. 140 characters at most. */
+  about: Rich;
+  /** When only one platform has this version. */
+  only?: 'android' | 'ios';
+};
+
 export type Idea = {
   /** Used in the link `#/map/<id>` and in saved marks. Never change it later. */
   id: string;
@@ -59,5 +70,9 @@ export type Idea = {
   words?: string;
   /** Many developers don't know this one. */
   hidden?: boolean;
+  /** One to four kinds of real apps where you see this today. */
+  apps: AppKind[];
+  /** Two to five common versions people pick between: sizes, styles, places. Only real ones. */
+  variants?: Variant[];
   picture: Picture;
 };

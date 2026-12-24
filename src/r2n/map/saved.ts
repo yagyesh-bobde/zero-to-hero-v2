@@ -10,6 +10,7 @@ export const onSearch = (fn: ((text: string) => void) | null) => {
 /** Opens the map with these words in the search box. */
 export function searchMap(text: string) {
   saved.scroll = 0;
-  saved.filter = { text, area: 'all', platform: 'all', effort: 'all', mark: 'all', hidden: false };
+  // Written out, not NO_FILTER: lessons import this file, and must not load the whole map.
+  saved.filter = { text, platform: 'all', effort: 'all', mark: 'all', app: 'all', hidden: false };
   listener?.(text);
 }

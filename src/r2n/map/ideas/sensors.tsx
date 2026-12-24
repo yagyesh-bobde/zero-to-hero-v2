@@ -147,6 +147,7 @@ export const ideas: Idea[] = [
       { title: 'Android docs: CameraX', url: 'https://developer.android.com/media/camera/camerax' },
     ],
     words: 'VisionCamera AVFoundation CameraX expo-camera viewfinder overlay photo video NSCameraUsageDescription',
+    apps: ['social', 'chat'],
     picture: {
       beats: 4,
       still: 1,
@@ -206,6 +207,7 @@ export const ideas: Idea[] = [
     ],
     lesson: 'possible/camera-frames',
     words: 'frame processor worklet useFrameOutput machine learning object detection pose face ML Kit Vision real time',
+    apps: ['social', 'fitness', 'tools'],
     picture: {
       beats: 4,
       still: 1,
@@ -266,6 +268,12 @@ export const ideas: Idea[] = [
       { title: 'VisionCamera docs: your own or the ready one', url: 'https://visioncamera.margelo.com/docs/visioncamera-vs-data-scanner' },
     ],
     words: 'QR barcode EAN ML Kit GmsBarcodeScanning DataScannerViewController launchScanner',
+    apps: ['money', 'shopping', 'travel'],
+    variants: [
+      { name: 'QR codes', about: 'Square codes with a link, a payment or Wi-Fi details. Quick to read, also from another screen.' },
+      { name: 'Bar codes on products', about: 'The lines on a box, like EAN. They give a product number that you look up yourself.' },
+      { name: 'Codes on tickets', about: 'Wider codes like PDF417 and Aztec, on plane tickets and ID cards. They hold more text than a bar code.' },
+    ],
     picture: {
       beats: 3,
       still: 2,
@@ -313,6 +321,7 @@ export const ideas: Idea[] = [
     ],
     words: 'VNDocumentCameraViewController GmsDocumentScanner VisionKit ML Kit PDF receipt crop OCR',
     hidden: true,
+    apps: ['work', 'money'],
     picture: {
       beats: 4,
       still: 1,
@@ -373,6 +382,12 @@ export const ideas: Idea[] = [
       { title: 'Google Play: photo permission rules', url: 'https://support.google.com/googleplay/android-developer/answer/14115180' },
     ],
     words: 'PHPickerViewController PickVisualMedia READ_MEDIA_IMAGES gallery image library upload avatar',
+    apps: ['social', 'chat', 'shopping'],
+    variants: [
+      { name: 'One photo', about: 'For a profile picture. Often followed by a step where people crop it.' },
+      { name: 'Many at once', about: 'People tick several photos, up to a limit you set. For a post or an album.' },
+      { name: 'Photos, videos or both', about: 'You say which kinds the picker shows, so people only see what your app can use.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -452,6 +467,7 @@ export const ideas: Idea[] = [
     ],
     words: 'CNContactPickerViewController ContactsPickerSessionContract READ_CONTACTS address book phone number friends',
     hidden: true,
+    apps: ['money', 'chat'],
     picture: {
       beats: 4,
       still: 2,
@@ -519,6 +535,12 @@ export const ideas: Idea[] = [
       { title: 'ViroReact on GitHub', url: 'https://github.com/ReactVision/viro' },
     ],
     words: 'augmented reality AR ARKit ARCore Viro 3D model plane detection USDZ GLB',
+    apps: ['shopping', 'games', 'learning'],
+    variants: [
+      { name: 'On the floor or a table', about: 'The phone finds flat ground first. The usual choice for furniture and toys.' },
+      { name: 'On a wall', about: 'For paintings, clocks or shelves. A plain white wall is hard to find.' },
+      { name: 'On a printed picture', about: 'The thing appears on a poster or a book page that your app knows. Good for museums and books.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -574,6 +596,7 @@ export const ideas: Idea[] = [
     ],
     words: 'LiDAR RoomPlan depth measure sceneDepth ToF floor plan USDZ distance',
     hidden: true,
+    apps: ['shopping', 'tools'],
     picture: {
       beats: 4,
       still: 3,
@@ -636,6 +659,12 @@ export const ideas: Idea[] = [
       { title: 'The library on GitHub', url: 'https://github.com/revtel/react-native-nfc-manager' },
     ],
     words: 'NFC NDEF tag Core NFC contactless write sticker chip RFID',
+    apps: ['travel', 'tools'],
+    variants: [
+      { name: 'Read while your app is open', about: 'Your app shows the scan window and reads the tag. The normal way on both phones.' },
+      { name: 'Open your app from a tag', about: 'A tag with your link starts your app, even when it is closed. iPhones show a notification to tap first.' },
+      { name: 'Write to a tag', about: 'Your app puts a link or text on an empty sticker. Some stickers can then be locked for good.' },
+    ],
     picture: {
       beats: 3,
       still: 2,
@@ -695,6 +724,7 @@ export const ideas: Idea[] = [
     ],
     words: 'HCE host card emulation HostApduService CardSession NFC access badge ticket loyalty secure element entitlement',
     hidden: true,
+    apps: ['money', 'travel', 'work'],
     picture: {
       beats: 4,
       still: 3,
@@ -753,6 +783,12 @@ export const ideas: Idea[] = [
       { title: 'The library on GitHub', url: 'https://github.com/innoveit/react-native-ble-manager' },
     ],
     words: 'BLE Bluetooth Low Energy GATT peripheral wearable sensor BLUETOOTH_SCAN ble-plx companion device pairing',
+    apps: ['fitness', 'home'],
+    variants: [
+      { name: 'A list inside your app', about: 'Your app searches and shows what it finds. Needs the Nearby devices permission from Android 12.' },
+      { name: 'The system’s own picker', about: 'The phone shows its own window to pick your device. Android calls it companion device pairing. iOS has it from iOS 18.' },
+      { name: 'Only listen, never connect', about: 'Some devices send out numbers to everyone, like a thermometer. Your app reads them without a connection.' },
+    ],
     picture: {
       beats: 4,
       still: 3,
@@ -825,6 +861,11 @@ export const ideas: Idea[] = [
     ],
     words: 'UWB ultra-wideband Nearby Interaction NISession ranging distance direction find precision',
     hidden: true,
+    apps: ['tools', 'cars'],
+    variants: [
+      { name: 'How far away', about: 'The distance in metres. Most phones with the chip can do this.' },
+      { name: 'How far, and which way', about: 'An arrow as well. Fewer phones have the hardware for it, so ask the phone first.' },
+    ],
     picture: {
       beats: 4,
       still: 1,
@@ -878,6 +919,14 @@ export const ideas: Idea[] = [
       { title: 'Expo docs: device motion', url: 'https://docs.expo.dev/versions/latest/sdk/devicemotion/' },
     ],
     words: 'accelerometer gyroscope DeviceMotion pedometer steps barometer pressure magnetometer compass shake sensor',
+    apps: ['games', 'tools', 'fitness'],
+    variants: [
+      { name: 'Tilt', about: 'How the phone leans, from `DeviceMotion`. For a level, a ball game or a tilt to turn the page.' },
+      { name: 'Shake', about: 'A short, hard move, from `Accelerometer`. Often used for undo or to send feedback.' },
+      { name: 'Steps', about: '`Pedometer` counts steps. People must allow it first.' },
+      { name: 'Which way it points', about: 'A compass in degrees. `expo-location` gives it ready to use.' },
+      { name: 'Air pressure', about: '`Barometer` gives the air pressure, for weather or to guess the floor. Not every phone has the sensor.' },
+    ],
     picture: {
       beats: 4,
       still: 1,
@@ -941,6 +990,12 @@ export const ideas: Idea[] = [
       { title: 'react-native-keychain on GitHub', url: 'https://github.com/oblador/react-native-keychain' },
     ],
     words: 'biometrics Face ID Touch ID fingerprint BiometricPrompt LAContext Keychain Keystore Secure Enclave app lock',
+    apps: ['money', 'tools', 'chat'],
+    variants: [
+      { name: 'Face', about: 'Face ID on iPhones. Many Android face checks are too weak to unlock a saved secret.' },
+      { name: 'Finger', about: 'A fingerprint sensor on many Android phones, and Touch ID on older iPhones.' },
+      { name: 'The phone’s code as backup', about: 'When the face or finger check fails, people type the phone’s PIN. Allow it, or people get locked out.' },
+    ],
     picture: {
       beats: 4,
       still: 1,
@@ -993,6 +1048,7 @@ export const ideas: Idea[] = [
       { title: 'The library on GitHub', url: 'https://github.com/f-23/react-native-passkey' },
     ],
     words: 'passkey WebAuthn FIDO Credential Manager ASAuthorization login sign in passwordless',
+    apps: ['money', 'shopping', 'work'],
     picture: {
       beats: 4,
       still: 2,
@@ -1054,6 +1110,12 @@ export const ideas: Idea[] = [
       { title: 'Google Play: rules for the exact spot', url: 'https://support.google.com/googleplay/android-developer/answer/17033915' },
     ],
     words: 'GPS approximate precise coarse fine accuracy ACCESS_COARSE_LOCATION reducedAccuracy geolocation',
+    apps: ['tools', 'news', 'social'],
+    variants: [
+      { name: 'Only the area', about: 'Enough for weather, news or shops in town. Ask for only this when it is all you need.' },
+      { name: 'The exact spot', about: 'For a pickup or a run on a map. People can still give you only the area.' },
+      { name: 'Exact, one time', about: 'Ask for the exact spot for one task, like a delivery. iOS shows the reason you wrote.', only: 'ios' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -1113,6 +1175,7 @@ export const ideas: Idea[] = [
     ],
     words: 'one-time location CoreLocationUI USE_LOCATION_BUTTON onlyForLocationButton allow once session precise',
     hidden: true,
+    apps: ['food', 'tools'],
     picture: {
       beats: 4,
       still: 2,
@@ -1177,6 +1240,12 @@ export const ideas: Idea[] = [
       { title: 'Expo docs: location', url: 'https://docs.expo.dev/versions/latest/sdk/location/' },
     ],
     words: 'geofencing region monitoring CLMonitor CLCircularRegion GeofencingClient ACCESS_BACKGROUND_LOCATION always enter exit',
+    apps: ['home', 'tools', 'shopping'],
+    variants: [
+      { name: 'When you walk in', about: 'The app wakes as people enter the circle. For reminders and for coming home.' },
+      { name: 'When you walk out', about: 'The app wakes as people leave the circle. For things like “Did you lock the door?”' },
+      { name: 'When you stay a while', about: 'Android can wait until people stay inside for a time you set. Fewer false alarms from people who pass by.', only: 'android' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -1220,6 +1289,7 @@ export const ideas: Idea[] = [
       { title: 'HealthKit library on GitHub', url: 'https://github.com/kingstinct/react-native-healthkit' },
     ],
     words: 'HealthKit Health Connect steps heart rate workout sleep fitness wearable watch pedometer',
+    apps: ['fitness'],
     picture: {
       beats: 4,
       still: 3,
@@ -1279,6 +1349,7 @@ export const ideas: Idea[] = [
       { title: 'The library on GitHub', url: 'https://github.com/balthazar/react-native-zeroconf' },
     ],
     words: 'mDNS Bonjour zeroconf NSD local network LAN smart home IoT ACCESS_LOCAL_NETWORK NSLocalNetworkUsageDescription',
+    apps: ['home', 'media'],
     picture: {
       beats: 4,
       still: 3,

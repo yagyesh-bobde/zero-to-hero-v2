@@ -123,7 +123,7 @@ export function Home() {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">The map: what phones can do</span>
-          <span className="block text-[15px] text-soft">Widgets, live notifications, NFC, AI on the phone, and many more. Look around with small pictures.</span>
+          <span className="block text-[15px] text-soft">Widgets, live notifications, NFC, AI on the phone, and the parts every big app uses. Look around with small pictures.</span>
         </span>
         <ArrowRight aria-hidden className="size-5 shrink-0 text-soft transition-transform group-hover:translate-x-0.5" />
       </a>

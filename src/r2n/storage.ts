@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import type { Mark, Marks } from './map';
 
 /** Progress and drafts live in this browser only. Everything still works when storage is blocked. */
@@ -117,6 +117,28 @@ function getMarks(): Marks {
 export const useMarks = () => useSyncExternalStore(subscribe, getMarks);
 export function setMark(id: string, change: Mark) {
   write(MAP, JSON.stringify({ ...getMarks(), [id]: { ...getMarks()[id], ...change } }));
+  notify();
+}
+
+/** How the map shows things: big cards with pictures, or short rows. */
+export type MapView = 'cards' | 'rows';
+const VIEW = `${PREFIX}map-view`;
+export const useMapView = (): MapView => useSyncExternalStore(subscribe, () => (read(VIEW) === 'rows' ? 'rows' : 'cards'));
+export function setMapView(view: MapView) {
+  write(VIEW, view === 'cards' ? null : view);
+  notify();
+}
+
+/** Areas of the map that are folded shut, as one string so React can compare it. */
+const FOLDED = `${PREFIX}map-folded`;
+const getFolded = () => read(FOLDED) ?? '';
+export function useFolded(): Set<string> {
+  const raw = useSyncExternalStore(subscribe, getFolded);
+  return useMemo(() => new Set(raw.split(',').filter(Boolean)), [raw]);
+}
+export function setFolded(ids: Iterable<string>) {
+  const list = [...new Set(ids)].filter((id) => /^[a-z0-9-]+$/.test(id));
+  write(FOLDED, list.length ? list.join(',') : null);
   notify();
 }
 

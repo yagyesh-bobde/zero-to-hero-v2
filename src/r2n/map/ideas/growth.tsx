@@ -49,6 +49,7 @@ export const ideas: Idea[] = [
       { title: 'expo-store-review', url: 'https://docs.expo.dev/versions/latest/sdk/storereview/' },
     ],
     words: 'rating rate app SKStoreReviewController requestReview ReviewManager feedback',
+    apps: ['games', 'tools', 'learning'],
     picture: {
       beats: 4,
       still: 2,
@@ -97,6 +98,11 @@ export const ideas: Idea[] = [
       { title: 'sp-react-native-in-app-updates', url: 'https://github.com/SudoPlz/sp-react-native-in-app-updates' },
     ],
     words: 'force update flexible immediate AppUpdateManager play core new version',
+    apps: ['money', 'shopping', 'chat'],
+    variants: [
+      { name: 'Download while they use it', about: 'Google calls it flexible. A small bar, then a restart when people are ready. Pick it for normal updates.' },
+      { name: 'Full screen: update first', about: 'Google calls it immediate. The app waits until the update is in. Keep it for a broken or unsafe version.' },
+    ],
     picture: {
       beats: 4,
       still: 1,
@@ -178,6 +184,7 @@ export const ideas: Idea[] = [
       { title: 'Apple agreement: search for “interpreted code”', url: 'https://developer.apple.com/support/terms/apple-developer-program-license-agreement/' },
     ],
     words: 'OTA over the air code push eas update hot update bundle runtime version rollback',
+    apps: ['shopping', 'food'],
     picture: {
       beats: 4,
       still: 1,
@@ -232,6 +239,12 @@ export const ideas: Idea[] = [
       { title: 'Apple: release in phases', url: 'https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/' },
     ],
     words: 'staged rollout phased release percentage halt pause canary',
+    apps: ['social', 'money', 'shopping'],
+    variants: [
+      { name: 'A percent you raise by hand', about: 'Start with 1%, then pick 5, 20 or 50 whenever you want. It never goes up by itself.', only: 'android' },
+      { name: 'Apple’s 7 day steps', about: 'Apple raises it by itself: 1, 2, 5, 10, 20, 50, then 100% on day 7. You can pause it, or give it to all at once.', only: 'ios' },
+      { name: 'Some countries first', about: 'The update goes only to the countries you tick, like a small test market. You can add countries, not remove them.', only: 'android' },
+    ],
     picture: {
       beats: 5,
       still: 3,
@@ -276,6 +289,12 @@ export const ideas: Idea[] = [
     ],
     words: 'dynamic feature module on demand app size split install asset pack on-demand resources',
     hidden: true,
+    apps: ['games', 'shopping'],
+    variants: [
+      { name: 'With the install', about: 'Comes with the app, but you can remove it later to make the app smaller. Google calls it install-time.' },
+      { name: 'When someone opens it', about: 'Downloads only when your code asks. Pick it for a big part few people use. Google calls it on-demand.' },
+      { name: 'Only on some phones', about: 'Comes with the install, but only on phones that fit, like ones with AR or in some countries. Google calls it conditional.' },
+    ],
     picture: {
       beats: 4,
       still: 1,
@@ -338,6 +357,13 @@ export const ideas: Idea[] = [
       { title: 'react-native-iap', url: 'https://github.com/hyodotdev/openiap' },
     ],
     words: 'IAP in-app purchase subscription StoreKit play billing paywall free trial restore premium',
+    apps: ['media', 'fitness', 'learning', 'games'],
+    variants: [
+      { name: 'Subscription that renews', about: 'Pays every week, month or year until people cancel. It can start with a free trial. Pick it for content that keeps coming.' },
+      { name: 'Bought once, kept forever', about: 'Like “no more ads” or a full version. On iOS you also need a Restore button. Apple calls it non-consumable.' },
+      { name: 'Used up and bought again', about: 'Coins, hints or credits. People can buy it many times. The stores call it consumable.' },
+      { name: 'A pass that ends by itself', about: 'Like 30 days of access, with no renewal. Apple calls it non-renewing, Google a prepaid plan.' },
+    ],
     picture: {
       beats: 4,
       still: 1,
@@ -395,6 +421,11 @@ export const ideas: Idea[] = [
       { title: 'react-native-iap', url: 'https://github.com/hyodotdev/openiap' },
     ],
     words: 'promo code coupon voucher discount redeem campaign influencer presentOfferCodeRedeemSheet',
+    apps: ['media', 'fitness', 'learning'],
+    variants: [
+      { name: 'One code per person', about: 'The store makes a list of codes, and each one works once. Pick it to send codes to people one by one.' },
+      { name: 'One word for many people', about: 'A code you choose, like “YOGA7”, up to a limit. Good on a poster. On Android only for new subscribers, in your app.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -459,6 +490,7 @@ export const ideas: Idea[] = [
       { title: 'Google Play: which countries, and the rules', url: 'https://support.google.com/googleplay/android-developer/answer/17161464' },
     ],
     words: 'external purchase link alternative billing web checkout steering DMA EEA entitlement user choice',
+    apps: ['media', 'news', 'games'],
     picture: {
       beats: 4,
       still: 2,
@@ -512,6 +544,7 @@ export const ideas: Idea[] = [
       { title: 'Stripe React Native', url: 'https://github.com/stripe/stripe-react-native' },
     ],
     words: 'checkout payment card face id PKPaymentRequest merchant one tap',
+    apps: ['food', 'shopping', 'rides', 'travel'],
     picture: {
       beats: 4,
       still: 2,
@@ -571,6 +604,13 @@ export const ideas: Idea[] = [
     ],
     words: 'pkpass passkit apple wallet google wallet loyalty card boarding pass event ticket membership',
     hidden: true,
+    apps: ['travel', 'shopping', 'food'],
+    variants: [
+      { name: 'Boarding pass', about: 'Shows the gate, the seat and a code to scan. You can update it when the gate changes.' },
+      { name: 'Event ticket', about: 'For a concert or a match: the date, the place and a code for the door.' },
+      { name: 'Member or loyalty card', about: 'A card with a number and points that people keep. Apple calls it a store card.' },
+      { name: 'Coupon', about: 'A discount to show at the till. Google calls it an offer.' },
+    ],
     picture: {
       beats: 4,
       still: 2,
@@ -619,6 +659,7 @@ export const ideas: Idea[] = [
     ],
     words: 'deferred deep link install referrer attribution invite referral campaign utm where users come from',
     hidden: true,
+    apps: ['social', 'shopping', 'rides'],
     picture: {
       beats: 4,
       still: 3,
@@ -693,6 +734,7 @@ export const ideas: Idea[] = [
       { title: 'react-native-permissions', url: 'https://github.com/zoontek/react-native-permissions' },
     ],
     words: 'ATT IDFA tracking permission ads advertising id privacy consent AD_ID',
+    apps: ['games', 'social', 'shopping'],
     picture: {
       beats: 4,
       still: 1,

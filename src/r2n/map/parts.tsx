@@ -29,15 +29,41 @@ export function MarkButtons({ idea, mark = {}, className }: { idea: Idea; mark?:
   );
 }
 
+/** Small round signs for the marks you set, shown on cards and rows. The buttons are in the details. */
+export function MarkSigns({ mark, className }: { mark?: Mark; className?: string }) {
+  if (!mark?.seen && !mark?.wants) return null;
+  const sign = 'grid size-6 place-items-center rounded-full border [&_svg]:size-3.5';
+  return (
+    <span className={cn('flex gap-1', className)}>
+      {mark.seen === 'knew' && (
+        <span title="You knew it" className={cn(sign, 'bg-muted text-soft')}>
+          <Check aria-label="You knew it" />
+        </span>
+      )}
+      {mark.seen === 'new' && (
+        <span title="New to you" className={cn(sign, 'border-info-line bg-info-bg text-info')}>
+          <Sparkles aria-label="New to you" />
+        </span>
+      )}
+      {mark.wants && (
+        <span title="You want to try it" className={cn(sign, 'border-good-line bg-good-bg text-good')}>
+          <Bookmark aria-label="You want to try it" fill="currentColor" />
+        </span>
+      )}
+    </span>
+  );
+}
+
 const SHORT = { js: 'plain JS', library: 'a library', native: 'native code', target: 'separate program' } as const;
 const say = (name: string, support: Support) =>
   support ? `${support.since === 'Any version' ? (support.on ?? name) : `${support.since}+`} · ${SHORT[support.effort]}` : `Not on ${name}`;
 /** One badge per platform: the lowest version, and how much work it is. */
-export function Facts({ idea }: { idea: Idea }) {
+export function Facts({ idea, className }: { idea: Idea; className?: string }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className={cn('flex flex-wrap gap-1.5', className)}>
       <Badge className={cn(!idea.android && 'border-dashed bg-transparent text-soft')}>{say('Android', idea.android)}</Badge>
       <Badge className={cn(!idea.ios && 'border-dashed bg-transparent text-soft')}>{say('iOS', idea.ios)}</Badge>
+      {idea.variants && <Badge className="border-transparent bg-transparent px-1 text-soft">{idea.variants.length} versions</Badge>}
     </div>
   );
 }

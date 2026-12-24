@@ -1,6 +1,7 @@
 import { Pause, Play as PlayIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Btn } from '../ui/basics';
+import { cn } from '../ui/cn';
 import { H, W } from './pic';
 import type { Picture } from './types';
 
@@ -29,10 +30,19 @@ function useBeat({ beats, still, ms = 1100 }: Picture, on: boolean, loops: numbe
   return beat;
 }
 
-function Drawing({ picture, beat }: { picture: Picture; beat: number }) {
+function Drawing({ picture, beat, className }: { picture: Picture; beat: number; className?: string }) {
   return (
-    <svg role="img" aria-label={picture.alt} viewBox={`0 0 ${W} ${H}`} className="block w-full select-none">
+    <svg role="img" aria-label={picture.alt} viewBox={`0 0 ${W} ${H}`} className={cn('block w-full select-none', className)}>
       {picture.draw(beat)}
+    </svg>
+  );
+}
+
+/** A small picture that does not move, for the rows. It shows the `still` beat. */
+export function StillPicture({ picture, className }: { picture: Picture; className?: string }) {
+  return (
+    <svg aria-hidden viewBox={`0 0 ${W} ${H}`} className={cn('block select-none', className)}>
+      {picture.draw(picture.still)}
     </svg>
   );
 }
@@ -57,7 +67,8 @@ export function CardPicture({ picture, card }: { picture: Picture; card: RefObje
     watcher.observe(el);
     return () => watcher.disconnect();
   }, [card]);
-  return <Drawing picture={picture} beat={useBeat(picture, on, 2)} />;
+  // Not taller than 196 pixels, so a card stays short on a phone. The drawing keeps its shape in the middle.
+  return <Drawing picture={picture} beat={useBeat(picture, on, 2)} className="mx-auto max-h-[196px]" />;
 }
 
 /** In the details: plays until you pause it. */

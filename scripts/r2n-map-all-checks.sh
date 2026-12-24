@@ -7,6 +7,19 @@
 # Starts its own Vite server on port 5199 and stops it at the end.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+# The tests need Node 24. A bare shell may have an older Node, or none.
+if ! node -v 2>/dev/null | grep -qE '^v(2[4-9]|[3-9][0-9])\.'; then
+  export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+  if command -v fnm >/dev/null; then
+    eval "$(fnm env --shell bash)"
+    fnm use 24 >/dev/null
+  elif [ -s "${NVM_DIR:-$HOME/.nvm}/nvm.sh" ]; then
+    . "${NVM_DIR:-$HOME/.nvm}/nvm.sh"
+    nvm use 24 >/dev/null
+  fi
+fi
+node -v | grep -qE '^v(2[4-9]|[3-9][0-9])\.' || { echo "Needs Node 24 or newer, found $(node -v 2>/dev/null || echo none)"; exit 1; }
 only="${1:-}"
 shots="${2:-}"
 

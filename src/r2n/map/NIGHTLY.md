@@ -16,6 +16,10 @@ npm ci   # only when package-lock.json changed since the last run
 
 If `git status` is not clean or the pull fails, stop and report. Don't throw away someone's work.
 
+**Node 24.** The tests fail on older Node. `scripts/r2n-map-all-checks.sh` switches to Node 24 by itself. For other `node`, `npm` or
+`npx` commands, check `node -v` first; if it is not v24, start the command with
+`export PATH="/opt/homebrew/bin:$PATH"; eval "$(fnm env --shell bash)"; fnm use 24 >/dev/null;` (on the Mac Mini, Node 24 comes from `fnm`).
+
 ## 1. Read first
 
 - The map part of `src/r2n/AUTHORING.md`, then `src/r2n/map/types.ts`, `map/areas.ts`, `map/pic.tsx`.

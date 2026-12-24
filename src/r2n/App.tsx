@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { Boundary } from './Boundary';
 import { findLesson } from './curriculum';
 import { Header } from './Header';
 import { Home } from './Home';
@@ -38,9 +39,11 @@ export default function App() {
     <div className="flex min-h-dvh flex-col">
       <Header lesson={lesson} onMap={route.page === 'map'} onMenu={() => setMenu(true)} />
       {route.page === 'map' ? (
-        <Suspense fallback={<main className="flex-1" aria-busy="true" data-busy />}>
-          <MapPage id={route.id} />
-        </Suspense>
+        <Boundary what="The map" className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6">
+          <Suspense fallback={<main className="flex-1" aria-busy="true" data-busy />}>
+            <MapPage id={route.id} />
+          </Suspense>
+        </Boundary>
       ) : lesson && route.page === 'lesson' ? (
         <LessonPage key={lesson.key} meta={lesson} stepNumber={route.step} />
       ) : (

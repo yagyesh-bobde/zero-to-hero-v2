@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Boundary, Broken } from './Boundary';
 import { lessons, type LessonRef } from './curriculum';
 import { STEP_NAMES } from './progress';
 import { loadLesson } from './registry';
@@ -13,7 +14,7 @@ import { Watch } from './steps/Watch';
 import { Write, WriteLines, WriteText } from './steps/Write';
 import { markDone, setLast, useDone } from './storage';
 import type { Lesson } from './types';
-import { Btn, btnClass } from './ui/basics';
+import { btnClass } from './ui/basics';
 import { cn } from './ui/cn';
 
 function StepView({ lesson, index, id, isDone, onDone }: { lesson: Lesson; index: number; id: string; isDone: boolean; onDone: () => void }) {
@@ -40,26 +41,9 @@ function StepView({ lesson, index, id, isDone, onDone }: { lesson: Lesson; index
   }
 }
 
-/** One broken step shows a message. The rest of the lesson keeps working. */
-class StepBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError = () => ({ failed: true });
-  render() {
-    if (!this.state.failed) return this.props.children;
-    return (
-      <div className="grid justify-items-start gap-3 py-12">
-        <h1 className="text-2xl font-semibold">This step broke</h1>
-        <p className="text-soft">That is our bug, not yours. Try it again, or go on to the next step.</p>
-        <Btn onClick={() => this.setState({ failed: false })}>Try again</Btn>
-      </div>
-    );
-  }
-}
-
 export function LessonPage({ meta, stepNumber }: { meta: LessonRef; stepNumber: number }) {
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [failed, setFailed] = useState(false);
-  const [tries, setTries] = useState(0);
   const done = useDone();
   const main = useRef<HTMLElement>(null);
   const opened = useRef(false);
@@ -74,7 +58,7 @@ export function LessonPage({ meta, stepNumber }: { meta: LessonRef; stepNumber: 
     return () => {
       live = false;
     };
-  }, [meta.key, tries]);
+  }, [meta.key]);
 
   const names = lesson ? [...lesson.steps.map((step) => STEP_NAMES[step.kind]), STEP_NAMES.recap] : [];
   const total = names.length;
@@ -143,19 +127,13 @@ export function LessonPage({ meta, stepNumber }: { meta: LessonRef; stepNumber: 
       </nav>
 
       <main ref={main} tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 pt-7 pb-12 outline-none sm:px-6 sm:pt-10">
-        {failed && (
-          <div className="grid justify-items-start gap-3 py-12">
-            <h1 className="text-2xl font-semibold">This lesson didn’t load</h1>
-            <p className="text-soft">Check your internet connection, then try again.</p>
-            <Btn onClick={() => setTries(tries + 1)}>Try again</Btn>
-          </div>
-        )}
+        {failed && <Broken title="This lesson didn’t load" />}
         {!lesson && !failed && <div role="status" aria-label="Loading the lesson" className="h-[60vh] animate-pulse rounded-2xl bg-muted/50" />}
         {lesson && (
           <div key={at} className="grid min-w-0 gap-6">
-            <StepBoundary>
+            <Boundary what="This step">
               <StepView lesson={lesson} index={at - 1} id={`${meta.key}/${at}`} isDone={isDone} onDone={onDone} />
-            </StepBoundary>
+            </Boundary>
           </div>
         )}
       </main>

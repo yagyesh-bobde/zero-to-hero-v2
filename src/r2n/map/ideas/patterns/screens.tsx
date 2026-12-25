@@ -462,6 +462,10 @@ export const ideas: Idea[] = [
       { title: 'React Native docs: Modal', url: 'https://reactnative.dev/docs/modal' },
       { title: 'Gesture Handler docs', url: 'https://docs.swmansion.com/react-native-gesture-handler/docs/' },
     ],
+    refs: [
+      { title: 'Instagram: the first stories, with rings and taps', url: 'https://about.instagram.com/blog/announcements/introducing-instagram-stories' },
+    ],
+    seenIn: ['Instagram'],
     words: 'stories status reels progress bars tap to skip long press pause swipe down to dismiss cube transition story viewer',
     apps: ['social', 'chat', 'news', 'shopping'],
     variants: [

@@ -1047,6 +1047,12 @@ export const ideas: Idea[] = [
       { title: 'Apple docs: supporting passkeys', url: 'https://developer.apple.com/documentation/authenticationservices/supporting-passkeys' },
       { title: 'The library on GitHub', url: 'https://github.com/f-23/react-native-passkey' },
     ],
+    refs: [
+      { title: 'Android blog: passkeys in WhatsApp', url: 'https://developer.android.com/blog/posts/how-whats-app-upgraded-to-secure-seamless-sign-in-for-1-billion-users-with-passkeys' },
+      { title: 'Android blog: passkeys in X', url: 'https://android-developers.googleblog.com/2024/11/x-improved-login-success-rate-after-adopting-passkeys.html' },
+      { title: 'Google blog: passkeys in KAYAK', url: 'https://developers.googleblog.com/how-kayak-reduced-sign-in-time-by-50-and-improved-security-with-passkeys/' },
+    ],
+    seenIn: ['WhatsApp', 'X', 'KAYAK'],
     words: 'passkey WebAuthn FIDO Credential Manager ASAuthorization login sign in passwordless',
     apps: ['money', 'shopping', 'work'],
     picture: {

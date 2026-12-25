@@ -1,4 +1,4 @@
-import { Droplet, Heart, Leaf, Search, Trash2, User, Waves, Wine, X } from 'lucide-react';
+import { Amphora, Droplet, Heart, Leaf, Lock, MessageCircle, Mic, Play, Search, Send, Soup, Trash2, User, Waves, Wine, X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Icon, Lines, Move, Phone, Photo, SCREEN, Tag, Tap, Words } from '../../pic';
 import type { Idea } from '../../types';
@@ -670,6 +670,170 @@ export const ideas: Idea[] = [
                   <Lines x={38} y={67 + row * 28} w={[38]} h={3.5} />
                 </g>
               ))}
+            </Move>
+          </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'video-feed',
+    name: 'Full-screen videos, one swipe each',
+    what: 'One video fills the whole screen. A swipe up snaps to the next one, and it plays at once. No list and no play button.',
+    use: 'A pottery school: every clip shows one trick in 20 seconds. Swipe on for the next one before your hands get muddy.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`react-native-pager-view` with `orientation="vertical"`, or a list with `pagingEnabled`. Play with `expo-video` or `react-native-video`. Load the next clip before the swipe: in `expo-video` a player that is not on the screen yet already loads.',
+    trap: 'Only the clip on the screen may play. Keep a few players and use them again: one for every clip fills the memory. Loading ahead costs people mobile data. Pause when the app goes to the background.',
+    docs: [
+      { title: 'react-native-pager-view', url: 'https://github.com/callstack/react-native-pager-view' },
+      { title: 'Expo docs: video, with loading ahead', url: 'https://docs.expo.dev/versions/latest/sdk/video/' },
+      { title: 'react-native-video', url: 'https://github.com/TheWidlarzGroup/react-native-video' },
+      { title: 'Android docs: load videos ahead', url: 'https://developer.android.com/media/media3/exoplayer/preloading-media/preloadmanager' },
+    ],
+    refs: [
+      { title: 'Android blog: how Instagram makes the next Reel start at once', url: 'https://android-developers.googleblog.com/2026/03/instagram-and-facebook-deliver-instant.html' },
+      { title: 'Interpix: one swipe per video, not an endless scroll', url: 'https://www.interpixdesign.com/blog-the-scroll-is-dead' },
+      { title: 'Tremoloo: why the swipe in YouTube Shorts is so easy', url: 'https://www.tremoloo.com/blog/youtube-shorts-fitts-law' },
+    ],
+    seenIn: ['TikTok', 'Instagram', 'YouTube'],
+    words: 'vertical video feed short video reels shorts for you page snap paging pagingEnabled preload PreloadManager ExoPlayer AVPlayer autoplay',
+    apps: ['social', 'media'],
+    variants: [
+      { name: 'The app opens on it', about: 'The first screen is already a playing video. Pick it when short videos are the whole point of the app.' },
+      { name: 'One tab in a bigger app', about: 'The videos have their own tab beside the normal pages. Pick it when they are one part of many.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A video of a pot fills a phone. A finger swipes up, the pot slides away, and a video of a bowl snaps into its place and plays at once.',
+      draw: (beat) => {
+        const at = [0, 96, 250, 250][beat];
+        const clips = [
+          { fill: C.amber, of: Amphora, name: 'A tall pot' },
+          { fill: C.violet, of: Soup, name: 'A round bowl' },
+        ];
+        return (
+          <>
+            <Phone os="android" view="whole" cx={92} bare>
+              <Move y={-at} ms={550}>
+                {clips.map(({ fill, of, name }, i) => (
+                  <g key={name}>
+                    <Block x={0} y={i * 250} w={120} h={250} r={0} fill={fill} />
+                    <circle cx={56} cy={i * 250 + 104} r={40} fill={C.on} opacity={0.2} />
+                    <Icon of={of} x={26} y={i * 250 + 74} size={60} color={C.on} weight={1.8} />
+                    <Words x={10} y={i * 250 + 222} size={12} bold color={C.on}>
+                      {name}
+                    </Words>
+                    <Icon of={Heart} x={96} y={i * 250 + 138} size={16} color={C.on} />
+                    <Icon of={MessageCircle} x={96} y={i * 250 + 164} size={16} color={C.on} />
+                    <Icon of={Send} x={96} y={i * 250 + 190} size={16} color={C.on} />
+                    <Bar x={10} y={i * 250 + 234} w={100} h={4} value={i === 0 ? 0.7 : [0, 0, 0.15, 0.6][beat]} fill={C.on} track={C.line} />
+                  </g>
+                ))}
+              </Move>
+              <Move y={beat === 0 ? 0 : -90} ms={550}>
+                <Tap x={74} y={186} on={beat < 2} />
+              </Move>
+            </Phone>
+            <Tag x={154} y={86} sub={['it fills the screen', 'anywhere on the video', 'the next one is there', 'nobody pressed play'][beat]}>
+              {['One video', 'Swipe up', 'It snaps', 'It plays'][beat]}
+            </Tag>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'voice-message',
+    name: 'Hold the mic to send a voice message',
+    what: 'Hold the microphone and talk. Let go and it is sent. Slide sideways to throw it away, or slide up to talk without holding.',
+    use: 'A beekeeper club: slide up to lock it, then talk with both gloves in the hive.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`expo-audio` or `react-native-nitro-sound` records, and tells you how loud it is, for the moving bars. The hold and the slides are one pan gesture with `activateAfterLongPress` from `react-native-gesture-handler`.',
+    trap: 'Ask for the microphone before the first hold, or the question pops up under the finger. Throw away very short recordings: those are slips. Holding is hard for some people, so let a tap work too.',
+    docs: [
+      { title: 'Expo docs: audio', url: 'https://docs.expo.dev/versions/latest/sdk/audio/' },
+      { title: 'react-native-nitro-sound', url: 'https://github.com/hyochan/react-native-nitro-sound' },
+      { title: 'Gesture Handler: the pan gesture', url: 'https://docs.swmansion.com/react-native-gesture-handler/docs/gestures/use-pan-gesture/' },
+      { title: 'Apple docs: AVAudioRecorder', url: 'https://developer.apple.com/documentation/avfaudio/avaudiorecorder' },
+      { title: 'Android docs: MediaRecorder', url: 'https://developer.android.com/reference/android/media/MediaRecorder' },
+    ],
+    refs: [
+      { title: 'WhatsApp help: how to send voice messages', url: 'https://faq.whatsapp.com/657157755756612' },
+      { title: 'Telegram blog: swipe up to lock the recording', url: 'https://telegram.org/blog/video-messages-and-telescope' },
+    ],
+    seenIn: ['WhatsApp', 'Telegram'],
+    words: 'voice message voice note hold to record push to talk slide to cancel swipe up to lock microphone waveform metering audio recorder',
+    apps: ['chat', 'social'],
+    variants: [
+      { name: 'Let go to send', about: 'The fastest way: hold, talk, let go. Good for a few words. There is no time to listen first.' },
+      { name: 'Slide up to lock', about: 'The recording goes on without the finger. A send button and a bin take the place of the microphone.' },
+      { name: 'Listen before you send', about: 'Pause a locked recording, play it, then send it or go on talking. Good for long messages.' },
+    ],
+    picture: {
+      beats: 5,
+      still: 2,
+      alt: 'A finger holds the microphone in a chat and a red dot counts the time. The finger slides up to a lock, the recording goes on without it, and then the voice message is in the chat.',
+      draw: (beat) => {
+        const on = beat >= 1 && beat <= 3;
+        const locked = beat === 3;
+        const sent = beat === 4;
+        const bars = [5, 9, 14, 8, 12, 16, 7, 11, 15, 9, 6, 12, 8];
+        return (
+          <Phone os="ios" view="bottom" bare>
+            <Move y={sent ? -31 : 0}>
+              <Block x={8} y={178} w={66} h={24} r={9} fill={C.fill} />
+              <Words x={15} y={193} size={8}>
+                How is hive 4?
+              </Words>
+            </Move>
+            <Move show={sent} y={sent ? 0 : 26}>
+              <Block x={26} y={178} w={86} h={26} r={10} fill={C.blue} />
+              <Icon of={Play} x={33} y={185} size={12} color={C.on} />
+              {bars.map((h, i) => (
+                <rect key={i} x={50 + i * 4.3} y={191 - h / 2} width={2.2} height={h} rx={1.1} fill={C.on} />
+              ))}
+            </Move>
+            <Block x={8} y={216} w={84} h={24} r={12} fill={C.fill} line={C.line} />
+            <Move show={!on}>
+              <Words x={18} y={231} size={8} color={C.soft}>
+                Message
+              </Words>
+            </Move>
+            <Move show={on}>
+              <circle cx={18} cy={228} r={3.6} fill={C.rose} />
+              <Words x={25} y={231} size={8} bold>
+                {['0:00', '0:02', '0:05', '0:19', '0:19'][beat]}
+              </Words>
+            </Move>
+            <Move show={on && !locked}>
+              <Words x={50} y={231} size={7.5} color={C.soft}>
+                ‹ cancel
+              </Words>
+            </Move>
+            <Move show={locked}>
+              {bars.slice(0, 7).map((h, i) => (
+                <rect key={i} x={47 + i * 4.3} y={228 - h / 2} width={2.2} height={h} rx={1.1} fill={C.rose} />
+              ))}
+              <Icon of={Trash2} x={78} y={223} size={10} color={C.soft} />
+            </Move>
+            <Move show={on} y={on ? 0 : 12}>
+              <Block x={94} y={168} w={20} h={26} r={10} fill={locked || beat === 2 ? C.green : C.fill} line={C.line} />
+              <Icon of={Lock} x={98.5} y={175} size={11} color={locked || beat === 2 ? C.on : C.soft} />
+            </Move>
+            <Move scale={on && !locked ? 1.35 : 1} origin={[104, 228]}>
+              <circle cx={104} cy={228} r={11} fill={on && !locked ? C.rose : C.blue} style={{ transition: 'fill .3s ease' }} />
+              <Move show={!locked}>
+                <Icon of={Mic} x={98} y={222} size={12} color={C.on} />
+              </Move>
+              <Move show={locked}>
+                <Icon of={Send} x={98} y={222} size={12} color={C.on} />
+              </Move>
+            </Move>
+            <Move y={beat === 2 ? -29 : 0} ms={600}>
+              <Tap x={106} y={231} on={beat === 1 || beat === 2} hold />
             </Move>
           </Phone>
         );

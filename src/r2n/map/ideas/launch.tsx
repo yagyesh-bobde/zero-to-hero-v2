@@ -1,6 +1,6 @@
-import { Bike, Book, Cake, Camera, Check, ChevronLeft, Fish, Heart, Leaf, Map as MapIcon, Music, QrCode, Rocket, Search, Snowflake, Soup, Sprout, Sun, Ticket, TrainFront } from 'lucide-react';
+import { Bike, Book, Cake, Camera, Check, ChevronLeft, Fish, Heart, KeyRound, Leaf, Map as MapIcon, Music, Package, QrCode, Rocket, Search, Snowflake, Soup, Sprout, Sun, Ticket, TrainFront } from 'lucide-react';
 import type { ComponentProps } from 'react';
-import { AppBar, AppIcon, Block, Button, C, HomeIcons, Icon, Lines, Move, Phone, Photo, Tap, Words } from '../pic';
+import { AppBar, AppIcon, Block, Button, C, Face, HomeIcons, Icon, Lines, Move, Phone, Photo, Tap, Words } from '../pic';
 import type { Idea } from '../types';
 
 type Glyph = ComponentProps<typeof Icon>['of'];
@@ -330,8 +330,9 @@ export const ideas: Idea[] = [
     android: { since: 'Android 8', effort: 'library', note: 'Often only a dot, and only while a notification is waiting.' },
     ios: { since: 'Any version', effort: 'library', note: 'You choose the number.' },
     how: 'A notification library, for example `react-native-notify-kit`. On iOS you set the number yourself. On Android the phone makes the mark from your notifications.',
-    trap: 'On iOS people must allow it first. Never use it as an advert: a red number that means nothing makes people switch it off. Clear it when they have read things. On iOS, 0 also removes your old notifications from the list.',
+    trap: 'On iOS people must allow it first. Never use it as an advert: a red number that means nothing makes people switch it off. Clear it when they have read things. On iOS, going back to 0 can also clear your old notifications.',
     makers: 'The home screen app decides if people see a number, only a dot, or nothing.',
+    unsure: 'Apple’s page doesn’t say that 0 clears old notifications. The docs of `react-native-notify-kit` say it can happen. Test it on a real iPhone.',
     docs: [
       { title: 'Android docs: notification badges', url: 'https://developer.android.com/develop/ui/views/notifications/badges' },
       { title: 'Apple design guide: notifications and badges', url: 'https://developer.apple.com/design/human-interface-guidelines/notifications' },
@@ -625,6 +626,98 @@ export const ideas: Idea[] = [
           </Move>
         </>
       ),
+    },
+  },
+  {
+    id: 'new-phone-signed-in',
+    name: 'Still signed in on a new phone',
+    what: 'You get a new phone and your apps move over. This one opens and already knows you. No password and no code.',
+    use: 'A parcel app: the first tap on the new phone shows the box that comes today, not a sign-in page.',
+    android: { since: 'Android 9', effort: 'library', note: 'Called **Restore Credentials**. Google Play asks for it from April 2027.' },
+    ios: { since: 'Any version', effort: 'library', note: 'Through iCloud Keychain, when the person has it on.' },
+    how: 'Android: `createRestoreCredential` from `react-native-passkey` after sign-in, and `getRestoreCredential` on the first start. Your server checks the key, like with a passkey. iOS: save the sign-in with `cloudSync: true` in `react-native-keychain`.',
+    trap: 'When someone signs out, delete the key too, or the app signs them in again. On iOS that deletes it on all their devices. On Google Play, apps with a sign-in must do this from April 2027. Games are left out for now.',
+    unsure: 'Google says that more details and exceptions will follow. Some bank and health apps may not have to do it.',
+    docs: [
+      { title: 'Android docs: Restore Credentials', url: 'https://developer.android.com/identity/sign-in/restore-credentials' },
+      { title: 'Google Play: the rule from April 2027', url: 'https://support.google.com/googleplay/android-developer/answer/17492799' },
+      { title: 'react-native-passkey', url: 'https://github.com/f-23/react-native-passkey' },
+      { title: 'Apple docs: keychain items that sync', url: 'https://developer.apple.com/documentation/security/ksecattrsynchronizable' },
+      { title: 'react-native-keychain', url: 'https://github.com/oblador/react-native-keychain' },
+    ],
+    refs: [
+      { title: 'Android blog: how Uber saves 4 million sign-ins a year', url: 'https://android-developers.googleblog.com/2025/11/how-uber-is-reducing-manual-logins-by-4.html' },
+      { title: 'Android Authority: the worst part of a new phone, fixed', url: 'https://www.androidauthority.com/google-restore-credentials-success-story-3620253/' },
+    ],
+    seenIn: ['Uber'],
+    words: 'Restore Credentials restore key zero-tap sign-in Credential Manager Block Store backup device transfer new device iCloud Keychain kSecAttrSynchronizable stay logged in',
+    hidden: true,
+    apps: ['rides'],
+    variants: [
+      { name: 'From the backup in the cloud', about: 'The key comes down with the backup. It needs Android’s backup turned on, and a PIN, pattern or password on the phone.', only: 'android' },
+      { name: 'From phone to phone', about: 'The key moves over a cable or Wi-Fi while the new phone is set up. This works without the cloud.', only: 'android' },
+    ],
+    picture: {
+      beats: 4,
+      still: 3,
+      alt: 'An old phone shows a parcel app that says Hi Mia. A key glides over to a new phone. A finger taps the app there, and it also says Hi Mia.',
+      draw: (beat) => {
+        const inside = (
+          <g>
+            <Block x={0} y={0} w={120} h={250} r={0} fill={C.paper} />
+            <Face x={60} y={62} r={22} fill={C.violet} />
+            <Words x={60} y={112} size={18} bold middle>
+              Hi, Mia
+            </Words>
+            <Block x={12} y={134} w={96} h={48} r={10} fill={C.fill} />
+            <Icon of={Package} x={20} y={146} size={24} color={C.amber} />
+            <Words x={52} y={156} size={12} bold>
+              Today
+            </Words>
+            <Lines x={52} y={164} w={[44]} h={5} />
+          </g>
+        );
+        const open = beat === 3;
+        return (
+          <>
+            <Phone os="android" view="whole" cx={64} bare>
+              {inside}
+            </Phone>
+            <Phone os="android" view="whole" cx={216} wall="dark" bare>
+              <Words x={60} y={56} size={20} bold middle color={C.onNight}>
+                Hello
+              </Words>
+              <Move show={beat >= 1} scale={beat >= 1 ? 1 : 0.5} origin={[60, 116]}>
+                <AppIcon x={34} y={90} size={52} fill={C.amber} of={Package} />
+              </Move>
+              <Move show={open} scale={open ? 1 : 0.35} origin={[60, 116]}>
+                {inside}
+              </Move>
+              <Tap x={72} y={128} on={beat === 2} />
+            </Phone>
+            <Words x={109} y={27} size={11} bold>
+              Old
+            </Words>
+            <Words x={171} y={27} size={11} bold end>
+              New
+            </Words>
+            <Move x={[0, 38, 38, 19][beat]} ms={800}>
+              <circle cx={121} cy={88} r={13} fill={C.green} />
+              <Move show={!open}>
+                <Icon of={KeyRound} x={113} y={80} size={16} color={C.on} />
+              </Move>
+              <Move show={open}>
+                <Icon of={Check} x={113} y={80} size={16} color={C.on} weight={3} />
+              </Move>
+            </Move>
+            <Move show={open}>
+              <Words x={140} y={117} size={9.5} middle color={C.soft}>
+                no password
+              </Words>
+            </Move>
+          </>
+        );
+      },
     },
   },
 ];

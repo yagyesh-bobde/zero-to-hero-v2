@@ -1,5 +1,5 @@
 import {
-  Bike, BookOpen, Bus, Cake, Check, Clock, CloudRain, CloudSun, Dog, FileText, Fish, Flashlight, Folder, Footprints, Gavel, Globe, Mail, Mic, Milk, Moon, Music, Paperclip,
+  Bike, BookOpen, Bus, Cake, Check, Clock, CloudRain, CloudSun, Dog, FileText, Fish, Flashlight, Folder, Footprints, Gamepad2, Gavel, Globe, Mail, Mic, Milk, Moon, Music, Paperclip,
   Pause, Phone as Call, PhoneOff, Pizza, Podcast, QrCode, Sailboat, ScanLine, Search, Server, Share, Ship, ShoppingBasket, Sparkles, Sprout, Sun, Tent, TrainFront,
   Volume2, Waves, Wheat, Wifi, Zap,
 } from 'lucide-react';
@@ -196,6 +196,11 @@ export const ideas: Idea[] = [
       { title: 'Android docs: Live Updates', url: 'https://developer.android.com/develop/ui/views/notifications/live-update' },
       { title: 'Voltra', url: 'https://github.com/callstackincubator/voltra' },
     ],
+    refs: [
+      { title: 'Apple: Behind the Design, Flighty', url: 'https://developer.apple.com/news/?id=970ncww4' },
+      { title: 'MacRumors: Uber rides on the lock screen', url: 'https://www.macrumors.com/2023/02/22/uber-live-activities-support-worldwide/' },
+    ],
+    seenIn: ['Uber', 'Flighty'],
     lesson: 'possible/live-activities',
     words: 'ActivityKit Dynamic Island ProgressStyle promoted ongoing notification status chip StandBy',
     apps: ['food', 'rides', 'travel'],
@@ -1498,6 +1503,67 @@ export const ideas: Idea[] = [
           </Move>
         </>
       ),
+    },
+  },
+  {
+    id: 'block-other-apps',
+    name: 'Put a wall in front of other apps',
+    what: 'People pick the apps that eat their time. When they open one, your page stands in front of it.',
+    use: 'A bedtime app for families: after nine, every game shows a sleeping moon until the morning.',
+    android: { since: 'Any version', effort: 'native', note: 'Needs a strong permission that people switch on by hand in Settings.' },
+    ios: { since: 'iOS 16', effort: 'library', note: 'Called the **Screen Time API**. Apple must say yes to your app first.' },
+    how: 'iOS: `react-native-device-activity` (your app also needs the `expo` package). Android: your agent writes an **accessibility service** in Kotlin. It sees which app opens, and your page goes on top.',
+    trap: 'Ask Apple early, for the app and for each helper program in it. Google Play wants a form, and a clear question to the person. On iOS you never learn which apps people picked, and they can switch you off in Settings.',
+    unsure: 'The last release of `react-native-device-activity` is from February 2026. We could not confirm that it works with React Native 0.89.',
+    docs: [
+      { title: 'Apple docs: Family Controls', url: 'https://developer.apple.com/documentation/familycontrols' },
+      { title: 'Apple docs: ask for the permission', url: 'https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement' },
+      { title: 'react-native-device-activity', url: 'https://github.com/kingstinct/react-native-device-activity' },
+      { title: 'Android reference: AccessibilityService', url: 'https://developer.android.com/reference/android/accessibilityservice/AccessibilityService' },
+      { title: 'Google Play: rules for accessibility services', url: 'https://support.google.com/googleplay/android-developer/answer/10964491' },
+    ],
+    refs: [
+      { title: 'App Store: Opal, an Editors’ Choice', url: 'https://apps.apple.com/us/app/opal-screen-time-control/id1497465230' },
+      { title: 'Google Play: ScreenZen, a pause before the app', url: 'https://play.google.com/store/apps/details?id=com.screenzen' },
+      { title: 'Lagerland: what an iPhone app can really block', url: 'https://lagerland-apps.github.io/journal/what-an-iphone-app-can-actually-block/' },
+    ],
+    seenIn: ['Opal', 'one sec', 'ScreenZen', 'Jomo'],
+    words: 'app blocker screen time FamilyControls ManagedSettings DeviceActivity shield focus digital wellbeing parental control AccessibilityService limit',
+    hidden: true,
+    apps: ['tools', 'work'],
+    variants: [
+      { name: 'Closed at fixed hours', about: 'A plan for the day: closed during work, or from nine in the evening. People set it once.' },
+      { name: 'Closed after a time limit', about: 'The app opens as normal until the minutes for today are used up. Then the wall comes.' },
+      { name: 'A pause first', about: 'No hard wall: one slow breath or a short wait, then people may go on. It slows them down without locking them out.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A finger taps a game on the home screen at night. A calm page with a moon comes up in front of it and says that games open again at seven. Then the home screen is back.',
+      draw: (beat) => {
+        const wall = beat === 2;
+        return (
+          <Phone os="ios" wall="dark">
+            <HomeIcons y={24} rows={3} skip={[5]} />
+            <Move scale={beat === 1 ? 0.88 : 1} origin={[46.5, 60.5]} ms={200}>
+              <AppIcon x={37} y={51} size={19} fill={C.rose} of={Gamepad2} />
+            </Move>
+            <Move show={wall} scale={wall ? 1 : 0.3} origin={[46, 60]}>
+              <Block x={0} y={0} w={120} h={250} r={0} fill={C.violet} />
+              <circle cx={60} cy={41} r={17} fill={C.on} opacity={0.2} />
+              <Icon of={Moon} x={49} y={30} size={22} color={C.on} />
+              <Words x={60} y={73} size={11} bold middle color={C.on}>
+                Time to sleep
+              </Words>
+              <Words x={60} y={84} size={7.5} middle color={C.on}>
+                Games open at 7:00
+              </Words>
+              <Button x={35} y={89} w={50} h={13} label="OK" fill={C.on} color={C.violet} size={8} />
+            </Move>
+            <Tap x={49} y={64} on={beat === 1} />
+          </Phone>
+        );
+      },
     },
   },
 ];

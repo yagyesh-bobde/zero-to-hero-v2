@@ -1,4 +1,4 @@
-import { Camera, ChevronLeft, EyeOff, Heart, Leaf, Lock, Mail, Moon, Pause, Pencil, Play, Share, SkipBack, SkipForward, Trash2 } from 'lucide-react';
+import { Camera, ChevronLeft, EyeOff, Heart, Leaf, Lock, Mail, Moon, Pause, Pencil, Play, Share, SkipBack, SkipForward, Trash2, Zap } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Face, Frame, HomeIcons, Icon, Lines, Move, Phone, Photo, SCREEN, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
@@ -64,13 +64,18 @@ export const ideas: Idea[] = [
     android: { since: 'Any version', effort: 'library' },
     ios: { since: 'Any version', effort: 'library', note: 'iPhones only. An iPad has no motor for it.' },
     how: '`react-native-haptic-feedback`, or `expo-haptics` if you use Expo. You call it with a name, like “light” or “success”.',
-    trap: 'Too many taps get annoying fast. People can turn them off, and an iPhone skips them in Low Power Mode. So never let a tap be the only sign that something worked.',
+    trap: 'Too many taps get annoying fast. People can turn them off, and an iPhone skips them in Low Power Mode, while the camera is on and while you dictate. So never let a tap be the only sign that something worked.',
     makers: 'Android phones have different motors. The same tap can feel sharp on one phone and soft on another.',
     docs: [
       { title: 'Android docs: add haptic feedback', url: 'https://developer.android.com/develop/ui/views/haptics/haptic-feedback' },
       { title: 'Apple docs: playing haptics', url: 'https://developer.apple.com/design/human-interface-guidelines/playing-haptics' },
       { title: 'Expo docs: Haptics', url: 'https://docs.expo.dev/versions/latest/sdk/haptics/' },
     ],
+    refs: [
+      { title: 'Apple: the big checkbox of (Not Boring) Habits', url: 'https://developer.apple.com/news/?id=9ab1g4r3' },
+      { title: 'Apple Design Awards 2022: playful haptics', url: 'https://www.apple.com/newsroom/2022/06/apple-announces-winners-of-the-2022-apple-design-awards/' },
+    ],
+    seenIn: ['(Not Boring) Habits'],
     words: 'haptic feedback vibration Taptic Engine UIImpactFeedbackGenerator HapticFeedbackConstants performHapticFeedback',
     apps: ['money', 'games', 'chat'],
     variants: [
@@ -1270,6 +1275,68 @@ export const ideas: Idea[] = [
                 <Icon of={Moon} x={33} y={34} size={54} color={C.on} />
                 <Icon of={Lock} x={46} y={108} size={28} color={C.on} />
               </Move>
+            </Move>
+          </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'chart-scrub',
+    name: 'Slide a finger over a chart',
+    what: 'Hold the chart and slide. A line follows your finger, and the big number on top shows the value at that moment.',
+    use: 'A power-meter app: slide over yesterday and see what the oven cost at six in the evening.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`react-native-wagmi-charts` has the line and the label, and shows how to add small taps you can feel. `victory-native` and `react-native-graph` can do it too. Change the number with Reanimated, not with React state, or it comes late.',
+    trap: 'The chart sits in a page that scrolls. Start after a short hold or a sideways move, or people get stuck on it. The finger hides the spot, so show the value on top. Give screen readers the numbers as text.',
+    unsure: '`react-native-graph` still asks for Skia under its old name, `@shopify/react-native-skia`. We could not confirm that it works with React Native 0.89.',
+    docs: [
+      { title: 'react-native-wagmi-charts', url: 'https://github.com/coinjar/react-native-wagmi-charts' },
+      { title: 'react-native-graph', url: 'https://github.com/margelo/react-native-graph' },
+      { title: 'victory-native', url: 'https://github.com/FormidableLabs/victory-native-xl' },
+      { title: 'Apple design guide: charts', url: 'https://developer.apple.com/design/human-interface-guidelines/charts' },
+    ],
+    refs: [
+      { title: 'Coinbase design system: the scrubber', url: 'https://cds.coinbase.com/components/charts/Scrubber/' },
+      { title: 'Robinhood help: zoom, pan and scrub a chart', url: 'https://robinhood.com/us/en/support/articles/using-advanced-charts/' },
+      { title: 'Apple: hold the chart in Stocks, with one finger or two', url: 'https://support.apple.com/guide/iphone/iph1ac0b1bc/ios' },
+    ],
+    seenIn: ['Robinhood', 'Coinbase', 'Apple Stocks'],
+    words: 'chart scrubbing scrubber line chart graph crosshair cursor tooltip candlestick price stock crypto sparkline Swift Charts',
+    apps: ['money', 'tools'],
+    variants: [
+      { name: 'One finger, one moment', about: 'A line and a dot follow the finger, and the number changes with it. Let go and the number of now comes back.' },
+      { name: 'Two fingers, the difference', about: 'Hold with two fingers to see how much changed between them. Apple’s Stocks app does it. Few people find it alone.' },
+      { name: 'Candles with a cross', about: 'For traders: each bar shows the highest and lowest price of its time, and a cross marks the exact spot.' },
+    ],
+    picture: {
+      beats: 5,
+      still: 3,
+      alt: 'A chart of the power used yesterday. A finger slides along it, a line and a dot follow, and the big number on top changes to the cost at that hour.',
+      draw: (beat) => {
+        const line = [[6, 92], [20, 89], [34, 72], [48, 84], [62, 86], [76, 80], [88, 58], [100, 76], [114, 88]];
+        const path = `M${line.map((point) => point.join(' ')).join(' L')}`;
+        const [x, y] = line[[2, 2, 4, 6, 6][beat]];
+        const on = beat >= 1 && beat <= 3;
+        const [cost, when] = [['€3.10', 'Yesterday'], ['€0.28', '7:00, kettle'], ['€0.06', '13:00, nobody home'], ['€0.54', '18:00, oven'], ['€3.10', 'Yesterday']][beat];
+        return (
+          <Phone os="ios">
+            <Words x={10} y={32} size={17} bold>
+              {cost}
+            </Words>
+            <Words x={10} y={43} size={7.5} color={on ? C.blue : C.soft} bold={on}>
+              {when}
+            </Words>
+            <Icon of={Zap} x={94} y={20} size={15} color={C.amber} />
+            <path d={`${path} L114 130 L6 130 Z`} fill={C.blue} opacity={0.14} />
+            <path d={path} fill="none" stroke={C.blue} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+            <Move x={x} show={on} ms={500}>
+              <rect x={-0.6} y={50} width={1.2} height={60} fill={C.ink} opacity={0.5} />
+              <Move y={y} ms={500}>
+                <circle cx={0} cy={0} r={5} fill={C.blue} stroke={C.paper} strokeWidth={2} />
+              </Move>
+              <Tap x={0} y={97} on={on} hold />
             </Move>
           </Phone>
         );

@@ -1,4 +1,4 @@
-import { Amphora, Droplet, Heart, Leaf, Lock, MessageCircle, Mic, Play, Search, Send, Soup, Trash2, User, Waves, Wine, X } from 'lucide-react';
+import { Amphora, Bird, Droplet, Heart, Leaf, Lock, MessageCircle, Mic, Pause, Play, Search, Send, Soup, Trash2, User, Waves, Wine, X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Icon, Lines, Move, Phone, Photo, SCREEN, Tag, Tap, Words } from '../../pic';
 import type { Idea } from '../../types';
@@ -53,6 +53,11 @@ export const ideas: Idea[] = [
       { title: 'Apple docs: tab bars', url: 'https://developer.apple.com/design/human-interface-guidelines/tab-bars' },
       { title: 'Android docs: navigation bar', url: 'https://developer.android.com/develop/ui/compose/components/navigation-bar' },
     ],
+    refs: [
+      { title: 'Apple talk: the new design, with tabs made of glass', url: 'https://developer.apple.com/videos/play/wwdc2025/356/' },
+      { title: 'Liquid Glass Design: the tab bars of Spotify and Apple Music', url: 'https://liquidglassdesign.com/blog/spotify-liquid-glass' },
+    ],
+    seenIn: ['Apple Music', 'Spotify'],
     words: 'bottom tabs tab bar bottom navigation UITabBarController BottomNavigationView NavigationBar native tabs NativeTabs tabBarBadge badge minimize search tab',
     apps: ['social', 'shopping', 'food', 'media'],
     variants: [
@@ -388,6 +393,11 @@ export const ideas: Idea[] = [
       { title: 'Gesture Handler: pan gesture', url: 'https://docs.swmansion.com/react-native-gesture-handler/docs/gestures/use-pan-gesture' },
       { title: 'Reanimated docs', url: 'https://docs.swmansion.com/react-native-reanimated/' },
     ],
+    refs: [
+      { title: 'Built In: how a deck of cards gave Tinder the swipe', url: 'https://builtin.com/articles/tinder-swipe-design' },
+      { title: 'WTOP: what the makers of Tinder had in mind', url: 'https://wtop.com/national/2024/02/before-swipe-right-swipe-left-see-what-tinders-inventors-had-in-mind/' },
+    ],
+    seenIn: ['Tinder'],
     words: 'swipe cards card stack deck swiper flash cards dating like dislike pan gesture fling throw',
     apps: ['social', 'learning', 'shopping'],
     variants: [
@@ -835,6 +845,90 @@ export const ideas: Idea[] = [
             <Move y={beat === 2 ? -29 : 0} ms={600}>
               <Tap x={106} y={231} on={beat === 1 || beat === 2} hold />
             </Move>
+          </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'mini-player',
+    name: 'A small player above the tabs',
+    what: 'A thin bar above the tabs shows what is playing. It stays there on every page, and a tap opens the big player.',
+    use: 'A bird song app: the nightingale sings on while you look for the next bird on another page.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library', note: 'The ready-made glass bar needs iOS 26.' },
+    how: 'From iOS 26: `NativeTabs.BottomAccessory` in Expo Router, or `bottomAccessory` in React Navigation’s native tabs. Everywhere else: your own bar on top of a tab bar drawn in JS. Keep the player outside of your pages, so the sound goes on when the page changes.',
+    trap: 'On iOS 26 your bar is drawn twice, once wide and once small, so keep what it knows outside of it. Leave free room at the end of each list, or the bar covers the last row.',
+    docs: [
+      { title: 'Expo docs: native tabs, with the bar above them', url: 'https://docs.expo.dev/router/advanced/native-tabs/' },
+      { title: 'React Navigation: native bottom tabs', url: 'https://reactnavigation.org/docs/native-bottom-tab-navigator' },
+      { title: 'Apple docs: bottomAccessory', url: 'https://developer.apple.com/documentation/uikit/uitabbarcontroller/bottomaccessory' },
+    ],
+    refs: [
+      { title: 'Apple talk: the new design, with a player above the tabs', url: 'https://developer.apple.com/videos/play/wwdc2025/356/' },
+      { title: 'Liquid Glass Design: the small players of Spotify and Apple Music', url: 'https://liquidglassdesign.com/blog/spotify-liquid-glass' },
+    ],
+    seenIn: ['Apple Music', 'Spotify'],
+    words: 'mini player now playing bar bottom accessory tabViewBottomAccessory UITabAccessory NativeTabs music podcast docked player',
+    apps: ['media', 'news'],
+    variants: [
+      { name: 'Always above the tabs', about: 'The bar never moves. You draw it yourself, so it looks the same on Android and iOS.' },
+      { name: 'Slides in beside the tabs', about: 'Scroll down and the tabs shrink. The player moves into the same row, so the page gets more room.', only: 'ios' },
+      { name: 'Swipe for the next song', about: 'A swipe left or right on the bar changes the song. Keep a button too, because nobody sees the swipe.' },
+    ],
+    picture: {
+      beats: 5,
+      still: 2,
+      alt: 'A finger taps a bird song and a small player rises above the tabs. Another tab opens and the player stays. A tap on it opens the big player.',
+      draw: (beat) => {
+        const search = beat >= 2;
+        const big = beat === 4;
+        const on = beat >= 1;
+        return (
+          <Phone os="ios" view="bottom" bare>
+            <Move show={!search}>
+              {['Nightingale', 'Robin', 'Blackbird'].map((name, i) => (
+                <g key={name}>
+                  <circle cx={20} cy={158 + i * 20} r={7.5} fill={[C.amber, C.rose, C.violet][i]} />
+                  <Icon of={Bird} x={15.5} y={153.5 + i * 20} size={9} color={C.on} />
+                  <Words x={34} y={161 + i * 20} size={8} bold={i === 0 && on}>
+                    {name}
+                  </Words>
+                </g>
+              ))}
+            </Move>
+            <Move show={search}>
+              <Block x={8} y={150} w={104} h={14} r={7} fill={C.fill} line={C.line} />
+              <Icon of={Search} x={13} y={153} size={8} color={C.soft} />
+              {[C.green, C.sky, C.violet].map((fill, i) => (
+                <Block key={i} x={8 + i * 35.5} y={169} w={33} h={34} r={6} fill={fill} opacity={0.55} />
+              ))}
+            </Move>
+            <Block x={0} y={218} w={120} h={32} r={0} fill={C.paper} />
+            <Icon of={Bird} x={30} y={224} size={14} color={search ? C.soft : C.blue} />
+            <Icon of={Search} x={76} y={224} size={14} color={search ? C.blue : C.soft} />
+            <Move show={on} y={on ? 0 : 30} ms={550}>
+              <Block x={6} y={193} w={108} h={24} r={12} fill={C.night} />
+              <circle cx={19} cy={205} r={8} fill={C.amber} />
+              <Icon of={Bird} x={14.5} y={200.5} size={9} color={C.on} />
+              <Words x={32} y={208} size={8} bold color={C.onNight}>
+                Nightingale
+              </Words>
+              <Icon of={Pause} x={96} y={199.5} size={11} color={C.onNight} />
+            </Move>
+            <Move y={big ? 0 : 110} show={big} ms={600}>
+              <Block x={0} y={140} w={120} h={112} r={0} fill={C.night} />
+              <circle cx={60} cy={175} r={22} fill={C.amber} />
+              <Icon of={Bird} x={46} y={161} size={28} color={C.on} />
+              <Words x={60} y={209} size={9} bold middle color={C.onNight}>
+                Nightingale
+              </Words>
+              <Bar x={14} y={216} w={92} value={0.4} fill={C.amber} track={C.soft} />
+              <Icon of={Pause} x={52} y={226} size={16} color={C.onNight} />
+            </Move>
+            <Tap x={62} y={158} on={beat === 0} />
+            <Tap x={83} y={231} on={beat === 2} />
+            <Tap x={87} y={205} on={beat === 3} />
           </Phone>
         );
       },

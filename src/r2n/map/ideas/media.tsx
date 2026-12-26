@@ -1073,4 +1073,73 @@ export const ideas: Idea[] = [
       ),
     },
   },
+  {
+    id: 'watch-together',
+    name: 'Watch or listen together on a call',
+    what: 'Friends on a FaceTime call play the same film or song at the same second. When one of them pauses, it stops for all.',
+    use: 'A piano school: the teacher and the child hear the same piece in two houses, and stop it at the same note.',
+    android: false,
+    gap: 'Android has nothing like it built in. The old guide for Google’s Meet kit now leads to another product. The closest: your own server tells each phone when to play.',
+    ios: { since: 'Any version', effort: 'native', note: 'Called **SharePlay**. Starting the call from your app needs iOS 15.4.' },
+    how: 'In Swift: describe what you do together with `GroupActivity`, then connect the session to your `AVPlayer` through its `playbackCoordinator`. The film itself is not sent. Each phone plays its own copy, and iOS keeps the time and the pauses the same.',
+    trap: 'Everyone needs your app on their own phone. For a paid film, everyone must have paid too. Show clearly that others are watching along, or someone skips ahead and moves the film for all.',
+    unsure: 'There is one new library, `expo-group-activities`. Its first real version came out on December 22, 2026. We did not test it, and it is too young to count on.',
+    docs: [
+      { title: 'Apple docs: Group Activities', url: 'https://developer.apple.com/documentation/groupactivities' },
+      { title: 'Apple docs: keep players at the same time', url: 'https://developer.apple.com/documentation/avfoundation/avplaybackcoordinator' },
+      { title: 'Apple docs: start it from your app', url: 'https://developer.apple.com/documentation/groupactivities/groupactivitysharingcontroller-ybcy' },
+      { title: 'Apple design guide: SharePlay', url: 'https://developer.apple.com/design/human-interface-guidelines/shareplay' },
+    ],
+    refs: [
+      { title: 'Apple news: the first apps with SharePlay', url: 'https://www.apple.com/newsroom/2021/11/shareplay-powers-new-ways-to-stay-connected-and-share-experiences-in-facetime/' },
+      { title: 'Beebom: a list of apps with SharePlay', url: 'https://beebom.com/what-iphone-apps-support-facetime-shareplay-list/' },
+    ],
+    seenIn: ['Apple Music', 'Disney+', 'Spotify'],
+    words: 'SharePlay GroupActivities GroupSession GroupSessionMessenger AVPlaybackCoordinator FaceTime watch party co-watching listen along sync',
+    hidden: true,
+    apps: ['media', 'fitness', 'games'],
+    variants: [
+      { name: 'Watch together', about: 'A film or a sports game. The time and the pauses stay the same for everyone.' },
+      { name: 'Listen together', about: 'Music or a podcast on every phone at once, while people talk on the call.' },
+      { name: 'Do something together', about: 'A game or a drawing board. Your app sends small messages between the phones with `GroupSessionMessenger`.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'Two friends are on a call, each on their own phone. One taps play and the film starts on both phones at the same time. The other taps pause and both films stop.',
+      draw: (beat) => {
+        const playing = beat === 1 || beat === 2;
+        const at = [0, 0.15, 0.6, 0.6][beat];
+        const time = ['0:00', '0:04', '0:16', '0:16'][beat];
+        return (
+          <>
+            {[
+              { cx: 84, friend: C.rose, name: 'Ana' },
+              { cx: 196, friend: C.amber, name: 'Ben' },
+            ].map(({ cx, friend, name }) => (
+              <Phone key={name} os="ios" view="whole" cx={cx} bare>
+                <Block x={8} y={12} w={104} h={50} r={14} fill={C.night} />
+                <Face x={34} y={37} r={16} fill={friend} />
+                <Words x={58} y={42} size={15} bold color={C.onNight}>
+                  {name}
+                </Words>
+                <Photo x={8} y={74} w={104} h={96} r={10} sky={C.violet} land={C.blue} />
+                <Move x={62 * at} ms={700}>
+                  <Icon of={Dog} x={18} y={130} size={32} color={C.on} />
+                </Move>
+                <Bar x={8} y={184} w={104} h={7} value={at} fill={C.rose} />
+                <Words x={8} y={212} size={14} bold>
+                  {time}
+                </Words>
+                <circle cx={94} cy={216} r={16} fill={playing ? C.green : C.fill} style={{ transition: 'fill .3s' }} />
+                <Icon of={playing ? Pause : Play} x={85} y={207} size={18} color={playing ? C.on : C.ink} />
+              </Phone>
+            ))}
+            <Tap x={106} y={148} on={beat === 0} />
+            <Tap x={218} y={148} on={beat === 2} />
+          </>
+        );
+      },
+    },
+  },
 ];

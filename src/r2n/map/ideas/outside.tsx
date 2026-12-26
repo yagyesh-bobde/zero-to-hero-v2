@@ -1195,7 +1195,7 @@ export const ideas: Idea[] = [
     gap: 'Android had Google Play Instant. Google switched it off in December 2025. The closest is a good web page.',
     ios: { since: 'Any version', effort: 'library', note: 'Called an **App Clip**. The library is for Expo projects.' },
     how: '`react-native-app-clip` adds the extra program and runs your JS in it. The scan itself is set up in App Store Connect.',
-    trap: 'It must be small. Opened from a printed code, the limit is 10 to 25 MB, depending on the iOS version. So you leave big packages out. No in-app purchases, no health data, no work in the background.',
+    trap: 'It must be small. Opened from a printed code, the limit is 10 to 25 MB, depending on the iOS version. If it opens only from links, never from printed codes, it may have 100 MB from iOS 17. No in-app purchases, no health data, no work in the background.',
     docs: [
       { title: 'Apple docs: App Clips', url: 'https://developer.apple.com/documentation/appclip' },
       { title: 'Apple docs: sizes and limits', url: 'https://developer.apple.com/documentation/appclip/choosing-the-right-functionality-for-your-app-clip' },

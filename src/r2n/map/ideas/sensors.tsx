@@ -1,4 +1,4 @@
-import { ArrowUp, Book, BookOpen, Check, CookingPot, Fingerprint, Fish, Leaf, Lock, MapPin, Moon, Music, ScanFace, Sprout, Watch as WatchIcon, Wifi } from 'lucide-react';
+import { ArrowUp, Book, BookOpen, Check, Clock, CookingPot, Fingerprint, Fish, Leaf, Lock, MapPin, Moon, Music, Satellite, ScanFace, Sprout, Watch as WatchIcon, Wifi } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Face, Icon, Lines, LockClock, Move, Note, Phone, Photo, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
@@ -1402,6 +1402,70 @@ export const ideas: Idea[] = [
               <g transform="rotate(-90 239 46)">
                 <Waves x={236} y={46} />
               </g>
+            </Move>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'satellite-data',
+    name: 'Works by satellite when there is no signal',
+    what: 'Far from every phone mast, some phones can send a little data by satellite. Your app can use it for small, important things.',
+    use: 'A hut in the mountains: you still send “We are fine” and get the storm warning. The photos wait until you are back.',
+    android: { since: 'Android 16', effort: 'native', note: 'Only with a phone and a mobile plan that can do it.' },
+    ios: { since: 'iOS 26', effort: 'native', note: 'Only with a phone and a mobile plan that can do it.' },
+    how: 'Android: put `PROPERTY_SATELLITE_DATA_OPTIMIZED` in the manifest, or your app gets no data there. iOS: add the two `carrier-constrained` entitlements. A little Kotlin or Swift then tells your JS that the network is a satellite, so it sends only text.',
+    trap: 'It is slow and it breaks off often. Send short texts, many at once, and wait longer after each failed try. No videos and no big photos. On Android, a Firebase push only gets through if your server adds `bandwidth_constrained_ok`.',
+    unsure: 'It depends on the phone, the country and the mobile company. We found no full list. The app names come from T-Mobile in the USA.',
+    docs: [
+      { title: 'Android docs: satellite networks', url: 'https://developer.android.com/develop/connectivity/satellite/constrained-networks' },
+      { title: 'Apple docs: get your app ready for satellite', url: 'https://developer.apple.com/documentation/bundleresources/configuring-your-app-for-ultra-constrained-networks' },
+      { title: 'Apple docs: is this network a satellite?', url: 'https://developer.apple.com/documentation/network/nwpath/isultraconstrained' },
+    ],
+    refs: [
+      { title: 'MacRumors: the apps that work by satellite at T-Mobile', url: 'https://www.macrumors.com/2025/10/01/t-mobile-satellite-app-support/' },
+      { title: 'KDDI in Japan: tips from building a satellite app', url: 'https://tech-note.kddi.com/n/n735d44b20262?hl=en' },
+    ],
+    seenIn: ['WhatsApp', 'Google Maps', 'AllTrails', 'AccuWeather', 'X'],
+    words: 'satellite direct to cell T-Satellite Starlink ultra constrained network isUltraConstrained NET_CAPABILITY_NOT_BANDWIDTH_CONSTRAINED no signal off grid',
+    hidden: true,
+    apps: ['travel', 'chat', 'tools'],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A phone in the mountains has no signal. A satellite comes into view, a short message flies up to it, and the message gets a tick.',
+      draw: (beat) => {
+        const found = beat >= 1;
+        const sent = beat === 3;
+        return (
+          <>
+            <path d="M202 166 L228 108 L242 132 L252 116 L276 166 Z" fill={C.green} opacity={0.7} />
+            <path d="M228 108 L220.5 124.5 L228 120 L236 122 Z" fill={C.onNight} />
+            <path d="M200 106 L234 54" stroke={C.blue} strokeWidth={3} strokeDasharray="2 7" strokeLinecap="round" style={{ opacity: found ? 1 : 0, transition: 'opacity .4s' }} />
+            <Move x={found ? 0 : 40} y={found ? 0 : -26} show={found} ms={800}>
+              <Icon of={Satellite} x={222} y={14} size={40} color={C.blue} />
+            </Move>
+            <Phone os="android" cx={101}>
+              <AppBar title="Hut book" />
+              <Block x={10} y={36} w={100} h={16} r={8} fill={found ? C.blue : C.fill} />
+              <Words x={60} y={47} size={8} bold middle color={found ? C.on : C.soft}>
+                {found ? 'By satellite' : 'No signal'}
+              </Words>
+              <Block x={28} y={60} w={82} h={24} r={10} fill={C.violet} opacity={sent ? 1 : 0.6} />
+              <Words x={37} y={75} size={9} bold color={C.on}>
+                We are fine
+              </Words>
+              <Move show={!sent}>
+                <Icon of={Clock} x={99} y={88} size={10} color={C.soft} />
+              </Move>
+              <Move show={sent} scale={sent ? 1 : 0.4} origin={[104, 93]}>
+                <Icon of={Check} x={98} y={87} size={12} color={C.green} weight={3.4} />
+              </Move>
+            </Phone>
+            <Move x={beat < 2 ? 200 : beat === 2 ? 217 : 238} y={beat < 2 ? 106 : beat === 2 ? 80 : 48} show={beat === 2} ms={700}>
+              <circle r={10} fill={C.violet} />
+              <Lines x={-5} y={-4} w={[10, 6]} gap={5} h={2.5} color={C.on} />
             </Move>
           </>
         );

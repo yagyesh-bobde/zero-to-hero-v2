@@ -1,4 +1,4 @@
-import { Camera, ChevronLeft, EyeOff, Heart, Leaf, Lock, Mail, Moon, Pause, Pencil, Play, Share, SkipBack, SkipForward, Trash2, Zap } from 'lucide-react';
+import { Camera, Check, ChevronLeft, EyeOff, Heart, Leaf, Lock, Mail, Moon, Pause, Pencil, Play, Share, SkipBack, SkipForward, Sun, TrainFront, Trash2, Zap } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Face, Frame, HomeIcons, Icon, Lines, Move, Phone, Photo, SCREEN, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
@@ -1339,6 +1339,73 @@ export const ideas: Idea[] = [
               <Tap x={0} y={97} on={on} hold />
             </Move>
           </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'bright-code',
+    name: 'A screen that lights up to show a code',
+    what: 'Open your ticket and the screen jumps to full light, so the scanner can read it. Close it, and the old light comes back.',
+    use: 'A night train app: your screen is dark so that others can sleep. It shines only while the guard scans your ticket.',
+    android: { since: 'Any version', effort: 'library', note: 'Only your own app gets brighter.' },
+    ios: { since: 'Any version', effort: 'library', note: 'The whole phone gets brighter.' },
+    how: '`expo-brightness`: remember the old light with `getBrightnessAsync`, then call `setBrightnessAsync(1)`. Put the old light back when the code closes. On Android, `restoreSystemBrightnessAsync` does that. `expo-keep-awake` stops the screen from going dark.',
+    trap: 'Put the light back every time: on close, on Back, and when the app goes to the background. On iOS your change stays until the phone is locked, even after your app is closed. Then people sit there with a screen that is far too bright.',
+    unsure: 'We found no official help page from Starbucks or Apple about this. We know it from people who use or build these apps.',
+    docs: [
+      { title: 'Expo docs: brightness', url: 'https://docs.expo.dev/versions/latest/sdk/brightness/' },
+      { title: 'Expo docs: keep the screen awake', url: 'https://docs.expo.dev/versions/latest/sdk/keep-awake/' },
+      { title: 'Apple docs: the brightness of the screen', url: 'https://developer.apple.com/documentation/uikit/uiscreen/brightness' },
+      { title: 'Android docs: screenBrightness', url: 'https://developer.android.com/reference/android/view/WindowManager.LayoutParams' },
+    ],
+    refs: [
+      { title: 'Rob Pegoraro: why travel apps should do this', url: 'https://robpegoraro.com/2016/11/25/a-request-for-travel-app-developers-automatic-screen-brightness/' },
+      { title: 'W3C mail: why the Starbucks bar code needs a bright screen', url: 'https://lists.w3.org/Archives/Public/public-device-apis-log/2018Nov/0006.html' },
+    ],
+    seenIn: ['Starbucks', 'Apple Wallet'],
+    words: 'screen brightness boarding pass ticket QR code barcode loyalty card scanner UIScreen screenBrightness keep awake FLAG_KEEP_SCREEN_ON',
+    hidden: true,
+    apps: ['travel', 'shopping', 'food'],
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A dark phone shows a train ticket. A tap opens the code and the whole screen lights up. The code is scanned, and then the screen goes dark again.',
+      draw: (beat) => {
+        const open = beat === 1 || beat === 2;
+        const dots = ['1110110111', '1010011101', '1110101111', '0001110010', '1101001101', '0110111010', '1110010110', '1010101011', '1110110101'];
+        return (
+          <>
+            <g stroke={C.amber} strokeWidth={4} strokeLinecap="round" style={{ opacity: open ? 1 : 0, transition: 'opacity .4s' }}>
+              <path d="M204 40 L218 32 M206 74 L222 72 M206 108 L222 112 M204 142 L218 150" />
+            </g>
+            <Phone os="android" cx={106}>
+              <AppBar title="Night train" />
+              <Move show={!open}>
+                <Block x={10} y={38} w={100} h={40} r={8} fill={C.violet} />
+                <Icon of={TrainFront} x={17} y={48} size={20} color={C.on} />
+                <Words x={44} y={56} size={8} bold color={C.on}>
+                  Seat 14
+                </Words>
+                <Words x={44} y={68} size={7} color={C.on}>
+                  Show ticket
+                </Words>
+                <Lines x={10} y={88} w={[90, 60]} />
+              </Move>
+              <Move show={open} scale={open ? 1 : 0.7} origin={[60, 66]}>
+                <Block x={25} y={37} w={70} h={64} r={6} fill="#fff" />
+                {dots.flatMap((row, y) => [...row].map((dot, x) => (dot === '1' ? <rect key={`${x}-${y}`} x={30 + x * 6} y={42 + y * 6} width={6.2} height={6.2} fill="#000" /> : null)))}
+                <Move show={beat === 2} scale={beat === 2 ? 1 : 0.4} origin={[60, 66]}>
+                  <circle cx={60} cy={69} r={17} fill={C.green} />
+                  <Icon of={Check} x={49} y={58} size={22} color={C.on} weight={3} />
+                </Move>
+              </Move>
+              <rect width={120} height={250} fill="#000" opacity={open ? 0 : 0.5} style={{ transition: 'opacity .4s' }} />
+              <Tap x={92} y={64} on={beat === 0} />
+            </Phone>
+            <Icon of={open ? Sun : Moon} x={233} y={62} size={26} color={open ? C.amber : C.soft} />
+            <Bar x={228} y={100} w={36} h={6} value={open ? 1 : 0.2} fill={C.amber} />
+          </>
         );
       },
     },

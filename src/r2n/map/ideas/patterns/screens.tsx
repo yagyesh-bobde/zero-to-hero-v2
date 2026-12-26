@@ -783,4 +783,100 @@ export const ideas: Idea[] = [
       },
     },
   },
+  {
+    id: 'year-recap',
+    name: 'Your year, as a card you can share',
+    what: 'Once a year the app shows your own numbers on a few big, bright pages. The last one is a picture made for sharing.',
+    use: 'A library app: “31 books this year, and 9 of them in August.” One tap puts your pile of books into your story.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`react-native-view-shot` turns a part of your screen into a picture. `react-native-share` sends it: `shareSingle` with `INSTAGRAM_STORIES` opens a new story with your picture in it. Count the numbers on your server before the big day.',
+    trap: 'For Instagram you need an app ID from Facebook, or it won’t take the picture. Make it tall, 9 to 16. Some people are new or had a sad year, so look at their pages too. Leave private things off the picture.',
+    docs: [
+      { title: 'react-native-view-shot', url: 'https://github.com/gre/react-native-view-shot' },
+      { title: 'react-native-share: straight into one app', url: 'https://react-native-share.github.io/react-native-share/docs/share-single' },
+      { title: 'Android docs: sharing', url: 'https://developer.android.com/training/sharing/send' },
+    ],
+    refs: [
+      { title: 'Consequence: what is in Spotify Wrapped 2026', url: 'https://consequence.net/2026/12/spotify-wrapped-2026-how-to-view/' },
+      { title: 'Trophy: how to build a page like Wrapped', url: 'https://trophy.so/blog/how-to-build-wrapped-feature' },
+      { title: 'Beebom: the year pages of many apps in 2026', url: 'https://gadgets.beebom.com/news/year-end-recaps-2026-you-can-check-right-now' },
+    ],
+    seenIn: ['Spotify', 'Duolingo', 'Strava'],
+    words: 'wrapped year in review recap rewind replay stats share card instagram stories view shot screenshot of a view viral',
+    apps: ['media', 'fitness', 'learning', 'games'],
+    variants: [
+      { name: 'Pages you tap through', about: 'One number fills each page, like in stories. Pick it when you have five or more good numbers.' },
+      { name: 'One picture with everything', about: 'The best numbers on one tall picture with the name of your app. Quick to build, and easy to post.' },
+      { name: 'Straight into a story', about: 'A button opens Instagram with the picture already in it, so nobody has to save it and look for it.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 3,
+      alt: 'A phone shows 31 books on a big page, then the best month, then one card with everything. A tap on Share puts the same card into a story on a second phone.',
+      draw: (beat) => {
+        const card = (
+          <g>
+            <Block x={16} y={52} w={88} h={118} r={12} fill={C.amber} />
+            <Words x={60} y={74} size={12} bold middle color={C.on}>
+              My 2026
+            </Words>
+            {[C.rose, C.blue, C.green, C.violet].map((fill, i) => (
+              <Block key={i} x={32 + (i % 2) * 5} y={86 + i * 11} w={50} h={9} r={2} fill={fill} />
+            ))}
+            <Words x={60} y={150} size={14} bold middle color={C.on}>
+              31 books
+            </Words>
+          </g>
+        );
+        return (
+          <>
+            <Phone os="ios" view="whole" cx={84} bare>
+              <Block x={0} y={0} w={120} h={250} r={0} fill={[C.violet, C.green, C.paper, C.paper][beat]} />
+              {[0, 1, 2].map((i) => (
+                <Bar key={i} x={8 + i * 36} y={12} w={32} h={4} value={i <= beat ? 1 : 0} fill={beat < 2 ? C.on : C.ink} track={C.line} />
+              ))}
+              <Move show={beat === 0} scale={beat === 0 ? 1 : 0.8} origin={[60, 120]}>
+                <Words x={60} y={132} size={62} bold middle color={C.on}>
+                  31
+                </Words>
+                <Words x={60} y={158} size={16} bold middle color={C.on}>
+                  books
+                </Words>
+              </Move>
+              <Move show={beat === 1} scale={beat === 1 ? 1 : 0.8} origin={[60, 120]}>
+                {[20, 34, 26, 78, 40].map((h, i) => (
+                  <Block key={i} x={17 + i * 18} y={140 - h} w={13} h={h} r={3} fill={C.on} opacity={i === 3 ? 1 : 0.45} />
+                ))}
+                <Words x={60} y={168} size={18} bold middle color={C.on}>
+                  August
+                </Words>
+              </Move>
+              <Move show={beat >= 2} y={beat >= 2 ? 0 : 30}>
+                {card}
+                <Button x={20} y={194} w={80} h={28} label="Share" size={13} />
+              </Move>
+              <Tap x={96} y={204} on={beat < 2} />
+              <Tap x={91} y={214} on={beat === 2} />
+            </Phone>
+            <Move show={beat < 3}>
+              <Tag x={142} y={86} sub={['one big number', 'the best month', 'all on one card', ''][beat]}>
+                {['Your year', 'Tap on', 'Share it', ' '][beat]}
+              </Tag>
+            </Move>
+            <Move show={beat === 3} x={beat === 3 ? 0 : -40} ms={600}>
+              <Phone os="android" view="whole" cx={196} wall="dark" bare>
+                <Bar x={8} y={12} w={104} h={4} value={0.4} fill={C.onNight} track={C.soft} />
+                <Face x={18} y={31} r={9} fill={C.rose} />
+                <Words x={32} y={35} size={11} bold color={C.onNight}>
+                  Your story
+                </Words>
+                {card}
+              </Phone>
+            </Move>
+          </>
+        );
+      },
+    },
+  },
 ];

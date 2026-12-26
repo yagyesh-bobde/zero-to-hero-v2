@@ -2,6 +2,18 @@
 
 What each nightly run added, fixed and skipped, newest first. The run reads this so it doesn't repeat itself. See `NIGHTLY.md`.
 
+## 2026-12-27
+- Added: `mini-player` (A small player above the tabs), `year-recap` (Your year, as a card you can share), `bright-code` (A screen that
+  lights up to show a code), `watch-together` (Watch or listen together on a call), `satellite-data` (Works by satellite when there is no
+  signal)
+- Fixed: `app-clip` (from iOS 17 it may have 100 MB, if it opens only from links and never from printed codes), and `seenIn` and `refs` for
+  `swipe-cards` and `bottom-tabs`
+- Checked, nothing to change: the iOS facts in the `notifications` variants fit Apple’s pages. One small thing: for the delete button Apple
+  only says “special highlighting”, not “red”. `mix-sounds` still waits for version 1.1 of its library, and the libraries of `cast-to-tv`,
+  `own-model` and `icon-shortcuts` have no newer full version that changes our text.
+- Skipped, good ideas for another night: numbers that roll, a double tap to like, a swipe on a message to answer it, song words that move
+  along with the music, a screen that stays on while you cook. For `bright-code` we found no official help page, so it says so in `unsure`.
+
 ## 2026-12-26
 - Added: `video-feed` (Full-screen videos, one swipe each), `voice-message` (Hold the mic to send a voice message), `chart-scrub` (Slide a
   finger over a chart), `new-phone-signed-in` (Still signed in on a new phone), `block-other-apps` (Put a wall in front of other apps)

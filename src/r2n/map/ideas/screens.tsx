@@ -732,6 +732,97 @@ export const ideas: Idea[] = [
       },
     },
   },
+  {
+    id: 'tv-phone-sign-in',
+    name: 'Sign in on the TV with your phone',
+    what: 'The TV shows a square code. You scan it with your phone, say yes there, and the TV is signed in. No typing with the remote.',
+    use: 'A holiday house: guests scan the code on the TV and see their own films. Nobody spells a password out loud.',
+    android: { on: 'Android TV', since: 'Any version', effort: 'library' },
+    ios: { on: 'Apple TV', since: 'tvOS 15.1', effort: 'library' },
+    how: 'Your server makes a short code and a link to it. The TV draws the link with `react-native-qrcode-svg`, shows the code below, and asks the server every few seconds: did they say yes? Sign-in services call this the **device flow**.',
+    trap: 'A stranger can send you their code, and your yes signs them in as you. So show the same code on both screens and ask “Is this your TV?”. Let a code die after some minutes. Keep a way with the remote for people without a phone.',
+    docs: [
+      { title: 'Google docs: sign in on TVs and other devices', url: 'https://developers.google.com/identity/protocols/oauth2/limited-input-device' },
+      { title: 'Android docs: sign in on TV, watch and car', url: 'https://developer.android.com/identity/form-factors' },
+      { title: 'react-native-qrcode-svg', url: 'https://github.com/Expensify/react-native-qrcode-svg' },
+    ],
+    refs: [
+      { title: 'Netflix help: sign in on the TV with your phone', url: 'https://help.netflix.com/en/node/311830241325668' },
+      { title: 'YouTube help: scan the code, or type it', url: 'https://support.google.com/youtube/answer/3015415?hl=en' },
+      { title: 'RFC 8628: the rules for this way to sign in', url: 'https://www.rfc-editor.org/info/rfc8628/' },
+    ],
+    seenIn: ['Netflix', 'YouTube'],
+    words: 'TV login QR code device flow device authorization grant activate code pair pairing smart TV OAuth RFC 8628 user_code',
+    apps: ['media', 'fitness', 'games'],
+    variants: [
+      { name: 'Scan the code', about: 'The camera of the phone opens your page with the code already in it. The fastest way.' },
+      { name: 'Type a short code', about: 'For a laptop or an old phone: a short web address and a few letters. Show it next to the square code.' },
+      { name: 'With a passkey', about: 'You scan, and your face or finger on the phone does the rest. Google’s way needs Android 14 on the TV.', only: 'android' },
+    ],
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A TV shows a square code. A phone scans it and asks if this is your TV. A tap on Yes, and the TV says hello and shows films.',
+      draw: (beat) => {
+        const done = beat === 3;
+        const ask = beat === 2;
+        const dots = ['111010111', '101001101', '111011111', '000110010', '110101101', '011010010', '111010110', '101001011', '111011101'];
+        const code = (x: number, y: number, size: number) => (
+          <g>
+            <Block x={x} y={y} w={size * 11} h={size * 11} r={size} fill="#fff" />
+            {dots.flatMap((row, r) => [...row].map((dot, c) => (dot === '1' ? <rect key={`${r}-${c}`} x={x + size * (c + 1)} y={y + size * (r + 1)} width={size * 1.04} height={size * 1.04} fill="#000" /> : null)))}
+          </g>
+        );
+        return (
+          <>
+            <rect x={66} y={142} width={56} height={8} rx={3} fill={C.ink} opacity={0.9} />
+            <Frame x={14} y={26} w={160} h={108} r={5} fill={C.night}>
+              <Move show={!done}>
+                {code(14, 24, 5.4)}
+                <Words x={86} y={46} size={10} color={C.onNight}>
+                  Scan me
+                </Words>
+                <Words x={86} y={68} size={16} bold color={C.onNight}>
+                  KT42
+                </Words>
+              </Move>
+              <Move show={done} y={done ? 0 : 16} ms={600}>
+                <Face x={24} y={25} r={11} fill={C.rose} />
+                <Words x={42} y={30} size={13} bold color={C.onNight}>
+                  Hi Noor!
+                </Words>
+                <Photo x={12} y={48} w={64} h={46} sky={C.violet} />
+                <Photo x={84} y={48} w={64} h={46} sky={C.amber} />
+              </Move>
+            </Frame>
+            <Phone os="android" view="whole" cx={230} bare>
+              <Move show={beat < 2}>
+                <Block x={0} y={0} w={120} h={250} r={0} fill={C.soft} />
+                <Move show={beat === 1} scale={beat === 1 ? 1 : 0.6} origin={[60, 116]}>
+                  {code(32.5, 88.5, 5)}
+                </Move>
+                <path d="M20 96 V76 H40 M80 76 H100 V96 M100 136 V156 H80 M40 156 H20 V136" fill="none" stroke={beat === 1 ? C.amber : C.paper} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+              </Move>
+              <Move show={ask} y={ask ? 0 : 30}>
+                <Words x={60} y={76} size={17} bold middle>
+                  Your TV?
+                </Words>
+                <Words x={60} y={118} size={28} bold middle>
+                  KT42
+                </Words>
+                <Button x={16} y={152} w={88} h={36} label="Yes" size={17} fill={C.green} />
+              </Move>
+              <Move show={done} scale={done ? 1 : 0.4} origin={[60, 120]}>
+                <circle cx={60} cy={120} r={32} fill={C.green} />
+                <Icon of={Check} x={38} y={98} size={44} color={C.on} weight={3} />
+              </Move>
+              <Tap x={86} y={178} on={ask} />
+            </Phone>
+          </>
+        );
+      },
+    },
+  },
 ];
 
 /** What a car shows before an app is open. Drawn inside the car’s frame. */

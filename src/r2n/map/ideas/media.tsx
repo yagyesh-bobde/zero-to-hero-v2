@@ -1,4 +1,4 @@
-import { Bell, Box, Cast, CloudOff, CloudRain, Cpu, Dog, Flame, Headphones, Leaf, Mic, Pause, Phone as Call, PhoneOff, Play, SkipBack, SkipForward, Sparkles, TrainFront, Volume2 } from 'lucide-react';
+import { Bell, Box, Cast, CloudOff, CloudRain, Cpu, Dog, Flame, Headphones, Leaf, Mic, Music, Pause, Phone as Call, PhoneOff, Play, SkipBack, SkipForward, Sparkles, TrainFront, Volume2 } from 'lucide-react';
 import { AppBar, AppIcon, Bar, Block, Button, C, Face, Frame, HomeIcons, Icon, Lines, LockClock, Move, Phone, Photo, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
 
@@ -1137,6 +1137,66 @@ export const ideas: Idea[] = [
             ))}
             <Tap x={106} y={148} on={beat === 0} />
             <Tap x={218} y={148} on={beat === 2} />
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'moving-lyrics',
+    name: 'Song words that move with the music',
+    what: 'The line you hear now is big and bright, and the page moves along by itself. Tap another line and the song jumps there.',
+    use: 'A choir app: tap the line you always get wrong, and the song goes back to it. Again and again, until it fits.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library', note: '`expo-audio` needs iOS 16.4.' },
+    how: 'Keep a start time for each line, like in an `.lrc` file. `expo-audio` gives you `currentTime`. Set `updateInterval` to 100, because the normal 500 comes late. `scrollToIndex` with `viewPosition: 0.5` keeps the line in the middle. A tap calls `seekTo`.',
+    trap: 'The words of a song belong to someone, so you need the right to show them. Companies like Musixmatch sell it. When a person scrolls by hand, stop moving the page for a few seconds, or you pull it away from them.',
+    docs: [
+      { title: 'expo-audio', url: 'https://docs.expo.dev/versions/latest/sdk/audio/' },
+      { title: 'React Native docs: scrollToIndex', url: 'https://reactnative.dev/docs/flatlist#scrolltoindex' },
+    ],
+    refs: [
+      { title: 'Spotify news: song words that scroll with the music', url: 'https://newsroom.spotify.com/2021-11-18/you-can-now-find-the-lyrics-to-your-favorite-songs-in-spotify-heres-how/' },
+      { title: 'Apple help: song words line by line, with a translation', url: 'https://support.apple.com/en-us/105076' },
+      { title: 'Blake Crosley: a close look at the design of Apple Music', url: 'https://blakecrosley.com/guides/design/apple-music' },
+    ],
+    seenIn: ['Apple Music', 'Spotify'],
+    words: 'lyrics synced lyrics time-synced live lyrics karaoke LRC sing along subtitles transcript Musixmatch follow along highlight',
+    apps: ['media', 'learning'],
+    variants: [
+      { name: 'Line by line', about: 'One whole line lights up at a time. You need one start time per line. Good for most songs.' },
+      { name: 'Word by word', about: 'Each word lights up as it is sung. Best for singing along, but someone must time every single word.' },
+      { name: 'With a translation below', about: 'A small second line in the reader’s own language. Good for songs from far away, and for learning a language.' },
+    ],
+    picture: {
+      beats: 5,
+      still: 2,
+      alt: 'Lines of a song on a phone. The bright line moves down as the time goes on. A finger taps an earlier line and the song jumps back to it.',
+      draw: (beat) => {
+        const at = [0, 1, 2, 2, 1][beat];
+        const time = ['0:12', '0:17', '0:22', '0:23', '0:17'][beat];
+        return (
+          <>
+            <Phone os="ios" cx={104} bare>
+              <Block x={0} y={0} w={120} h={250} r={0} fill={C.violet} />
+              <Move y={-at * 24} ms={650}>
+                {['The moon is up', 'The boats come in', 'We sing along', 'Until the sun', 'Is back again'].map((line, i) => (
+                  <Move key={line} scale={i === at ? 1.2 : 1} origin={[10, 53 + i * 24]}>
+                    <g style={{ opacity: i === at ? 1 : i < at - 1 ? 0 : 0.5, transition: 'opacity .4s' }}>
+                      <Words x={10} y={56 + i * 24} size={9.5} bold color={C.on}>
+                        {line}
+                      </Words>
+                    </g>
+                  </Move>
+                ))}
+              </Move>
+              <Tap x={103} y={30} on={beat === 3} />
+            </Phone>
+            <Icon of={Music} x={222} y={52} size={26} color={C.violet} />
+            <Words x={235} y={106} size={16} bold middle>
+              {time}
+            </Words>
+            <Bar x={210} y={118} w={50} h={5} value={[0.3, 0.45, 0.6, 0.63, 0.45][beat]} fill={C.violet} />
           </>
         );
       },

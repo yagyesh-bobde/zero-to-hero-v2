@@ -1,5 +1,5 @@
 import {
-  Bike, BookOpen, Bus, Cake, Check, Clock, CloudRain, CloudSun, Dog, FileText, Fish, Flashlight, Folder, Footprints, Gamepad2, Gavel, Globe, Mail, Mic, Milk, Moon, Music, Paperclip,
+  Bike, BookOpen, Briefcase, Bus, Cake, Check, Clock, CloudRain, CloudSun, Dog, FileText, Fish, Flashlight, Folder, Footprints, Gamepad2, Gavel, Globe, House, Mail, Mic, Milk, Moon, Music, Paperclip,
   Pause, Phone as Call, PhoneOff, Pizza, Podcast, QrCode, Sailboat, ScanLine, Search, Server, Share, Ship, ShoppingBasket, Sparkles, Sprout, Sun, Tent, TrainFront,
   Volume2, Waves, Wheat, Wifi, Zap,
 } from 'lucide-react';
@@ -705,6 +705,11 @@ export const ideas: Idea[] = [
       { title: 'Apple docs: ControlWidget', url: 'https://developer.apple.com/documentation/swiftui/controlwidget' },
       { title: 'expo-apple-targets', url: 'https://github.com/EvanBacon/expo-apple-targets' },
     ],
+    refs: [
+      { title: 'TapSmart: 18 apps with their own lock screen button', url: 'https://www.tapsmart.com/features/lock-screen-controls-roundup/' },
+      { title: 'TechCrunch: the Snapchat button on the lock screen', url: 'https://techcrunch.com/2024/10/24/snapchat-brings-camera-shortcut-to-the-iphone-lock-screen' },
+    ],
+    seenIn: ['Snapchat', 'Instagram', 'Things', 'Spark', 'Halide'],
     words: 'ControlWidget Control Centre Action button ControlWidgetToggle WidgetKit AppIntent',
     apps: ['home', 'tools', 'cars'],
     variants: [
@@ -1562,6 +1567,84 @@ export const ideas: Idea[] = [
             </Move>
             <Tap x={49} y={64} on={beat === 1} />
           </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'focus-filter',
+    name: 'An app that changes with the Focus',
+    what: 'When the iPhone goes into a Focus, like Work or Sleep, your app changes too. It shows only the things that fit.',
+    use: 'A notes app for a vet: in the Work Focus you see only the animals. On Sunday you see only your own lists.',
+    android: false,
+    gap: 'Android has Modes too, but we found no way for your app to learn which one is on. It can only see that Do Not Disturb holds back notifications.',
+    ios: { since: 'iOS 16', effort: 'native' },
+    how: 'In Swift: a `SetFocusFilterIntent` with the choices people get in Settings. iOS runs its `perform` when the Focus changes. Save the choice where your JS can read it. To change widgets or the badge while the app is closed, put it in a small extension.',
+    trap: 'People must set it up in Settings, under Focus, and many never look there. So show them how. Say clearly in your app that a filter is on, with a button to turn it off. If not, people think their things are gone.',
+    docs: [
+      { title: 'Apple docs: Focus', url: 'https://developer.apple.com/documentation/appintents/focus' },
+      { title: 'Apple docs: SetFocusFilterIntent', url: 'https://developer.apple.com/documentation/appintents/setfocusfilterintent' },
+      { title: 'Apple docs: filterCriteria, for notifications', url: 'https://developer.apple.com/documentation/usernotifications/unnotificationcontent/filtercriteria' },
+      { title: 'Android docs: NotificationManager', url: 'https://developer.android.com/reference/android/app/NotificationManager' },
+    ],
+    refs: [
+      { title: 'App Store story: apps that change with your Focus', url: 'https://apps.apple.com/us/story/id1648352925' },
+      { title: 'Apple talk: meet Focus filters', url: 'https://developer.apple.com/videos/play/wwdc2022/10121/' },
+      { title: 'Spark help: only the work mail during work', url: 'https://support.readdle.com/spark/tips-tricks/spark-on-ios16' },
+    ],
+    seenIn: ['Fantastical', 'Spark', 'Drafts', 'Cardhop', 'Agenda'],
+    words: 'Focus filter SetFocusFilterIntent FocusFilterAppContext filterCriteria App Intents do not disturb work mode personal mode sleep modes',
+    hidden: true,
+    apps: ['work', 'chat'],
+    variants: [
+      { name: 'Show only some things', about: 'Only the work calendar, or only one mail account. This is what most of these apps do.', only: 'ios' },
+      { name: 'Hold back some notifications', about: 'You mark each notification with a word. The Focus lets through only the words that fit.', only: 'ios' },
+      { name: 'Another look', about: 'The app takes other colours or other buttons, like a dark theme for the evening. Drafts does this.', only: 'ios' },
+    ],
+    picture: {
+      beats: 5,
+      still: 2,
+      alt: 'A day list mixes work and home. A finger turns on the Work Focus and only the work things stay. Then the Home Focus goes on and only the home things are there.',
+      draw: (beat) => {
+        const mode = beat < 2 ? 'all' : beat < 4 ? 'work' : 'home';
+        const rows = [
+          { name: 'Team meeting', kind: 'work' },
+          { name: 'Swim class', kind: 'home' },
+          { name: 'Budget', kind: 'work' },
+          { name: 'Mia’s party', kind: 'home' },
+        ];
+        return (
+          <>
+            {[
+              { id: 'work', label: 'Work', of: Briefcase, fill: C.blue, y: 44 },
+              { id: 'home', label: 'Home', of: House, fill: C.amber, y: 100 },
+            ].map(({ id, label, of, fill, y }) => (
+              <g key={id}>
+                <Block x={10} y={y} w={72} h={36} r={18} fill={mode === id ? fill : C.fill} line={mode === id ? fill : C.line} />
+                <Icon of={of} x={20} y={y + 10} size={16} color={mode === id ? C.on : C.soft} />
+                <Words x={42} y={y + 22} size={11} bold color={mode === id ? C.on : C.soft}>
+                  {label}
+                </Words>
+              </g>
+            ))}
+            <Phone os="ios" cx={182}>
+              <AppBar title="Today" />
+              {rows.map(({ name, kind }, i) => {
+                const show = mode === 'all' || mode === kind;
+                const place = mode === 'all' ? i : Math.floor(i / 2);
+                return (
+                  <Move key={name} show={show} y={place * 17} ms={550}>
+                    <Block x={8} y={35} w={104} h={14.5} r={5} fill={kind === 'work' ? C.blue : C.amber} />
+                    <Words x={15} y={45} size={8} bold color={C.on}>
+                      {name}
+                    </Words>
+                  </Move>
+                );
+              })}
+            </Phone>
+            <Tap x={74} y={75} on={beat === 1} />
+            <Tap x={74} y={131} on={beat === 3} />
+          </>
         );
       },
     },

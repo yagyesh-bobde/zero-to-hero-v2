@@ -1,4 +1,4 @@
-import { ArrowUp, Book, BookOpen, Check, Clock, CookingPot, Fingerprint, Fish, Leaf, Lock, MapPin, Moon, Music, Satellite, ScanFace, Sprout, Watch as WatchIcon, Wifi } from 'lucide-react';
+import { ArrowUp, Book, BookOpen, Check, Clock, CookingPot, Fingerprint, Fish, Flashlight, Leaf, Lock, MapPin, Moon, Music, Satellite, ScanFace, Sprout, Squirrel, Watch as WatchIcon, Wifi } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Face, Icon, Lines, LockClock, Move, Note, Phone, Photo, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
@@ -1467,6 +1467,72 @@ export const ideas: Idea[] = [
               <circle r={10} fill={C.violet} />
               <Lines x={-5} y={-4} w={[10, 6]} gap={5} h={2.5} color={C.on} />
             </Move>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'locked-camera',
+    name: 'Your camera, from a locked phone',
+    what: 'A button on the lock screen opens the camera of your app at once. You take the photo first and unlock the phone later.',
+    use: 'A park ranger’s app: a squirrel sits still for two seconds. One press, one photo, and it is in the right list.',
+    android: { since: 'Any version', effort: 'native', note: 'Only when people pick your app as their camera app.' },
+    ios: { since: 'iOS 18', effort: 'target' },
+    how: 'iOS: a **capture extension** in Swift with its own small camera screen, and a button for it, made like a Control Center button. Android: an activity in Kotlin that listens for `STILL_IMAGE_CAMERA_SECURE` and shows on top of the lock screen.',
+    trap: 'On iOS this part has no internet and can’t read what your app saved. It only gets 4 KB of settings from your app. On both, never show old photos: anyone can hold a locked phone. Sending the photo has to wait until it is unlocked.',
+    unsure: 'Google’s page tells apps how to build it, but not how people pick another camera app for the lock screen. That can differ from phone to phone.',
+    docs: [
+      { title: 'Apple docs: a camera for the lock screen', url: 'https://developer.apple.com/documentation/lockedcameracapture/creating-a-camera-experience-for-the-lock-screen' },
+      { title: 'Apple docs: CameraCaptureIntent', url: 'https://developer.apple.com/documentation/appintents/cameracaptureintent' },
+      { title: 'Android docs: the camera on a locked phone', url: 'https://developer.android.com/reference/android/provider/MediaStore#INTENT_ACTION_STILL_IMAGE_CAMERA_SECURE' },
+    ],
+    refs: [
+      { title: 'Apple talk: build a great camera for the lock screen', url: 'https://developer.apple.com/videos/play/wwdc2024/10204/' },
+      { title: '9to5Mac: Halide takes photos without unlocking', url: 'https://9to5mac.com/2024/09/16/halide-gets-camera-control-support-also-available-from-lock-screen/' },
+      { title: 'TechCrunch: the Snapchat camera on the lock screen', url: 'https://techcrunch.com/2024/10/24/snapchat-brings-camera-shortcut-to-the-iphone-lock-screen' },
+    ],
+    seenIn: ['Halide', 'Snapchat'],
+    words: 'LockedCameraCapture capture extension CameraCaptureIntent lock screen camera Action button Camera Control STILL_IMAGE_CAMERA_SECURE setShowWhenLocked quick launch',
+    hidden: true,
+    apps: ['social', 'work'],
+    picture: {
+      beats: 4,
+      still: 3,
+      alt: 'A locked phone with a round squirrel button at the bottom. A tap opens the camera with a squirrel in view. A second tap takes the photo, and the phone is still locked.',
+      draw: (beat) => {
+        const open = beat >= 2;
+        const taken = beat === 3;
+        return (
+          <>
+            <Phone os="ios" view="whole" cx={92} wall="dark" bare>
+              <Words x={60} y={72} size={36} bold middle color={C.onNight}>
+                9:41
+              </Words>
+              <circle cx={26} cy={218} r={17} fill={C.onNight} fillOpacity={0.25} />
+              <Icon of={Flashlight} x={16} y={208} size={20} color={C.onNight} />
+              <circle cx={94} cy={218} r={17} fill={C.amber} />
+              <Icon of={Squirrel} x={83} y={207} size={22} color={C.on} />
+              <Move show={open} scale={open ? 1 : 0.15} origin={[94, 218]} ms={550}>
+                <Block x={0} y={0} w={120} h={250} r={0} fill={C.sky} />
+                <path d="M0 150 Q60 122 120 146 V250 H0 Z" fill={C.green} />
+                <Icon of={Squirrel} x={30} y={82} size={60} color={C.ink} weight={1.8} />
+                <circle cx={60} cy={216} r={19} fill="none" stroke={C.on} strokeWidth={4} />
+                <circle cx={60} cy={216} r={13} fill={C.on} />
+              </Move>
+              <Tap x={96} y={222} on={beat === 1} />
+              <Tap x={62} y={220} on={beat === 2} />
+            </Phone>
+            <Move show={taken} x={taken ? 0 : -60} scale={taken ? 1 : 0.5} origin={[204, 80]} ms={600}>
+              <Block x={164} y={34} w={80} h={76} r={6} fill="#fff" line={C.line} />
+              <Block x={170} y={40} w={68} h={52} r={3} fill={C.sky} />
+              <path d="M170 82 Q204 68 238 80 V92 H170 Z" fill={C.green} />
+              <Icon of={Squirrel} x={187} y={46} size={34} color={C.ink} />
+            </Move>
+            <Icon of={Lock} x={164} y={128} size={18} color={C.soft} />
+            <Tag x={188} y={141}>
+              {open ? 'Still locked' : 'Locked'}
+            </Tag>
           </>
         );
       },

@@ -1290,7 +1290,7 @@ export const ideas: Idea[] = [
     ios: { since: 'Any version', effort: 'library' },
     how: '`react-native-wagmi-charts` has the line and the label, and shows how to add small taps you can feel. `victory-native` and `react-native-graph` can do it too. Change the number with Reanimated, not with React state, or it comes late.',
     trap: 'The chart sits in a page that scrolls. Start after a short hold or a sideways move, or people get stuck on it. The finger hides the spot, so show the value on top. Give screen readers the numbers as text.',
-    unsure: '`react-native-graph` still asks for Skia under its old name, `@shopify/react-native-skia`. We could not confirm that it works with React Native 0.89.',
+    unsure: 'Version 2 of `react-native-graph` came out on December 27, 2026. It still asks for Skia under its old name, `@shopify/react-native-skia`. We could not confirm that it works with React Native 0.89.',
     docs: [
       { title: 'react-native-wagmi-charts', url: 'https://github.com/coinjar/react-native-wagmi-charts' },
       { title: 'react-native-graph', url: 'https://github.com/margelo/react-native-graph' },

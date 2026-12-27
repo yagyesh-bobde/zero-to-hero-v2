@@ -228,6 +228,11 @@ export const ideas: Idea[] = [
       { title: 'react-native-app-icon-changer', url: 'https://github.com/FerhatAdibelli0/react-native-app-icon-changer' },
       { title: 'expo-alternate-app-icons', url: 'https://github.com/pchalupa/expo-alternate-app-icons' },
     ],
+    refs: [
+      { title: 'Telegram: two new icons to pick from on iPhone', url: 'https://telegram.org/blog/animated-backgrounds' },
+      { title: 'Telegram: icons for people who pay, and icons on Android', url: 'https://telegram.org/blog/700-million-and-premium' },
+    ],
+    seenIn: ['Telegram'],
     words: 'setAlternateIconName alternate dynamic icon activity-alias CFBundleAlternateIcons',
     apps: ['chat', 'social', 'money'],
     picture: {

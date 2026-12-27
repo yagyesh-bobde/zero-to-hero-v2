@@ -2,6 +2,18 @@
 
 What each nightly run added, fixed and skipped, newest first. The run reads this so it doesn't repeat itself. See `NIGHTLY.md`.
 
+## 2026-12-28
+- Added: `swipe-reply` (Swipe a message to answer it), `moving-lyrics` (Song words that move with the music), `focus-filter` (An app that
+  changes with the Focus), `tv-phone-sign-in` (Sign in on the TV with your phone), `locked-camera` (Your camera, from a locked phone)
+- Fixed: `chart-scrub` (version 2 of `react-native-graph` came out on December 27; it still asks for Skia under its old name), and `seenIn`
+  and `refs` for `control-center-button`, `swipe-row` and `change-app-icon`
+- Checked, nothing to change: `mix-sounds` still waits for version 1.1 of its library, and only test versions of it are out. `own-model` and
+  `faces-and-poses` still wait for a newer `react-native-executorch`. `cast-to-tv` still has only a beta of version 5. `icon-shortcuts` has
+  no new version.
+- Skipped, good ideas for another night: numbers that roll, a double tap to like, a screen that stays on while you cook. For
+  `change-app-icon`, only Telegram is in `seenIn`: the lists of other apps we found were old. For `tv-phone-sign-in`, we could not open a
+  help page from Disney+, so it is not in `seenIn`.
+
 ## 2026-12-27
 - Added: `mini-player` (A small player above the tabs), `year-recap` (Your year, as a card you can share), `bright-code` (A screen that
   lights up to show a code), `watch-together` (Watch or listen together on a call), `satellite-data` (Works by satellite when there is no

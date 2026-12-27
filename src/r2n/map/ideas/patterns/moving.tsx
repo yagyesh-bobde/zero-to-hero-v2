@@ -1,4 +1,4 @@
-import { Amphora, Bird, Droplet, Heart, Leaf, Lock, MessageCircle, Mic, Pause, Play, Search, Send, Soup, Trash2, User, Waves, Wine, X } from 'lucide-react';
+import { Amphora, Bird, Droplet, Heart, Leaf, Lock, MessageCircle, Mic, Pause, Play, Reply, Search, Send, Soup, Trash2, User, Waves, Wine, X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Icon, Lines, Move, Phone, Photo, SCREEN, Tag, Tap, Words } from '../../pic';
 import type { Idea } from '../../types';
@@ -141,6 +141,11 @@ export const ideas: Idea[] = [
       { title: 'Apple docs: swipe actions', url: 'https://developer.apple.com/documentation/uikit/uiswipeactionsconfiguration' },
       { title: 'Android docs: ItemTouchHelper', url: 'https://developer.android.com/reference/androidx/recyclerview/widget/ItemTouchHelper' },
     ],
+    refs: [
+      { title: 'Apple help: a short or a long swipe in Mail', url: 'https://support.apple.com/guide/iphone/organize-email-in-mailboxes-iph376ef8aa3/ios' },
+      { title: 'Gmail help: pick what each swipe does', url: 'https://support.google.com/mail/answer/6562?hl=en&co=GENIE.Platform%3DiOS' },
+    ],
+    seenIn: ['Apple Mail', 'Gmail'],
     words: 'swipe to delete swipe actions Swipeable ReanimatedSwipeable leading trailing UISwipeActionsConfiguration ItemTouchHelper SwipeToDismissBox archive row',
     apps: ['chat', 'work', 'shopping'],
     variants: [
@@ -186,6 +191,90 @@ export const ideas: Idea[] = [
             <Move x={[0, -36, -62, -62][beat]} ms={500}>
               <Tap x={92} y={47} on={beat === 1 || beat === 2} />
             </Move>
+          </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'swipe-reply',
+    name: 'Swipe a message to answer it',
+    what: 'You pull one message sideways and let go. It jumps into the box where you type, so all can see what you answer.',
+    use: 'A chat for a big house: ten people talk at once. Swipe “Who has the key?” and your “Me!” sticks to that question.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`ReanimatedSwipeable` from `react-native-gesture-handler`: draw the arrow in `renderLeftActions`. In `onSwipeableWillOpen`, keep the message as the quote and call `close()`. Or take `react-native-gifted-chat`, where you turn it on with `reply.swipe`.',
+    trap: 'Nobody sees this swipe, so put “Reply” in the menu too, for when people hold a message. Screen readers need that as well. A swipe that starts at the edge of the screen means Back, so don’t fight it. Give a small X to drop the quote.',
+    docs: [
+      { title: 'Gesture Handler: ReanimatedSwipeable', url: 'https://docs.swmansion.com/react-native-gesture-handler/docs/components/reanimated_swipeable/' },
+      { title: 'react-native-gifted-chat', url: 'https://github.com/FaridSafi/react-native-gifted-chat' },
+      { title: 'React Native docs: accessibility actions', url: 'https://reactnative.dev/docs/accessibility#accessibility-actions' },
+    ],
+    refs: [
+      { title: 'Telegram: swipe left on a message for a quick reply', url: 'https://telegram.org/blog/themes-accounts' },
+      { title: 'Tom’s Guide: the swipe in WhatsApp and Apple Messages', url: 'https://www.tomsguide.com/how-to/how-to-quick-reply-in-ios-messages' },
+      { title: 'Stream: a chat kit where a swipe to the right answers', url: 'https://getstream.io/chat/docs/sdk/react-native/guides/message-customization/' },
+    ],
+    seenIn: ['WhatsApp', 'Telegram', 'Signal', 'Apple Messages'],
+    words: 'swipe to reply quote quoted message reply gesture chat bubble thread ReanimatedSwipeable gifted chat',
+    apps: ['chat', 'social', 'work'],
+    variants: [
+      { name: 'Swipe to the right', about: 'The arrow comes in from the left. WhatsApp, Signal and Apple Messages do it this way.' },
+      { name: 'Swipe to the left', about: 'The arrow comes in from the right. Telegram does it this way, so a swipe to the right stays free for Back.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A finger pulls the message “Who has the key?” to the right and an arrow shows. The message jumps above the text box. The answer “Me!” is sent with the question inside it.',
+      draw: (beat) => {
+        const pulled = beat === 1;
+        const quoted = beat === 2;
+        const sent = beat === 3;
+        return (
+          <Phone os="android" view="bottom" bare>
+            <Move y={sent ? -27 : 0} ms={550}>
+              <Move show={pulled} scale={pulled ? 1 : 0.4} origin={[18, 160]}>
+                <circle cx={18} cy={160} r={9} fill={C.green} />
+                <Icon of={Reply} x={12} y={154} size={12} color={C.on} />
+              </Move>
+              <Move x={pulled ? 26 : 0}>
+                <Block x={8} y={150} w={80} h={20} r={9} fill={pulled || quoted ? C.green : C.fill} />
+                <Words x={15} y={163} size={8} bold color={pulled || quoted ? C.on : C.ink}>
+                  Who has the key?
+                </Words>
+              </Move>
+              <Block x={8} y={174} w={64} h={18} r={9} />
+              <Lines x={15} y={181} w={[48]} />
+            </Move>
+            <Move show={quoted} y={quoted ? 0 : 14}>
+              <Block x={8} y={195} w={104} h={19} r={5} fill={C.fill} />
+              <Block x={8} y={195} w={3} h={19} r={1.5} fill={C.green} />
+              <Words x={16} y={207.5} size={8}>
+                Who has the key?
+              </Words>
+              <Icon of={X} x={99} y={200} size={9} color={C.soft} />
+            </Move>
+            <Move show={sent} y={sent ? 0 : 24} ms={550}>
+              <Block x={26} y={171} w={86} h={39} r={9} fill={C.blue} />
+              <Block x={31} y={176} w={76} h={15} r={4} fill={C.paper} />
+              <Block x={31} y={176} w={3} h={15} r={1.5} fill={C.green} />
+              <Words x={38} y={186} size={7.5}>
+                Who has the key?
+              </Words>
+              <Words x={33} y={203} size={9} bold color={C.on}>
+                Me!
+              </Words>
+            </Move>
+            <Block x={8} y={218} w={84} h={22} r={11} fill={C.fill} line={C.line} />
+            <Words x={18} y={232} size={8} bold={quoted} color={quoted ? C.ink : C.soft}>
+              {quoted ? 'Me!' : 'Message'}
+            </Words>
+            <circle cx={104} cy={229} r={10} fill={C.blue} />
+            <Icon of={Send} x={98.5} y={223.5} size={11} color={C.on} />
+            <Move x={pulled ? 26 : 0}>
+              <Tap x={80} y={172} on={beat <= 1} />
+            </Move>
+            <Tap x={104} y={231} on={quoted} />
           </Phone>
         );
       },

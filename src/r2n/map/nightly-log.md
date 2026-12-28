@@ -2,6 +2,20 @@
 
 What each nightly run added, fixed and skipped, newest first. The run reads this so it doesn't repeat itself. See `NIGHTLY.md`.
 
+## 2026-12-29
+- Added: `rolling-number` (Numbers that roll to the new value), `screen-stays-on` (A screen that stays on while you cook), `double-tap-like`
+  (Tap a photo twice to like it), `take-card-payments` (Take card payments with your phone), `join-wifi` (Join a Wi-Fi from inside your app)
+- Fixed: `pay-outside-store` (Google’s page now names the countries for December 31: South Africa, South Korea and Turkey; also `seenIn` and
+  `refs`), `app-language` (an Apple talk says the choice came with iOS 13, so the open question is gone), and `seenIn` and `refs` for
+  `picture-in-picture`, `scan-documents` and `undo-snackbar`
+- Checked, nothing to change: `mix-sounds`, `own-model` and `faces-and-poses` still wait for version 1.1 of their libraries: only test
+  versions are out. `cast-to-tv` still has only a beta of version 5. `icon-shortcuts` has no new version.
+- Not sure enough, so left out: Strava for `screen-stays-on` and Airbnb for `join-wifi` (no page we could open says it), Netflix and WhatsApp
+  for `picture-in-picture` (their help pages did not open). For TikTok in `double-tap-like` its own help page did not open, so we used two
+  other pages that say it.
+- Worth a look on another night: after December 31, check that Google really opened the three new countries in `pay-outside-store`. Apple’s
+  news from December 14 also has two new things for subscriptions and apps: Group Purchases and App Replacement.
+
 ## 2026-12-28
 - Added: `swipe-reply` (Swipe a message to answer it), `moving-lyrics` (Song words that move with the music), `focus-filter` (An app that
   changes with the Focus), `tv-phone-sign-in` (Sign in on the TV with your phone), `locked-camera` (Your camera, from a locked phone)

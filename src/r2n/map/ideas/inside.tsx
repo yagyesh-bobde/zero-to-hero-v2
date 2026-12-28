@@ -1,7 +1,29 @@
-import { Camera, Check, ChevronLeft, EyeOff, Heart, Leaf, Lock, Mail, Moon, Pause, Pencil, Play, Share, SkipBack, SkipForward, Sun, TrainFront, Trash2, Zap } from 'lucide-react';
+import { Camera, Check, ChevronLeft, CookingPot, EyeOff, Heart, Leaf, Lock, Mail, Moon, Pause, Pencil, Play, Plus, Share, SkipBack, SkipForward, Sun, TrainFront, Trash2, Zap } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Face, Frame, HomeIcons, Icon, Lines, Move, Phone, Photo, SCREEN, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
+
+/** One number place of a counter. `at` 9.5 stands halfway between the 9 and the 0 that comes next. */
+function Reel({ x, y, at }: { x: number; y: number; at: number }) {
+  const id = useId();
+  return (
+    <g>
+      <clipPath id={id}>
+        <rect x={x} y={y} width={21} height={36} rx={5} />
+      </clipPath>
+      <Block x={x} y={y} w={21} h={36} r={5} />
+      <g clipPath={`url(#${id})`}>
+        <Move y={-at * 32} ms={700}>
+          {Array.from({ length: 14 }, (_, n) => (
+            <Words key={n} x={x + 10.5} y={y + 28 + n * 32} size={28} bold middle>
+              {n % 10}
+            </Words>
+          ))}
+        </Move>
+      </g>
+    </g>
+  );
+}
 
 /** Curved lines on both sides of a phone: it buzzes. `power` 0 is still, 3 is strong. */
 function Buzz({ cx = 140, half = 98, y = 88, power }: { cx?: number; half?: number; y?: number; power: number }) {
@@ -169,6 +191,11 @@ export const ideas: Idea[] = [
       { title: 'Apple docs: picture in picture in your own player', url: 'https://developer.apple.com/documentation/avkit/adopting-picture-in-picture-in-a-custom-player' },
       { title: 'Expo docs: Video', url: 'https://docs.expo.dev/versions/latest/sdk/video/' },
     ],
+    refs: [
+      { title: 'YouTube help: the small player over other apps', url: 'https://support.google.com/youtube/answer/7552722' },
+      { title: 'Apple help: move, resize and hide the small video', url: 'https://support.apple.com/guide/iphone/multitask-with-picture-in-picture-iphcc3587b5d/ios' },
+    ],
+    seenIn: ['YouTube', 'FaceTime'],
     words: 'PiP picture in picture AVPictureInPictureController enterPictureInPictureMode floating window',
     apps: ['media', 'chat'],
     variants: [
@@ -1053,13 +1080,13 @@ export const ideas: Idea[] = [
     what: 'The phone stays in English, but your app speaks Spanish. The person picks it in the phone’s settings.',
     use: 'Somebody learns Spanish and sets a recipe app to Spanish, to practise while they cook.',
     android: { since: 'Android 13', effort: 'library' },
-    ios: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library', note: 'Came with iOS 13. Apple says it shows up for people who use more than one language.' },
     how: 'List your languages: `CFBundleLocalizations` in `Info.plist`, `locale_config.xml` on Android. Then `react-native-localize` tells you the language. On Android it can also open that settings page.',
     trap: 'Forget the list, and Android shows no choice for your app. On Android the language can change while your app is open: the hook `useLocalize()` notices that.',
-    unsure: 'We could not find a page for developers where Apple says which iOS version brought this, or when the choice shows up in Settings.',
     docs: [
       { title: 'Android docs: per-app language', url: 'https://developer.android.com/guide/topics/resources/app-languages' },
       { title: 'Apple: how iOS picks the language', url: 'https://developer.apple.com/library/archive/qa/qa1828/_index.html' },
+      { title: 'Apple talk: a language for each app, from iOS 13', url: 'https://developer.apple.com/videos/play/wwdc2019/403/' },
       { title: 'react-native-localize', url: 'https://github.com/zoontek/react-native-localize' },
     ],
     words: 'per-app language locale localeConfig i18n translation localization settings',
@@ -1405,6 +1432,124 @@ export const ideas: Idea[] = [
             </Phone>
             <Icon of={open ? Sun : Moon} x={233} y={62} size={26} color={open ? C.amber : C.soft} />
             <Bar x={228} y={100} w={36} h={6} value={open ? 1 : 0.2} fill={C.amber} />
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'rolling-number',
+    name: 'Numbers that roll to the new value',
+    what: 'A number changes, and its digits turn like the counter in an old car. You see that it changed, and if it went up or down.',
+    use: 'A school run that collects money: every lap adds €2, and the whole gym watches the big number roll up.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`number-flow-react-native`: give `NumberFlow` a new `value`, and only the digits that changed roll. It also does money, percent and clocks. It needs `react-native-reanimated`. In a Swift widget, `contentTransition(.numericText())` does the same.',
+    trap: 'Keep it for the one number people look at. A page full of rolling digits is hard to read. Use digits that are all equally wide, or the text shakes. Respect the “reduce motion” setting: this library does.',
+    unsure: 'The library is still young: version 0.5.1 is from August 2026. It allows React Native 0.73 and newer, but we could not confirm that somebody tested it with 0.89.',
+    docs: [
+      { title: 'number-flow-react-native', url: 'https://github.com/Rednegniw/number-flow-react-native' },
+      { title: 'Apple docs: numericText', url: 'https://developer.apple.com/documentation/swiftui/contenttransition/numerictext(countsdown:)' },
+      { title: 'React Native docs: is reduce motion on?', url: 'https://reactnative.dev/docs/accessibilityinfo' },
+    ],
+    refs: [
+      { title: 'Robinhood: the rolling text they made for Android', url: 'https://github.com/robinhood/ticker' },
+      { title: '60fps: the like count in Threads slides up', url: 'https://60fps.design/shots/threads-likes-count-up-animation' },
+      { title: 'NumberFlow: play with the web version', url: 'https://number-flow.barvian.me/' },
+    ],
+    seenIn: ['Robinhood', 'Threads'],
+    words: 'animated number rolling digits ticker counter odometer count up NumberFlow numericText contentTransition balance price score',
+    apps: ['money', 'social', 'fitness'],
+    variants: [
+      { name: 'Every digit rolls', about: 'Each place turns by itself, like a counter in a car. Good for money and prices that change while you look.' },
+      { name: 'One digit slides', about: 'Only the digit that changed slides out, and the new one slides in. Small and calm. Good for likes.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A phone shows 128 euros. A finger taps the button for one more lap. The last two digits roll up like a counter and stop at 130, and then at 132.',
+      draw: (beat) => {
+        const tens = [2, 2.55, 3, 3][beat];
+        const ones = [8, 9.45, 10, 12][beat];
+        return (
+          <Phone os="android">
+            <AppBar title="Fun run" />
+            <Words x={11} y={64} size={24} bold color={C.green}>
+              €
+            </Words>
+            <Reel x={32} y={37} at={1} />
+            <Reel x={56} y={37} at={tens} />
+            <Reel x={80} y={37} at={ones} />
+            <Button x={12} y={80} w={96} h={19} label="One more lap" size={9} fill={C.green} />
+            <Tap x={100} y={92} on={beat === 0 || beat === 2} />
+          </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'screen-stays-on',
+    name: 'A screen that stays on while you cook',
+    what: 'On one page of your app the screen does not go dark, even when nobody touches it. On all other pages it sleeps as always.',
+    use: 'A knitting app: both hands hold the needles, and the pattern stays there until the row is done.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`expo-keep-awake`: put `useKeepAwake()` in the page that needs it. When that page closes, the phone may sleep again. For a button, call `activateKeepAwakeAsync()` and `deactivateKeepAwake()` yourself.',
+    trap: 'It eats the battery, so never do it for the whole app. Stop when the work is done: the video is paused, the timer has ended. For sound you don’t need it, because music plays on with the screen off.',
+    docs: [
+      { title: 'Expo docs: keep the screen awake', url: 'https://docs.expo.dev/versions/latest/sdk/keep-awake/' },
+      { title: 'Android docs: keep the screen on', url: 'https://developer.android.com/develop/background-work/background-tasks/awake/screen-on' },
+      { title: 'Apple docs: isIdleTimerDisabled', url: 'https://developer.apple.com/documentation/uikit/uiapplication/isidletimerdisabled' },
+    ],
+    refs: [
+      { title: 'App Store: Paprika keeps the screen on while you cook', url: 'https://apps.apple.com/us/app/paprika-recipe-manager-4/id1303222868' },
+      { title: 'App Store: Crouton, a cookbook you follow step by step', url: 'https://apps.apple.com/us/app/crouton-recipe-manager/id1461650987' },
+      { title: 'Monodev: when Google Maps keeps the screen on', url: 'https://monodev.net/blog/keep-screen-on-google-maps/' },
+    ],
+    seenIn: ['Paprika', 'Crouton', 'Google Maps'],
+    words: 'keep awake screen on wake lock idle timer isIdleTimerDisabled FLAG_KEEP_SCREEN_ON keepScreenOn cook mode sleep timeout dim',
+    apps: ['food', 'rides', 'fitness', 'media'],
+    variants: [
+      { name: 'By itself on one page', about: 'The page with the steps, or the map while you drive. Nobody has to think about it.' },
+      { name: 'A switch on the page', about: 'A small button like “Keep screen on”. Good for long pages that some people only read quickly.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'Two phones show the same recipe and nobody touches them. After some time the left one goes dark. The right one stays bright.',
+      draw: (beat) => {
+        const recipe = (
+          <>
+            <Icon of={CookingPot} x={35} y={34} size={50} color={C.amber} weight={1.8} />
+            <Words x={60} y={116} size={18} bold middle>
+              Step 3
+            </Words>
+            <Lines x={16} y={134} w={[88, 80, 88, 52]} gap={15} h={7} />
+          </>
+        );
+        const dark = [0, 0.55, 1, 1][beat];
+        return (
+          <>
+            <Phone os="ios" view="whole" cx={56} bare>
+              {recipe}
+              <rect width={120} height={250} fill="#000" opacity={dark} style={{ transition: 'opacity .6s' }} />
+              <Move show={beat >= 2}>
+                <Icon of={Moon} x={44} y={104} size={32} color={C.soft} />
+              </Move>
+            </Phone>
+            <Phone os="ios" view="whole" cx={224} bare>
+              {recipe}
+              <Move show={beat >= 1} scale={beat >= 1 ? 1 : 0.4} origin={[60, 218]}>
+                <circle cx={60} cy={218} r={20} fill={C.amber} />
+                <Icon of={Sun} x={47} y={205} size={26} color={C.on} />
+              </Move>
+            </Phone>
+            <Words x={140} y={84} size={18} bold middle>
+              {['0:00', '0:30', '1:00', '9:00'][beat]}
+            </Words>
+            <Words x={140} y={101} size={9} color={C.soft} middle>
+              nobody taps
+            </Words>
           </>
         );
       },

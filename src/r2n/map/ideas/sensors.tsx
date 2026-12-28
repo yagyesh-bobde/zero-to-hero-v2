@@ -1,4 +1,4 @@
-import { ArrowUp, Book, BookOpen, Check, Clock, CookingPot, Fingerprint, Fish, Flashlight, Leaf, Lock, MapPin, Moon, Music, Satellite, ScanFace, Sprout, Squirrel, Watch as WatchIcon, Wifi } from 'lucide-react';
+import { ArrowUp, Bird, Book, BookOpen, Cctv, Check, Clock, CookingPot, Fingerprint, Fish, Flashlight, Leaf, Lock, MapPin, Moon, Music, Satellite, ScanFace, Sprout, Squirrel, Watch as WatchIcon, Wifi } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Face, Icon, Lines, LockClock, Move, Note, Phone, Photo, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
@@ -319,6 +319,12 @@ export const ideas: Idea[] = [
       { title: 'Apple docs: document camera', url: 'https://developer.apple.com/documentation/visionkit/vndocumentcameraviewcontroller' },
       { title: 'The library on GitHub', url: 'https://github.com/websitebeaver/react-native-document-scanner-plugin' },
     ],
+    refs: [
+      { title: 'Google Drive help: scan, crop and clean a page', url: 'https://support.google.com/drive/answer/3145835?hl=en&co=GENIE.Platform%3DAndroid' },
+      { title: 'Apple help: scan a paper in Notes', url: 'https://support.apple.com/en-us/108963' },
+      { title: 'Dropbox help: scan with the phone app', url: 'https://help.dropbox.com/create-upload/document-scanning' },
+    ],
+    seenIn: ['Google Drive', 'Apple Notes', 'Dropbox'],
     words: 'VNDocumentCameraViewController GmsDocumentScanner VisionKit ML Kit PDF receipt crop OCR',
     hidden: true,
     apps: ['work', 'money'],
@@ -1533,6 +1539,85 @@ export const ideas: Idea[] = [
             <Tag x={188} y={141}>
               {open ? 'Still locked' : 'Locked'}
             </Tag>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'join-wifi',
+    name: 'Join a Wi-Fi from inside your app',
+    what: 'Your app knows the name and the password of a Wi-Fi. The phone asks “Join?”, one tap, and you are in. Nobody types a password.',
+    use: 'A bird box with a camera has its own small Wi-Fi. The app joins it, and you see the chicks in the nest.',
+    android: { since: 'Any version', effort: 'library', note: 'From Android 10 the phone asks the person first.' },
+    ios: { since: 'Any version', effort: 'library', note: 'The phone always asks first.' },
+    how: '`react-native-wifi-reborn`: `connectToProtectedSSID` with the name and the password. iOS needs the “Hotspot Configuration” switch in Xcode. For a Wi-Fi with internet on Android, use its `suggestWifiNetwork`: then the phone picks the moment.',
+    trap: 'On Android 10 and newer, the normal call is for things like a camera: it gives no internet, also not to your app. The library also wants the location permission. When people delete your app, an iPhone forgets the Wi-Fi too.',
+    docs: [
+      { title: 'Apple docs: NEHotspotConfigurationManager', url: 'https://developer.apple.com/documentation/networkextension/nehotspotconfigurationmanager' },
+      { title: 'Android docs: join the Wi-Fi of a thing', url: 'https://developer.android.com/develop/connectivity/wifi/wifi-bootstrap' },
+      { title: 'Android docs: suggest a Wi-Fi with internet', url: 'https://developer.android.com/develop/connectivity/wifi/wifi-suggest' },
+      { title: 'react-native-wifi-reborn', url: 'https://github.com/JuanSeBestia/react-native-wifi-reborn' },
+    ],
+    refs: [
+      { title: 'GoPro help: the app asks to join the Wi-Fi of the camera', url: 'https://community.gopro.com/s/article/GoPro-Quik-How-To-Pair-Your-Camera?language=en_US' },
+      { title: 'Insta360 forum: what the question looks like on an iPhone', url: 'https://forums.insta360.com/section/14/post/5738/' },
+    ],
+    seenIn: ['GoPro Quik', 'Insta360'],
+    words: 'connect Wi-Fi wifi hotspot SSID password NEHotspotConfiguration WifiNetworkSpecifier WifiNetworkSuggestion camera setup IoT guest network',
+    hidden: true,
+    apps: ['media', 'home', 'travel'],
+    variants: [
+      { name: 'The Wi-Fi of a thing', about: 'A camera, a drone or a new lamp makes its own small Wi-Fi. You join for a short time to get photos or set it up.' },
+      { name: 'A Wi-Fi with internet', about: 'A hotel, a gym or an office. The app brings the password, and the phone joins when it is near.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A camera on a bird box sends out its own Wi-Fi. The phone asks to join it, a finger taps Join, and the bird in the box shows on the phone.',
+      draw: (beat) => {
+        const asks = beat === 1;
+        const joined = beat >= 2;
+        return (
+          <>
+            <Icon of={Wifi} x={24} y={22} size={32} color={joined ? C.green : C.soft} weight={2.6} />
+            <path d="M6 94 L40 60 L74 94 Z" fill={C.rose} />
+            <Block x={13} y={94} w={54} h={66} r={4} fill={C.amber} />
+            <circle cx={40} cy={127} r={18} fill={C.night} />
+            <Icon of={Bird} x={28} y={115} size={24} color={C.onNight} />
+            <Icon of={Cctv} x={31} y={73} size={18} color={C.on} />
+            <Phone os="android" cx={179}>
+              <AppBar title="Bird box" />
+              <Move show={!joined}>
+                <Block x={10} y={37} w={100} h={36} r={7} />
+                <Icon of={Bird} x={50} y={45} size={20} color={C.soft} />
+                <Button x={10} y={80} w={100} h={19} label="Look inside" size={9} />
+              </Move>
+              <Move show={joined} scale={joined ? 1 : 0.8} origin={[60, 67]}>
+                <Block x={10} y={36} w={100} h={62} r={8} fill={C.night} />
+                <Move x={beat === 3 ? 12 : 0} rotate={beat === 3 ? 8 : 0} origin={[56, 68]}>
+                  <Icon of={Bird} x={35} y={47} size={42} color={C.amber} />
+                </Move>
+                <circle cx={18} cy={45} r={3} fill={C.rose} />
+                <Words x={24} y={48} size={7.5} bold color={C.onNight}>
+                  Live
+                </Words>
+              </Move>
+              <Move show={asks} y={asks ? 0 : 20}>
+                <rect width={120} height={250} fill={C.ink} opacity={0.3} />
+                <Block x={7} y={29} w={106} h={68} r={11} fill={C.paper} line={C.line} />
+                <Words x={60} y={46} size={9} bold middle>
+                  Join this Wi-Fi?
+                </Words>
+                <Words x={60} y={60} size={8.5} color={C.soft} middle>
+                  Bird box 7
+                </Words>
+                <Button x={13} y={70} w={44} h={19} label="No" size={9} fill={C.fill} color={C.ink} />
+                <Button x={63} y={70} w={44} h={19} label="Join" size={9} />
+              </Move>
+              <Tap x={102} y={92} on={beat === 0} />
+              <Tap x={101} y={85} on={asks} />
+            </Phone>
           </>
         );
       },

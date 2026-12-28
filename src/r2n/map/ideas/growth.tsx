@@ -1,4 +1,4 @@
-import { Bird, Bug, Check, CloudDownload, Coffee, Download, Footprints, Lock, Music, Puzzle, ScanFace, Star, Telescope } from 'lucide-react';
+import { Bird, Bug, Check, CloudDownload, Coffee, Download, Footprints, Lock, Music, Nfc, Piano, Puzzle, ScanFace, Star, Telescope } from 'lucide-react';
 import { AppBar, AppIcon, Bar, Block, Button, C, Face, Frame, Icon, Lines, Move, Phone, Photo, Tap, Words } from '../pic';
 import type { Idea } from '../types';
 
@@ -481,7 +481,7 @@ export const ideas: Idea[] = [
     ios: { since: 'Any version', effort: 'library', note: 'That is for the US. Some other countries: EU and South Korea from iOS 15.4, Japan 26.2, Brazil 26.5.' },
     how: 'In the US App Store a normal link is enough, with no permission. In other countries that allow it, you ask Apple first. On Google Play you always join a program first, also in the US. `react-native-iap` has calls for both stores.',
     trap: 'Each country has its own rules, and in the wrong one the store can reject your app. On iOS the country of the store account counts, not where people stand. Google still takes a fee for these sales. Outside the US you must report them to Apple.',
-    unsure: 'These rules change several times a year. We looked in December 2026. A US court case can still bring back an Apple fee there, and Google plans to add more countries on December 31. Read the official pages on the day you build it.',
+    unsure: 'These rules change several times a year. We looked in December 2026. A US court case can still bring back an Apple fee there. Google adds South Africa, South Korea and Turkey on December 31. Read the official pages on the day you build it.',
     docs: [
       { title: 'Apple rules: chapter 3.1.1(a)', url: 'https://developer.apple.com/app-store/review/guidelines/#in-app-purchase' },
       { title: 'Apple docs: external purchase, by region', url: 'https://developer.apple.com/documentation/storekit/external-purchase' },
@@ -489,6 +489,12 @@ export const ideas: Idea[] = [
       { title: 'Google Play: changes for the US', url: 'https://support.google.com/googleplay/android-developer/answer/15582165' },
       { title: 'Google Play: which countries, and the rules', url: 'https://support.google.com/googleplay/android-developer/answer/17161464' },
     ],
+    refs: [
+      { title: 'Spotify: buy audiobooks on the web, from the iPhone app', url: 'https://newsroom.spotify.com/2025-05-01/following-landmark-court-ruling-spotify-submits-new-app-update-to-apple-to-benefit-u-s-consumers/' },
+      { title: 'The Verge: the “Get book” button in the Kindle app', url: 'https://www.theverge.com/news/661719/amazon-app-ios-apple-iphone-ipad-kindle-buy-books' },
+      { title: 'Android blog: more ways to pay, and the plan by country', url: 'https://android-developers.googleblog.com/2026/06/play-expanded-billing.html' },
+    ],
+    seenIn: ['Spotify', 'Kindle'],
     words: 'external purchase link alternative billing web checkout steering DMA EEA entitlement user choice',
     apps: ['media', 'news', 'games'],
     picture: {
@@ -765,6 +771,85 @@ export const ideas: Idea[] = [
             </Move>
             <Tap x={84} y={63} on={beat === 2} />
           </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'take-card-payments',
+    name: 'Take card payments with your phone',
+    what: 'A customer holds a card, a phone or a watch to your phone, and the money is paid. You need no card reader.',
+    use: 'A piano tuner packs up the tools, types €90, and the customer holds a card to the phone. Done, at the front door.',
+    android: { since: 'Android 13', effort: 'library', note: 'That is what Stripe asks for. The phone also needs NFC and Google Play.' },
+    ios: { since: 'iOS 15.4', effort: 'library', note: 'From iPhone XS. Payment companies ask for a newer iOS: Stripe’s library needs iOS 16.' },
+    how: 'A payment company does the hard part. `@stripe/stripe-terminal-react-native` does it on both phones, and Square has `mobile-payments-sdk-react-native`. Your server makes the payment, and the library shows the “hold your card here” page.',
+    trap: 'Apple must say yes first: you ask for one permission to build it and one more to ship it. It works only in some countries. On Android it stops when developer options are on, so your own test phone may say no.',
+    docs: [
+      { title: 'Apple: Tap to Pay on iPhone', url: 'https://developer.apple.com/tap-to-pay/' },
+      { title: 'Apple: in which countries, with which companies', url: 'https://developer.apple.com/tap-to-pay/regions/' },
+      { title: 'Apple design: Tap to Pay on iPhone', url: 'https://developer.apple.com/design/human-interface-guidelines/tap-to-pay-on-iphone' },
+      { title: 'Stripe Terminal for React Native', url: 'https://github.com/stripe/stripe-terminal-react-native' },
+    ],
+    refs: [
+      { title: 'Stripe: which phones can do it, and how it goes', url: 'https://docs.stripe.com/terminal/payments/setup-reader/tap-to-pay' },
+      { title: 'Shopify: sell anywhere in the shop with a phone', url: 'https://www.shopify.com/pos/tap-to-pay' },
+      { title: 'Square: get paid with only an iPhone', url: 'https://squareup.com/us/en/payments/tap-to-pay' },
+      { title: 'SumUp: hairdressers, markets and taxis use it', url: 'https://www.sumup.com/en-us/tap-to-pay/' },
+    ],
+    seenIn: ['Square', 'Shopify POS', 'SumUp Business'],
+    words: 'Tap to Pay on iPhone Android contactless card reader terminal POS point of sale NFC ProximityReader Stripe Terminal Square SoftPOS merchant',
+    hidden: true,
+    apps: ['money', 'shopping', 'food'],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A phone shows 90 euros for a piano tuner. A hand brings a bank card close to the phone, waves go between them, and the phone says paid.',
+      draw: (beat) => {
+        const near = beat === 2;
+        const paid = beat === 3;
+        return (
+          <>
+            <Phone os="ios" cx={101}>
+              <Icon of={Piano} x={12} y={21} size={16} color={C.violet} />
+              <Words x={34} y={33} size={9} bold>
+                Piano tuned
+              </Words>
+              <Words x={60} y={64} size={25} bold middle>
+                €90
+              </Words>
+              <Move show={!paid}>
+                <Block x={12} y={76} w={96} h={22} r={11} fill={beat === 0 ? C.blue : C.fill} />
+                <Move show={beat === 0}>
+                  <Words x={60} y={90.5} size={9.5} bold color={C.on} middle>
+                    Get paid
+                  </Words>
+                </Move>
+                <Move show={beat > 0}>
+                  <Icon of={Nfc} x={19} y={80.5} size={13} color={C.blue} />
+                  <Words x={66} y={90.5} size={8.5} bold color={C.blue} middle>
+                    Hold card here
+                  </Words>
+                </Move>
+              </Move>
+              <Move show={paid} scale={paid ? 1 : 0.5} origin={[60, 87]}>
+                <Block x={12} y={76} w={96} h={22} r={11} fill={C.green} />
+                <Icon of={Check} x={30} y={80} size={14} color={C.on} weight={3} />
+                <Words x={68} y={90.8} size={10} bold color={C.on} middle>
+                  Paid
+                </Words>
+              </Move>
+              <Tap x={98} y={90} on={beat === 0} />
+            </Phone>
+            <g fill="none" stroke={C.blue} strokeWidth={3.5} strokeLinecap="round" style={{ opacity: near ? 1 : 0, transition: 'opacity .3s' }}>
+              <path d="M178 62 Q171 78 178 94" />
+              <path d="M168 54 Q157 78 168 102" />
+            </g>
+            <Move x={near ? 0 : beat === 1 ? 40 : 110} show={beat > 0} rotate={near ? -6 : 0} origin={[226, 78]} ms={600}>
+              <Block x={186} y={50} w={84} h={54} r={7} fill={C.amber} />
+              <Block x={195} y={66} w={15} h={12} r={3} fill={C.paper} />
+              <Lines x={195} y={88} w={[42, 26]} h={4} color={C.paper} />
+            </Move>
+          </>
         );
       },
     },

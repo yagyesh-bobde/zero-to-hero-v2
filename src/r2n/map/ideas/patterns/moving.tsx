@@ -1,4 +1,4 @@
-import { Amphora, Bird, Droplet, Heart, Leaf, Lock, MessageCircle, Mic, Pause, Play, Reply, Search, Send, Soup, Trash2, User, Waves, Wine, X } from 'lucide-react';
+import { Amphora, Bird, Droplet, Flower2, Heart, Leaf, Lock, MessageCircle, Mic, Pause, Play, Reply, Search, Send, Soup, Trash2, User, Waves, Wine, X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Icon, Lines, Move, Phone, Photo, SCREEN, Tag, Tap, Words } from '../../pic';
 import type { Idea } from '../../types';
@@ -660,6 +660,11 @@ export const ideas: Idea[] = [
       { title: 'Android docs: toasts', url: 'https://developer.android.com/guide/topics/ui/notifiers/toasts' },
       { title: 'React Native docs: AccessibilityInfo', url: 'https://reactnative.dev/docs/accessibilityinfo' },
     ],
+    refs: [
+      { title: 'Material Design: snackbar', url: 'https://m3.material.io/components/snackbar/overview' },
+      { title: 'AI Emaily: the Undo bar after a swipe in Gmail', url: 'https://aiemaily.com/blog/gmail-app-swipe-actions-android' },
+    ],
+    seenIn: ['Gmail'],
     words: 'snackbar toast undo message Snackbar ToastAndroid sonner announceForAccessibility deleted',
     apps: ['work', 'chat', 'social'],
     variants: [
@@ -1019,6 +1024,73 @@ export const ideas: Idea[] = [
             <Tap x={83} y={231} on={beat === 2} />
             <Tap x={87} y={205} on={beat === 3} />
           </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'double-tap-like',
+    name: 'Tap a photo twice to like it',
+    what: 'Two quick taps anywhere on the photo, and a big heart pops up. You don’t have to hit the small button.',
+    use: 'A garden club: two taps on the first sunflower of your neighbour, and a heart jumps out of it.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`useTapGesture` with `numberOfTaps: 2` from `react-native-gesture-handler`. If one tap also does something, put both in `useExclusiveGestures`, the double tap first. Draw the heart with Reanimated, and add a small buzz with `expo-haptics`.',
+    trap: 'One tap now has to wait a moment, to see if a second one comes. Nobody sees this gesture, so keep the heart button too: screen readers need it. Two more taps should not take the like away. Only the button does that.',
+    docs: [
+      { title: 'Gesture Handler: tap gesture', url: 'https://docs.swmansion.com/react-native-gesture-handler/docs/gestures/use-tap-gesture/' },
+      { title: 'Gesture Handler: two gestures in one place', url: 'https://docs.swmansion.com/react-native-gesture-handler/docs/composition/overview/' },
+      { title: 'Expo docs: haptics', url: 'https://docs.expo.dev/versions/latest/sdk/haptics/' },
+    ],
+    refs: [
+      { title: '60fps: the big heart in Instagram, step by step', url: 'https://60fps.design/shots/instagram-heart-like-animation' },
+      { title: 'Instagram help: like with two taps', url: 'https://help.instagram.com/277104782407570' },
+      { title: 'Telegram: two taps on a message send a reaction', url: 'https://telegram.org/blog/reactions-spoilers-translations' },
+    ],
+    seenIn: ['Instagram', 'TikTok', 'Telegram'],
+    words: 'double tap to like heart reaction favourite gesture numberOfTaps useTapGesture useExclusiveGestures quick reaction emoji',
+    apps: ['social', 'chat', 'media'],
+    variants: [
+      { name: 'Big heart on the photo', about: 'The heart pops up large and fades away. Good for photos and videos that fill the screen.' },
+      { name: 'Small emoji on a message', about: 'Two taps put your favourite emoji under the message. In Telegram people pick which one it is.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A photo of a flower. A finger taps it once, then once more, and a big heart pops up. The small heart below turns red and the number goes from 41 to 42.',
+      draw: (beat) => {
+        const liked = beat >= 2;
+        const big = beat === 2;
+        return (
+          <>
+            <Phone os="ios" cx={100} bare>
+              <Block x={0} y={0} w={120} h={78} r={0} fill={C.sky} />
+              <Block x={0} y={62} w={120} h={16} r={0} fill={C.green} />
+              <Icon of={Flower2} x={33} y={13} size={54} color={C.amber} weight={2} />
+              <Move show={big} scale={big ? 1 : beat === 3 ? 1.3 : 0.2} rotate={big ? -8 : 0} origin={[60, 40]}>
+                <g transform="translate(30 10) scale(2.5)">
+                  <path d="M12 21 C5 15 2 12 2 8 A5.2 5.2 0 0 1 12 5.6 A5.2 5.2 0 0 1 22 8 C22 12 19 15 12 21 Z" fill={C.rose} stroke={C.on} strokeWidth={1} />
+                </g>
+              </Move>
+              <Tap x={78} y={52} on={beat === 1 || beat === 2} />
+              <Move scale={liked ? 1.15 : 1} origin={[18, 91]}>
+                <g transform="translate(9.6 82) scale(0.7)">
+                  <path d="M12 21 C5 15 2 12 2 8 A5.2 5.2 0 0 1 12 5.6 A5.2 5.2 0 0 1 22 8 C22 12 19 15 12 21 Z" fill={liked ? C.rose : C.paper} stroke={liked ? C.rose : C.ink} strokeWidth={2.4} />
+                </g>
+              </Move>
+              <Words x={32} y={94.5} size={10} bold color={liked ? C.rose : C.ink}>
+                {liked ? '42' : '41'}
+              </Words>
+            </Phone>
+            {[1, 2].map((n) => (
+              <g key={n}>
+                <circle cx={213 + n * 16} cy={70} r={6} fill={beat >= n ? C.rose : C.line} style={{ transition: 'fill .3s' }} />
+              </g>
+            ))}
+            <Words x={237} y={100} size={13} bold middle>
+              {['', 'Tap', 'Tap, tap', 'Liked'][beat]}
+            </Words>
+          </>
         );
       },
     },

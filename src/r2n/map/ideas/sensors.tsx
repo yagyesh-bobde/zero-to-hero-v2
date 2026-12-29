@@ -1,4 +1,4 @@
-import { ArrowUp, Bird, Book, BookOpen, Cctv, Check, Clock, CookingPot, Fingerprint, Fish, Flashlight, Leaf, Lock, MapPin, Moon, Music, Satellite, ScanFace, Sprout, Squirrel, Watch as WatchIcon, Wifi } from 'lucide-react';
+import { ArrowUp, Bird, Book, BookOpen, Cctv, Check, Clock, CookingPot, Fingerprint, Fish, Flashlight, Leaf, Lock, MapPin, Moon, Music, Rabbit, Satellite, ScanFace, Sprout, Squirrel, Watch as WatchIcon, Wifi } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Face, Icon, Lines, LockClock, Move, Note, Phone, Photo, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
@@ -1177,7 +1177,7 @@ export const ideas: Idea[] = [
     android: { since: 'Android 17', effort: 'native', note: 'The first tap asks one question. On older phones Google’s library shows a button that asks in the old way.' },
     ios: { since: 'Any version', effort: 'native', note: 'The first tap still asks one question. After that it doesn’t.' },
     how: 'A small native view: `LocationButton` from Jetpack on Android, `CLLocationButton` on iOS. We found no maintained library yet, so ask your agent for a native component. On Android, put nothing on top of it, or taps do nothing.',
-    trap: 'From January 27, 2027, Google Play **requires** it in apps made for Android 17 that need the exact place only now and then. You can change its colours, but the text comes from a fixed list. Google still calls its library experimental.',
+    trap: 'From January 27, 2027, Google Play **requires** it in apps made for Android 17 that need the exact place only now and then. You can ask for 60 more days. You can change its colours, but not write your own text. Its library is still experimental.',
     unsure: 'Google says the January date may still change. And its pages disagree about the first tap: one says there is no question, a more exact one says there is.',
     docs: [
       { title: 'Android docs: location button', url: 'https://developer.android.com/guide/topics/permissions/private-alternatives/location-button' },
@@ -1618,6 +1618,161 @@ export const ideas: Idea[] = [
               <Tap x={102} y={92} on={beat === 0} />
               <Tap x={101} y={85} on={asks} />
             </Phone>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'camera-button',
+    name: 'Take the photo with a side button',
+    what: 'While your camera is open, a press on a volume button takes the photo. On newer iPhones the camera button on the side does it too.',
+    use: 'A winter animals app: with thick gloves on, one press on the side takes the photo before the rabbit runs off.',
+    android: { since: 'Any version', effort: 'native' },
+    ios: { since: 'iOS 17.2', effort: 'native', note: 'The Camera Control button is on iPhone 16 and newer models that have it. Clicks on some AirPods work from iOS 26.' },
+    how: 'iOS: a small native view with `AVCaptureEventInteraction`. Android: catch the volume keys in `onKeyDown` of `MainActivity`. Both tell JS “take it now”, and `react-native-vision-camera` takes the photo.',
+    trap: 'Only for taking photos and videos: iOS sends the presses only while your camera runs. If you catch a press and do nothing, the button feels broken. On Android, give the volume keys back when the camera page closes.',
+    unsure: 'We found no maintained React Native library for this. The docs of `expo-camera` don’t name these buttons.',
+    docs: [
+      { title: 'Apple docs: AVCaptureEventInteraction', url: 'https://developer.apple.com/documentation/avkit/avcaptureeventinteraction' },
+      { title: 'Apple docs: sliders for the Camera Control button', url: 'https://developer.apple.com/documentation/avfoundation/avcapturecontrol' },
+      { title: 'Android docs: KeyEvent', url: 'https://developer.android.com/reference/android/view/KeyEvent' },
+    ],
+    refs: [
+      { title: 'Apple talk: buttons and AirPods that take the photo', url: 'https://developer.apple.com/videos/play/wwdc2025/253/' },
+      { title: 'Halide: volume buttons, the wish number one', url: 'https://www.lux.camera/halide-1-1-better-faster-stronger/' },
+      { title: 'iDownloadBlog: focus and light on the button in Halide', url: 'https://www.idownloadblog.com/2024/10/01/halide-camera-control-button-exposure-gain-focus-iphone-16/' },
+      { title: 'Newsweek: volume buttons in Instagram and Snapchat', url: 'https://www.newsweek.com/your-iphones-volume-buttons-are-more-just-sound-1827096' },
+    ],
+    seenIn: ['Halide', 'Instagram', 'Snapchat'],
+    words: 'volume button shutter hardware button Camera Control AVCaptureEventInteraction onCameraCaptureEvent AVCaptureControl KEYCODE_VOLUME_DOWN AirPods remote',
+    hidden: true,
+    apps: ['social', 'tools'],
+    variants: [
+      { name: 'Volume buttons', about: 'Up or down takes the photo. Every phone has them, and many people try it by themselves.' },
+      { name: 'Slide on the camera button', about: 'A light press and a slide change the zoom or the light. You choose what it changes. Needs iOS 18.', only: 'ios' },
+      { name: 'A click on the AirPods', about: 'The phone stands far away and you click your ear. Good for group photos. Needs iOS 26 and newer AirPods.', only: 'ios' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A rabbit sits in the snow on a camera screen. A finger presses the button on the side of the phone, the screen flashes, and a small photo of the rabbit lands in the corner.',
+      draw: (beat) => {
+        const pressed = beat === 1 || beat === 2;
+        const taken = beat >= 2;
+        return (
+          <>
+            <Move x={pressed ? -5 : 0} ms={200}>
+              <Block x={208} y={62} w={11} h={42} r={4} fill={C.amber} />
+            </Move>
+            <Phone os="ios" cx={114} bare>
+              <Block x={0} y={0} w={120} h={250} r={0} fill={C.sky} />
+              <path d="M0 74 Q40 58 78 70 T120 64 V250 H0 Z" fill={C.onNight} />
+              <Icon of={Rabbit} x={42} y={26} size={52} color={C.night} weight={1.9} />
+              <Corners x={36} y={20} w={64} h={62} color={pressed ? C.amber : C.night} s={11} width={2.6} />
+              <rect width={120} height={250} fill="#fff" opacity={beat === 2 ? 0.45 : 0} style={{ transition: 'opacity .2s' }} />
+              <Move show={taken} scale={taken ? 1 : 2} origin={[24, 86]} ms={500}>
+                <Block x={5} y={73} w={30} h={30} r={4} fill="#fff" line={C.line} />
+                <Block x={8} y={76} w={24} h={24} r={2} fill={C.sky} />
+                <Icon of={Rabbit} x={11.5} y={79} size={17} color={C.night} />
+              </Move>
+            </Phone>
+            <Move x={pressed ? 0 : 14} show={beat < 3} ms={250}>
+              <circle cx={224} cy={83} r={16} fill={C.ink} opacity={0.18} />
+              <circle cx={224} cy={83} r={9} fill={C.ink} opacity={0.6} stroke={C.paper} strokeWidth={1.5} />
+            </Move>
+            <Words x={244} y={132} size={12} bold middle>
+              {['', 'Press', 'Click!', 'Got it'][beat]}
+            </Words>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'wallet-id',
+    name: 'Show the ID from the phone’s wallet',
+    what: 'The app asks “older than 18?”. The phone shows what it will share, you say yes with your face, and nobody takes a photo of a card.',
+    use: 'A go-kart track: the app learns only that you are old enough to drive. Your birthday and address stay in the wallet.',
+    android: { since: 'Android 9', effort: 'native', note: 'The ID must be in Google Wallet.' },
+    ios: { since: 'iOS 16', effort: 'native', note: 'Each kind of ID needs its own version: from iOS 16.5 for many US states to iOS 26.1 for a US passport.' },
+    how: 'iOS: `PKIdentityRequest`, also called **Verify with Wallet**. Android: Credential Manager with `GetDigitalCredentialOption`. The answer is locked. **Your server** opens it and checks that it is real, never the app.',
+    trap: 'Apple must say yes first, for each piece of data you ask for. On Android you sign up with Google. Few people have such an ID: Apple lists some US states, Puerto Rico, US passports and Japan. So always keep a second way.',
+    unsure: 'We found no maintained React Native library that asks for an ID. In Google’s guide, the Android library still had a beta number in December 2026.',
+    docs: [
+      { title: 'Apple: get started with Verify with Wallet', url: 'https://developer.apple.com/wallet/get-started-with-verify-with-wallet/index.html' },
+      { title: 'Apple docs: PKIdentityRequest', url: 'https://developer.apple.com/documentation/passkit/pkidentityrequest' },
+      { title: 'Google docs: ask for an ID from Google Wallet', url: 'https://developers.google.com/wallet/identity/verify/accepting-ids-from-wallet-online' },
+    ],
+    refs: [
+      { title: 'Uber: how its apps ask for the ID in the wallet', url: 'https://www.uber.com/us/en/blog/scaling-verify-wallet/' },
+      { title: 'Apple news: the ID in the wallet, also inside apps', url: 'https://www.apple.com/newsroom/2024/09/apple-brings-california-drivers-licenses-and-state-ids-to-apple-wallet/' },
+      { title: 'Apple help: what an ID in the wallet shares', url: 'https://support.apple.com/en-us/118260' },
+    ],
+    seenIn: ['Uber', 'Uber Eats'],
+    words: 'Verify with Wallet digital ID mobile driver’s license mDL mdoc age check over 18 KYC identity PKIdentityRequest Digital Credentials Credential Manager passport',
+    hidden: true,
+    apps: ['rides', 'food', 'travel', 'money'],
+    variants: [
+      { name: 'Only “old enough”', about: 'You get yes or no for an age, like 18 or 21. No name and no birthday. Best for most apps.' },
+      { name: 'Who you are', about: 'Name, address, photo or the right to drive. For renting a car or opening a bank account. Ask only for what you need.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'A go-kart app asks for an age check. The phone shows that it will share only “Over 18” from the ID card. A finger taps Share, and the app shows a green tick. The name and the birthday stay locked on the card.',
+      draw: (beat) => {
+        const sheet = beat === 1 || beat === 2;
+        const done = beat === 3;
+        return (
+          <>
+            <Phone os="ios" cx={98}>
+              <Move show={!sheet}>
+                <AppBar title="Go-karts" />
+              </Move>
+              <Move show={beat === 0}>
+                <Lines x={11} y={42} w={[92, 70]} gap={10} h={5} />
+                <Button x={10} y={68} w={100} h={20} label="Check my age" size={9} />
+              </Move>
+              <Move show={done} scale={done ? 1 : 0.5} origin={[60, 66]}>
+                <circle cx={60} cy={58} r={18} fill={C.green} />
+                <Icon of={Check} x={47} y={45} size={26} color={C.on} weight={3} />
+                <Words x={60} y={93} size={11} bold middle>
+                  Ready to race
+                </Words>
+              </Move>
+              <Move show={sheet} y={sheet ? 0 : 60}>
+                <rect width={120} height={250} fill={C.ink} opacity={0.3} />
+                <Block x={5} y={24} w={110} h={150} r={12} fill={C.paper} line={C.line} />
+                <Words x={60} y={39} size={9} bold middle>
+                  Share from your ID?
+                </Words>
+                <Block x={12} y={46} w={96} h={20} r={6} />
+                <Icon of={Check} x={17} y={50} size={12} color={C.green} weight={3} />
+                <Words x={34} y={59.5} size={9.5} bold>
+                  Over 18
+                </Words>
+                <Button x={12} y={73} w={96} h={20} label={beat === 2 ? '' : 'Share'} size={9} />
+                <Move show={beat === 2}>
+                  <Icon of={ScanFace} x={52} y={75} size={16} color={C.on} />
+                </Move>
+              </Move>
+              <Tap x={106} y={84} on={beat === 0} />
+              <Tap x={92} y={85} on={beat === 1} />
+            </Phone>
+            <Block x={199} y={42} w={74} h={98} r={8} fill={C.paper} line={C.line} />
+            <Block x={199} y={42} w={74} h={14} r={6} fill={C.violet} />
+            <Face x={215} y={74} r={10} fill={C.violet} />
+            {[0, 1].map((i) => (
+              <g key={i}>
+                <Lines x={i ? 206 : 231} y={i ? 94 : 72} w={[i ? 44 : 22]} h={5} />
+                <Icon of={Lock} x={258} y={i ? 91 : 69} size={10} color={C.soft} />
+              </g>
+            ))}
+            <Block x={204} y={109} w={64} h={22} r={6} fill={beat >= 1 ? C.green : C.fill} />
+            <Words x={236} y={124} size={11} bold middle color={beat >= 1 ? C.on : C.ink}>
+              Over 18
+            </Words>
           </>
         );
       },

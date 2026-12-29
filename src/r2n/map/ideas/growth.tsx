@@ -608,6 +608,12 @@ export const ideas: Idea[] = [
       { title: 'react-native-wallet-manager', url: 'https://github.com/dev-family/react-native-wallet-manager' },
       { title: '@reeq/react-native-passkit', url: 'https://github.com/reeq-dev/react-native-passkit' },
     ],
+    refs: [
+      { title: 'Ticketmaster help: put your ticket in the wallet', url: 'https://help.ticketmaster.com/hc/en-us/articles/9612381551761-How-do-I-use-Apple-or-Google-Wallet' },
+      { title: 'Apple help: a boarding pass in the wallet', url: 'https://support.apple.com/en-us/123179' },
+      { title: 'Google help: flight and event tickets in the wallet', url: 'https://support.google.com/wallet/answer/12059256?hl=en' },
+    ],
+    seenIn: ['Ticketmaster'],
     words: 'pkpass passkit apple wallet google wallet loyalty card boarding pass event ticket membership',
     hidden: true,
     apps: ['travel', 'shopping', 'food'],

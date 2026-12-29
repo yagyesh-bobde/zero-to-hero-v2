@@ -2,6 +2,20 @@
 
 What each nightly run added, fixed and skipped, newest first. The run reads this so it doesn't repeat itself. See `NIGHTLY.md`.
 
+## 2026-12-30
+- Added: `camera-button` (Take the photo with a side button), `wallet-id` (Show the ID from the phone’s wallet), `streaming-answer` (An answer
+  that appears word by word), `drag-to-reorder` (Hold and drag to change the order), `offline-map` (A map that works without internet)
+- Fixed: `chart-scrub` (`react-native-graph` says it works with Skia up to 2.14 only, and it has a new address), `location-button` (Google
+  now names 60 more days you can ask for), and `seenIn` and `refs` for `map-with-sheet` and `wallet-pass`
+- Checked, nothing to change: `mix-sounds`, `own-model` and `faces-and-poses` still wait for version 1.1 of their libraries.
+  `cast-to-tv` still has only a beta of version 5. `icon-shortcuts` has no new version.
+- Not sure enough, so left out: AllTrails for `offline-map` (its help page did not open), Turo for `wallet-id` (Apple named it in
+  2024, but a news site could not find it working in 2025), and `seenIn` for `apple-google-pay` (the page that
+  names the apps did not open).
+- Skipped: asking the store for the age group of a person (the tools from Apple, Google and Expo are there, but we found no page that names a
+  popular app that uses it). Another idea for later: a row of emoji to answer a message.
+- Worth a look on another night: after December 31, check that Google really opened the three new countries in `pay-outside-store`.
+
 ## 2026-12-29
 - Added: `rolling-number` (Numbers that roll to the new value), `screen-stays-on` (A screen that stays on while you cook), `double-tap-like`
   (Tap a photo twice to like it), `take-card-payments` (Take card payments with your phone), `join-wifi` (Join a Wi-Fi from inside your app)

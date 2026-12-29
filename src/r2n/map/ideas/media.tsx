@@ -1202,4 +1202,82 @@ export const ideas: Idea[] = [
       },
     },
   },
+  {
+    id: 'streaming-answer',
+    name: 'An answer that appears word by word',
+    what: 'You ask an AI something, and the answer grows on the screen while it is still being made. You read along and don’t wait.',
+    use: 'A museum app: ask why the knight has no nose, and the story is there to read before you reach the next room.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: 'Get the text in pieces with `fetch` from `expo/fetch`. The one inside React Native waits for the end. Draw it with `react-native-enriched-markdown`: `streaming` fades new words in and hides half-finished bold marks.',
+    trap: 'Always show a stop button. If people scroll up to read, don’t pull them back down. Turn `streaming` off at the end, or the last part can stay hidden. Keep the text you have when the internet drops.',
+    docs: [
+      { title: 'Enriched Markdown: text that streams in', url: 'https://docs.swmansion.com/enriched-markdown/rich-text-formatting/markdown-streaming/' },
+      { title: 'Expo docs: fetch that reads in pieces', url: 'https://docs.expo.dev/versions/latest/sdk/expo/' },
+      { title: 'Apple design guide: generative AI', url: 'https://developer.apple.com/design/human-interface-guidelines/generative-ai' },
+    ],
+    refs: [
+      { title: 'Margelo: a chat app like ChatGPT in React Native', url: 'https://margelo.com/blog/building-native-llm-chat-app-with-rag' },
+      { title: 'Frontkit: what a streaming screen is, and why', url: 'https://thefrontkit.com/blogs/what-is-streaming-ui-in-ai-applications' },
+      { title: 'MultitaskAI: what makes a good chat screen', url: 'https://multitaskai.com/blog/chat-ui-design/' },
+    ],
+    seenIn: ['ChatGPT', 'Claude', 'Gemini'],
+    words: 'streaming LLM AI chat tokens typing effect markdown server-sent events SSE ReadableStream expo/fetch react-native-streamdown stop generating chatbot',
+    apps: ['chat', 'learning', 'work', 'tools'],
+    variants: [
+      { name: 'New words fade in', about: 'Each word gets clear in a short moment. Calm to read. `react-native-enriched-markdown` does this by itself.' },
+      { name: 'Words come at an even speed', about: 'The internet brings text in bumps. `smooth` spreads it out, and is late by one second at most.' },
+      { name: 'All at once, when it is done', about: 'For long jobs, like a report: show what it is doing now, and send a notification at the end.' },
+    ],
+    picture: {
+      beats: 5,
+      still: 2,
+      alt: 'A question about a knight without a nose goes out. The answer grows on the screen, a few words at a time, with a stop button under it, until it is complete.',
+      draw: (beat) => {
+        const rows = [['Long ago', 'he fell off'], ['the wall.', 'His nose'], ['broke first.']];
+        const count = [0, 1, 3, 4, 5][beat];
+        const busy = beat < 4;
+        return (
+          <>
+            <Phone os="android" cx={106}>
+              <Block x={18} y={19} w={94} h={18} r={8} fill={C.blue} />
+              <Words x={65} y={31.2} size={9} bold middle color={C.on}>
+                Where’s his nose?
+              </Words>
+              <Move show={beat === 0}>
+                {[0, 1, 2].map((i) => (
+                  <circle key={i} cx={14 + i * 9} cy={50} r={2.8} fill={C.soft} />
+                ))}
+              </Move>
+              {rows.map((row, r) =>
+                row.map((text, i) => {
+                  const n = r * 2 + i;
+                  return (
+                    <Move key={n} show={n < count} y={n < count ? 0 : 4}>
+                      <Words x={i ? [59, 55][r] : 10} y={53 + r * 14} size={10.5} bold={n === count - 1 && busy} color={n === count - 1 && busy ? C.violet : C.ink}>
+                        {text}
+                      </Words>
+                    </Move>
+                  );
+                }),
+              )}
+              <Block x={8} y={88} w={104} h={18} r={9} />
+              <Lines x={17} y={95} w={[44]} h={4} />
+              <circle cx={102} cy={97} r={7} fill={C.ink} />
+              <Move show={busy}>
+                <rect x={99.2} y={94.2} width={5.6} height={5.6} rx={1} fill={C.paper} />
+              </Move>
+              <Move show={!busy}>
+                <Icon of={Mic} x={97.5} y={92.5} size={9} color={C.paper} weight={2.6} />
+              </Move>
+            </Phone>
+            <Icon of={Sparkles} x={224} y={52} size={34} color={busy ? C.violet : C.soft} />
+            <Words x={241} y={108} size={12} bold middle>
+              {['Asked', 'Reading', 'Reading', 'Reading', 'Done'][beat]}
+            </Words>
+          </>
+        );
+      },
+    },
+  },
 ];

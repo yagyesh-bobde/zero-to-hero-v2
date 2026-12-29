@@ -1095,4 +1095,71 @@ export const ideas: Idea[] = [
       },
     },
   },
+  {
+    id: 'drag-to-reorder',
+    name: 'Hold and drag to change the order',
+    what: 'Hold a row and it lifts up. Drag it to a new place, and the other rows step aside. Let go and it stays there.',
+    use: 'A choir app: ten minutes before the concert you drag the moon song to the top, and every singer sees the new order.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`react-native-reorderable-list` for a long list: it is a `FlatList` with dragging. `react-native-sortables` for a grid or a short list. Both need `react-native-gesture-handler` and `react-native-reanimated`. Add a small buzz when the row lifts.',
+    trap: 'Dragging must not fight with scrolling: start after a short hold, or only on a handle. Some people can’t drag, so also offer “Move up” and “Move down”. Save the new order at once, and put the row back if saving fails.',
+    docs: [
+      { title: 'react-native-reorderable-list', url: 'https://github.com/omahili/react-native-reorderable-list' },
+      { title: 'react-native-sortables', url: 'https://github.com/MatiPl01/react-native-sortables' },
+      { title: 'React Native docs: actions for screen readers', url: 'https://reactnative.dev/docs/accessibility' },
+    ],
+    refs: [
+      { title: 'Todoist help: hold a task and drag it', url: 'https://www.todoist.com/help/todoist/features/introduction-to-tasks-080OAXric' },
+      { title: 'Spotify help: change the order of the queue', url: 'https://support.spotify.com/us/article/play-queue/' },
+      { title: 'Envy Design: handles, arrows and a line for the new place', url: 'https://envydesign.jp/patterns/en/touch-drag-reorder/' },
+    ],
+    seenIn: ['Todoist', 'Spotify'],
+    words: 'drag and drop reorder sort sortable list grid draggable handle rearrange move up move down priority queue playlist DraggableFlatList',
+    apps: ['work', 'media', 'tools', 'travel'],
+    variants: [
+      { name: 'Hold anywhere on the row', about: 'Clean, with no extra icon, but nobody can see that it works. Say it once in a small tip.' },
+      { name: 'A handle on the row', about: 'Small lines at the edge show that the row can move. Dragging starts at once, and the rest of the row still scrolls.' },
+      { name: 'A grid of photos', about: 'Drag a photo to first place to make it the cover. The others flow around it.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A list of three songs. A finger holds the last one, Moon song, and it lifts up. It moves to the top while the other two step down, and it stays there.',
+      draw: (beat) => {
+        const lifted = beat === 1 || beat === 2;
+        const moved = beat >= 2;
+        const row = (title: string, fill: string, y: number) => (
+          <>
+            <Block x={8} y={y} w={104} h={20} r={6} fill={fill} />
+            <Words x={16} y={y + 13.5} size={10} bold color={fill === C.fill ? C.ink : C.on}>
+              {title}
+            </Words>
+            <Lines x={96} y={y + 6} w={[10, 10, 10]} gap={3.6} h={1.6} color={fill === C.fill ? C.soft : C.on} />
+          </>
+        );
+        return (
+          <>
+            <Phone os="ios" cx={140}>
+              <AppBar title="Tonight" />
+              <Move y={moved ? 23 : 0}>{row('Sea song', C.fill, 36)}</Move>
+              <Move y={moved ? 23 : 0}>{row('Rain song', C.fill, 59)}</Move>
+              <Move y={moved ? -46 : 0} scale={lifted ? 1.05 : 1} rotate={lifted ? -2 : 0} origin={[60, 92]} ms={600}>
+                <Move show={lifted}>
+                  <Block x={9} y={85} w={104} h={21} r={6} fill={C.ink} opacity={0.2} />
+                </Move>
+                {row('Moon song', C.violet, 82)}
+                <Tap x={84} y={96} on={lifted} hold />
+              </Move>
+            </Phone>
+            {[1, 2, 3].map((n) => (
+              <Words key={n} x={24} y={89 + (n - 1) * 34.5} size={15} bold middle color={n === 1 && moved ? C.violet : C.soft}>
+                {n}
+              </Words>
+            ))}
+          </>
+        );
+      },
+    },
+  },
 ];

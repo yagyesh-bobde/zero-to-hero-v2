@@ -1,4 +1,4 @@
-import { Bell, Bike, Bird, Camera, Check, Clock, Languages, Pause, Plus, Search, Timer, Wheat, Wifi, WifiOff, X } from 'lucide-react';
+import { Bell, Bike, Bird, Camera, Car, Check, Clock, Languages, Pause, Plus, Search, Timer, TreePine, Wheat, Wifi, WifiOff, X } from 'lucide-react';
 import { AppBar, Bar, Block, Button, C, Face, Icon, Lines, Move, Phone, Photo, Tag, Tap, Words } from '../../pic';
 import type { Idea } from '../../types';
 
@@ -638,6 +638,11 @@ export const ideas: Idea[] = [
       { title: 'react-native-true-sheet', url: 'https://github.com/lodev09/react-native-true-sheet' },
       { title: 'expo-maps', url: 'https://docs.expo.dev/versions/latest/sdk/maps/' },
     ],
+    refs: [
+      { title: 'Eleken: sheets in Apple Maps and Google Maps', url: 'https://www.eleken.co/blog-posts/bottom-sheet-ui' },
+      { title: 'LogRocket: when a sheet should leave the map free', url: 'https://blog.logrocket.com/ux-design/bottom-sheets-optimized-ux/' },
+    ],
+    seenIn: ['Google Maps', 'Apple Maps'],
     words: 'map bottom sheet detents snap points MapView markers react-native-maps ride hailing delivery store locator',
     apps: ['rides', 'food', 'travel', 'cars'],
     variants: [
@@ -874,6 +879,77 @@ export const ideas: Idea[] = [
                 {card}
               </Phone>
             </Move>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'offline-map',
+    name: 'A map that works without internet',
+    what: 'You pick a part of the map and save it at home. Later, with no signal, that part still opens, zooms and shows where you are.',
+    use: 'A mushroom app: save the forest at breakfast, and in the middle of the trees you still find the way back to the car.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`@maplibre/maplibre-react-native`: `OfflineManager.createPack` takes the corners and the zoom steps, and tells you how far it is. `@rnmapbox/maps` has the same with Mapbox maps. The blue dot comes from GPS, which needs no internet.',
+    trap: 'The company behind the map decides what you may save. The free OpenStreetMap server **forbids** it, and Mapbox has a limit. Each deeper zoom step makes the files much bigger. Show the size, and let people delete and update.',
+    docs: [
+      { title: 'MapLibre for React Native', url: 'https://github.com/maplibre/maplibre-react-native' },
+      { title: 'Mapbox for React Native: offlineManager', url: 'https://rnmapbox.github.io/docs/components/offlineManager' },
+      { title: 'Mapbox docs: limits for saved maps', url: 'https://docs.mapbox.com/android/maps/guides/offline/concepts/' },
+    ],
+    refs: [
+      { title: 'Google Maps help: save an area, use it offline', url: 'https://support.google.com/maps/answer/6291838?hl=en&co=GENIE.Platform%3DAndroid' },
+      { title: 'Organic Maps: the whole app works offline', url: 'https://organicmaps.app/' },
+      { title: 'OpenStreetMap: what its free map server allows', url: 'https://operations.osmfoundation.org/policies/tiles/' },
+    ],
+    seenIn: ['Google Maps', 'Organic Maps'],
+    words: 'offline maps download area region tiles tile pack MapLibre Mapbox createPack no signal hiking GPS navigation OpenStreetMap',
+    apps: ['rides', 'travel', 'fitness'],
+    variants: [
+      { name: 'Draw a box on the map', about: 'People move and zoom the map until the box holds what they need. Shows the size before the download.' },
+      { name: 'Save one route', about: 'One tap on a hike saves only the land around the path. Small and quick, and nobody has to think about corners.' },
+      { name: 'Whole countries from a list', about: 'Pick a country or a region by name. Good for long trips. The files are big, so wait for Wi-Fi.' },
+    ],
+    picture: {
+      beats: 5,
+      still: 3,
+      alt: 'A finger saves a square part of a map. Then the internet is gone: the map around the square is empty, but inside the square the streets are still there and the blue dot walks on.',
+      draw: (beat) => {
+        const saved = beat >= 2;
+        const offline = beat >= 3;
+        return (
+          <>
+            <Phone os="android" cx={104} bare>
+              <Town />
+              {[[18, 17], [44, 13], [47, 33]].map(([x, y]) => (
+                <Icon key={x} of={TreePine} x={x} y={y} size={17} color={C.green} />
+              ))}
+              <Icon of={Car} x={84} y={42} size={17} color={C.ink} />
+              <Move show={offline}>
+                <path d="M0 0 H120 V250 H0 Z M16 10 V78 H104 V10 Z" fillRule="evenodd" fill={C.paper} />
+                <path d="M0 26 H16 M0 52 H16 M104 26 H120 M104 52 H120" stroke={C.line} strokeWidth={1} />
+              </Move>
+              <rect x={16} y={10} width={88} height={68} rx={3} fill="none" stroke={saved ? C.green : C.blue} strokeWidth={3} strokeDasharray={saved ? undefined : '7 5'} />
+              <Move show={offline} x={beat === 4 ? 32 : 0} y={beat === 4 ? -4 : 0} ms={900}>
+                <circle cx={44} cy={66} r={10} fill={C.blue} opacity={0.25} />
+                <circle cx={44} cy={66} r={5.5} fill={C.blue} stroke={C.on} strokeWidth={2} />
+              </Move>
+              <Move show={!saved}>
+                <Button x={16} y={84} w={88} h={19} label={beat === 0 ? 'Save this part' : ''} size={9} />
+                <Move show={beat === 1}>
+                  <Bar x={26} y={91} w={68} h={5} value={beat === 0 ? 0 : 0.7} fill={C.on} track={C.night} />
+                </Move>
+              </Move>
+              <Move show={saved}>
+                <Button x={16} y={84} w={88} h={19} label="Saved" size={9} fill={C.green} />
+              </Move>
+              <Tap x={104} y={100} on={beat === 0} />
+            </Phone>
+            <Icon of={offline ? WifiOff : Wifi} x={222} y={52} size={36} color={offline ? C.rose : C.green} />
+            <Words x={240} y={110} size={11} bold middle>
+              {offline ? 'No signal' : 'At home'}
+            </Words>
           </>
         );
       },

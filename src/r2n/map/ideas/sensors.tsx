@@ -1778,4 +1778,75 @@ export const ideas: Idea[] = [
       },
     },
   },
+  {
+    id: 'raise-to-listen',
+    name: 'Hold it to your ear to listen in private',
+    what: 'A voice message plays out loud. Lift the phone to your ear: now only you hear it, and the screen goes dark.',
+    use: 'A babysitter app: the baby sleeps at last, so you lift the phone to your ear and hear the message from the parents.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library', note: 'In Apple’s own app it does not work on iPhone Duo.' },
+    how: '`react-native-incall-manager` is made for calls: near your ear it turns the screen off, moves the sound to the ear speaker and sends `Proximity` with `isNear`. `expo-audio` can move the sound too, with `shouldRouteThroughEarpiece`.',
+    trap: 'Switch the sensor off when the message ends, or a finger near the top makes the screen black. Leave the sound alone when headphones are on. On iOS, `shouldRouteThroughEarpiece` works only together with `allowsRecording`.',
+    unsure: 'The page of `react-native-incall-manager` doesn’t say if it is ready for the New Architecture. Its last version is from September 2026. Try it early.',
+    docs: [
+      { title: 'react-native-incall-manager', url: 'https://github.com/react-native-webrtc/react-native-incall-manager' },
+      { title: 'Expo docs: audio', url: 'https://docs.expo.dev/versions/latest/sdk/audio/' },
+      { title: 'Apple docs: proximity monitoring', url: 'https://developer.apple.com/documentation/uikit/uidevice/isproximitymonitoringenabled' },
+      { title: 'Android reference: screen off when near', url: 'https://developer.android.com/reference/android/os/PowerManager#PROXIMITY_SCREEN_OFF_WAKE_LOCK' },
+    ],
+    refs: [
+      { title: 'WhatsApp help: play a voice message at your ear', url: 'https://faq.whatsapp.com/1165411581043811/?cms_platform=iphone' },
+      { title: 'Apple: Raise to Listen in Messages', url: 'https://support.apple.com/en-my/guide/iphone/iph2e42d3117/ios' },
+      { title: 'Telegram: the words of its two settings', url: 'https://translations.telegram.org/screenshots/13023/phrase/RaiseToListenInfo' },
+    ],
+    seenIn: ['WhatsApp', 'Telegram', 'Apple Messages'],
+    words: 'proximity sensor earpiece raise to listen raise to speak voice message ear speaker receiver loudspeaker isProximityMonitoringEnabled PROXIMITY_SCREEN_OFF_WAKE_LOCK',
+    hidden: true,
+    apps: ['chat'],
+    variants: [
+      { name: 'The sound moves to your ear', about: 'You press play first. Near the ear it is private, away from the head it is loud. WhatsApp does it.' },
+      { name: 'Lifting it starts the message', about: 'No tap at all: lift the phone, and the new message plays. Let people switch this off.' },
+      { name: 'Lift it again to answer', about: 'After the message, lower the phone and lift it once more: now it records. Say so with a short tone.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A phone plays a voice message out loud, with big sound waves. The person lifts it to the ear. The screen goes dark and only small waves go into the ear.',
+      draw: (beat) => {
+        const near = beat === 1 || beat === 2;
+        const quiet = beat === 2;
+        return (
+          <>
+            <path d="M126 180 C126 146 158 134 190 134 C222 134 254 146 254 180 Z" fill={C.blue} />
+            <Block x={178} y={108} w={24} h={34} r={8} fill={C.amber} />
+            <circle cx={150} cy={78} r={10} fill={C.amber} />
+            <circle cx={230} cy={78} r={10} fill={C.amber} />
+            <circle cx={190} cy={76} r={40} fill={C.amber} />
+            <path d="M150 70 C150 26 230 26 230 70 C214 50 166 50 150 70 Z" fill={C.ink} />
+            <circle cx={176} cy={78} r={3.5} fill={C.ink} />
+            <circle cx={204} cy={78} r={3.5} fill={C.ink} />
+            <path d={quiet ? 'M176 94 Q190 106 204 94' : 'M180 97 H200'} fill="none" stroke={C.ink} strokeWidth={3} strokeLinecap="round" />
+            <Move x={near ? 74 : 0} y={near ? -14 : 0} rotate={near ? 8 : 0} origin={[56, 100]} ms={700}>
+              <Block x={34} y={58} w={48} h={90} r={10} fill={C.ink} />
+              <Block x={38} y={62} w={40} h={82} r={7} fill={quiet ? C.night : C.paper} />
+              <Move show={!quiet}>
+                <Block x={42} y={90} w={32} h={20} r={8} fill={C.green} />
+                {[5, 10, 7, 12, 6].map((h, i) => (
+                  <Block key={i} x={47 + i * 5} y={100 - h / 2} w={2.6} h={h} r={1.3} fill={C.on} />
+                ))}
+              </Move>
+            </Move>
+            <Move show={!near} scale={near ? 0.4 : 1} origin={[58, 50]}>
+              {[12, 22, 32].map((r) => (
+                <path key={r} d={`M${58 - r} ${50 - r * 0.35} A${r * 1.1} ${r * 1.1} 0 0 1 ${58 + r} ${50 - r * 0.35}`} fill="none" stroke={C.green} strokeWidth={4} strokeLinecap="round" />
+              ))}
+            </Move>
+            <Words x={56} y={170} size={11} bold middle>
+              {near ? (quiet ? 'Only for you' : '') : 'Out loud'}
+            </Words>
+          </>
+        );
+      },
+    },
+  },
 ];

@@ -223,6 +223,11 @@ export const ideas: Idea[] = [
       { title: 'Android docs: apps for cars', url: 'https://developer.android.com/training/cars' },
       { title: 'react-native-auto-play', url: 'https://github.com/Iternio-Planning-AB/react-native-auto-play' },
     ],
+    refs: [
+      { title: 'Spotify help: ways to use it in the car', url: 'https://support.spotify.com/us/article/spotify-in-the-car/' },
+      { title: '9to5Mac: a big list of CarPlay apps, by kind', url: 'https://9to5mac.com/best-carplay-apps/' },
+    ],
+    seenIn: ['Spotify', 'Waze', 'Google Maps'],
     words: 'CarPlay Android Auto Automotive OS CPTemplate Car App Library entitlement driver navigation',
     apps: ['rides', 'media', 'cars', 'chat'],
     variants: [

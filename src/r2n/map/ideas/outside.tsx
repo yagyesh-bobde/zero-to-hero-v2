@@ -1267,6 +1267,11 @@ export const ideas: Idea[] = [
       { title: 'Apple docs: custom keyboards', url: 'https://developer.apple.com/documentation/uikit/creating-a-custom-keyboard' },
       { title: 'Apple review rules: 4.4.1', url: 'https://developer.apple.com/app-store/review/guidelines/#extensions' },
     ],
+    refs: [
+      { title: 'Microsoft: what the SwiftKey keyboard can do', url: 'https://support.microsoft.com/en-us/swiftkey' },
+      { title: 'Gboard help: set up the keyboard and its languages', url: 'https://support.google.com/gboard/answer/7068494?hl=en' },
+    ],
+    seenIn: ['Gboard', 'Microsoft SwiftKey'],
     lesson: 'possible/extensions',
     words: 'InputMethodService IME UIInputViewController keyboard extension full access emoji',
     apps: ['tools', 'chat'],
@@ -1458,6 +1463,10 @@ export const ideas: Idea[] = [
       { title: 'Apple docs: Live Caller ID Lookup', url: 'https://developer.apple.com/documentation/identitylookup/getting-up-to-date-calling-and-blocking-information-for-your-app' },
       { title: 'Android reference: the call screening role', url: 'https://developer.android.com/reference/android/app/role/RoleManager#ROLE_CALL_SCREENING' },
     ],
+    refs: [
+      { title: 'MacRumors: Truecaller names the caller live on iPhone', url: 'https://www.macrumors.com/2025/01/22/truecaller-ios-update-real-time-caller-id-support/' },
+    ],
+    seenIn: ['Truecaller'],
     words: 'CallScreeningService CXCallDirectoryProvider CallKit spam blocker phone number Live Caller ID Lookup',
     hidden: true,
     apps: ['tools', 'chat'],

@@ -481,7 +481,7 @@ export const ideas: Idea[] = [
     ios: { since: 'Any version', effort: 'library', note: 'That is for the US. Some other countries: EU and South Korea from iOS 15.4, Japan 26.2, Brazil 26.5.' },
     how: 'In the US App Store a normal link is enough, with no permission. In other countries that allow it, you ask Apple first. On Google Play you always join a program first, also in the US. `react-native-iap` has calls for both stores.',
     trap: 'Each country has its own rules, and in the wrong one the store can reject your app. On iOS the country of the store account counts, not where people stand. Google still takes a fee for these sales. Outside the US you must report them to Apple.',
-    unsure: 'These rules change several times a year. We looked in December 2026. A US court case can still bring back an Apple fee there. Google adds South Africa, South Korea and Turkey on December 31. Read the official pages on the day you build it.',
+    unsure: 'These rules change several times a year. We looked in December 2026. A US court case can still bring back an Apple fee there. On Google’s list, South Africa, South Korea and Turkey start on December 31, 2026. Read the official pages again.',
     docs: [
       { title: 'Apple rules: chapter 3.1.1(a)', url: 'https://developer.apple.com/app-store/review/guidelines/#in-app-purchase' },
       { title: 'Apple docs: external purchase, by region', url: 'https://developer.apple.com/documentation/storekit/external-purchase' },

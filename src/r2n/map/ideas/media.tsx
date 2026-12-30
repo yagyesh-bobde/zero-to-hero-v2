@@ -1,4 +1,4 @@
-import { Bell, Box, Cast, CloudOff, CloudRain, Cpu, Dog, Flame, Headphones, Leaf, Mic, Music, Pause, Phone as Call, PhoneOff, Play, SkipBack, SkipForward, Sparkles, TrainFront, Volume2 } from 'lucide-react';
+import { Bell, Box, Cast, CloudOff, CloudRain, Cpu, Dog, FastForward, Flame, Headphones, Leaf, Mic, Music, Pause, Phone as Call, PhoneOff, Play, Rabbit, SkipBack, SkipForward, Sparkles, TrainFront, Volume2, Wheat } from 'lucide-react';
 import { AppBar, AppIcon, Bar, Block, Button, C, Face, Frame, HomeIcons, Icon, Lines, LockClock, Move, Phone, Photo, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
 
@@ -1274,6 +1274,130 @@ export const ideas: Idea[] = [
             <Icon of={Sparkles} x={224} y={52} size={34} color={busy ? C.violet : C.soft} />
             <Words x={241} y={108} size={12} bold middle>
               {['Asked', 'Reading', 'Reading', 'Reading', 'Done'][beat]}
+            </Words>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'hold-to-speed-up',
+    name: 'Hold a video to play it faster',
+    what: 'Press on the video and keep your finger there: it runs twice as fast. Let go, and it plays at normal speed again.',
+    use: 'A pottery course: hold while the clay spins for a long time, and let go when the hands start to shape the cup.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: 'With `expo-video`, `onLongPress` of a `Pressable` sets `player.playbackRate` to 2, and `onPressOut` sets it back to 1. Voices don’t get squeaky, because `preservesPitch` is on by default. `react-native-video` has `rate`.',
+    trap: 'Nobody finds it alone, so show a small “2×” while the finger is down. It must not fight with the swipe to the next video. Holding is hard for some people: also put the speed in a menu.',
+    docs: [
+      { title: 'Expo docs: video', url: 'https://docs.expo.dev/versions/latest/sdk/video/' },
+      { title: 'React Native docs: Pressable', url: 'https://reactnative.dev/docs/pressable' },
+      { title: 'react-native-video', url: 'https://github.com/TheWidlarzGroup/react-native-video' },
+    ],
+    refs: [
+      { title: 'Tom’s Guide: hold a YouTube video for double speed', url: 'https://www.tomsguide.com/computing/mobile-apps/ive-been-watching-youtube-wrong-this-hidden-mobile-feature-is-a-game-changer' },
+      { title: 'MacRumors: hold the edge of a Reel, like on TikTok', url: 'https://www.macrumors.com/2025/03/28/instagram-new-fast-forward-feature/' },
+      { title: 'Accessible Android: the same with a screen reader', url: 'https://accessibleandroid.com/quick-tip-playing-a-video-temporarily-at-double-speed-in-the-youtube-android-app/' },
+    ],
+    seenIn: ['YouTube', 'Instagram', 'TikTok'],
+    words: 'long press 2x speed double speed fast forward playbackRate playback speed video player reels shorts preservesPitch',
+    apps: ['media', 'social', 'learning'],
+    variants: [
+      { name: 'Hold anywhere on the video', about: 'Easy to hit, also with the phone on its side. YouTube does it. Pick it when a hold does nothing else.' },
+      { name: 'Hold only the left or right edge', about: 'The middle stays free for another hold, like a menu. Instagram does it in Reels.' },
+      { name: 'A speed that stays', about: 'A menu from half speed to double speed. Pick it for long talks and lessons, next to the hold.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A video of a running rabbit on a phone that lies on its side. A finger holds the video, a badge with 2× shows, and the rabbit and the bar below run much faster. The finger lets go and it is normal again.',
+      draw: (beat) => {
+        const fast = beat === 1 || beat === 2;
+        const at = [0.08, 0.24, 0.72, 0.8][beat];
+        return (
+          <Frame x={26} y={23} w={228} h={134} r={14} edge={6} fill={C.sky}>
+            <circle cx={190} cy={30} r={12} fill={C.amber} />
+            <path d="M0 98 Q60 76 120 94 T228 86 V134 H0 Z" fill={C.green} />
+            <Move x={at * 176} ms={beat === 2 ? 900 : 600}>
+              <Move show={fast}>
+                <path d="M-4 66 H8 M-10 76 H6 M-4 86 H8" stroke={C.on} strokeWidth={3} strokeLinecap="round" />
+              </Move>
+              <Icon of={Rabbit} x={12} y={54} size={42} color={C.ink} weight={2} />
+            </Move>
+            <Move show={fast} scale={fast ? 1 : 0.6} origin={[114, 22]}>
+              <Block x={84} y={9} w={60} h={25} r={12.5} fill={C.ink} />
+              <Words x={106} y={26.5} size={14} bold middle color={C.paper}>
+                2×
+              </Words>
+              <Icon of={FastForward} x={120} y={14.5} size={14} color={C.paper} />
+            </Move>
+            <Bar x={14} y={118} w={200} h={6} value={at + 0.08} fill={C.rose} track={C.on} />
+            <Tap x={196} y={70} on={fast} hold />
+          </Frame>
+        );
+      },
+    },
+  },
+  {
+    id: 'talk-over-music',
+    name: 'A voice that makes the music quieter',
+    what: 'Music from another app plays. Your app says one sentence, the music goes down for that moment, and then it is loud again.',
+    use: 'A bread app: your own songs play while your hands are in the dough, and a voice says “fold it now” over them.',
+    android: { since: 'Any version', effort: 'library', note: 'From Android 8 the phone turns the music down by itself.' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: 'Play the voice with `expo-audio`, after `setAudioModeAsync` with `interruptionMode: "duckOthers"`. Developers call this **ducking**. To talk with the phone locked, you also need sound in the background.',
+    trap: 'Let go right after the voice, or the music stays quiet. Apple says: only for a few seconds. Android doesn’t turn podcasts down, because people would miss words. If you target Android 15, it works only on screen or with a visible service.',
+    unsure: 'The Expo docs don’t say how the ready-made voice in `expo-speech` treats the music on Android. So try it on a real phone, or play your own sound files.',
+    docs: [
+      { title: 'Expo docs: audio, interruptionMode', url: 'https://docs.expo.dev/versions/latest/sdk/audio/' },
+      { title: 'Android docs: audio focus and ducking', url: 'https://developer.android.com/media/optimize/audio-focus' },
+      { title: 'Apple docs: duckOthers', url: 'https://developer.apple.com/documentation/avfaudio/avaudiosession/categoryoptions-swift.struct/duckothers' },
+    ],
+    refs: [
+      { title: 'Runkeeper help: what Audio Ducking does', url: 'https://help.runkeeper.com/en/hc/the-audio-stat-guide' },
+      { title: 'Just5K: why your music gets quieter when the coach talks', url: 'https://just5k.com/blog/couch-to-5k-app-with-music' },
+      { title: 'Spotify community: Google Maps and Waze do it on purpose', url: 'https://community.spotify.com/t5/Android/Volume-goes-down-when-using-GoogleMaps-or-Waze/td-p/4742866' },
+    ],
+    seenIn: ['Runkeeper', 'Google Maps', 'Waze'],
+    words: 'audio ducking duck duckOthers AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK audio focus AVAudioSession voice prompt coach navigation spoken cue mixWithOthers',
+    hidden: true,
+    apps: ['fitness', 'rides', 'food'],
+    variants: [
+      { name: 'Music goes down, then up', about: 'Best for one short sentence: a turn, a lap time, the next step. `duckOthers`.' },
+      { name: 'The other app stops', about: 'For longer talk, like a lesson. The music may start again when you are done. `doNotMix`.' },
+      { name: 'Both play at full sound', about: 'For tiny sounds, like a click in a game. Nobody’s music changes. `mixWithOthers`.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'High bars show loud music. A bread app says: fold it now, wait 10 minutes. While it talks, the bars of the music get very low. Then the voice is done and the bars are high again.',
+      draw: (beat) => {
+        const talks = beat === 1 || beat === 2;
+        const bars = [34, 58, 44, 72, 50, 64, 38];
+        return (
+          <>
+            <Phone os="android" cx={98}>
+              <Icon of={Wheat} x={44} y={24} size={32} color={C.amber} />
+              <Move show={!talks}>
+                <Words x={60} y={84} size={15} bold middle>
+                  {beat === 3 ? '10:00' : '0:01'}
+                </Words>
+              </Move>
+              <Move show={talks} scale={talks ? 1 : 0.7} origin={[60, 78]}>
+                <Block x={12} y={64} w={96} h={28} r={12} fill={C.blue} />
+                <Icon of={Volume2} x={18} y={71} size={14} color={C.on} />
+                <Words x={69} y={82} size={11} bold middle color={C.on}>
+                  {beat === 2 ? 'Wait 10 min' : 'Fold it now'}
+                </Words>
+              </Move>
+            </Phone>
+            {bars.map((h, i) => {
+              const tall = talks ? 8 : beat === 3 ? bars[(i + 2) % bars.length] : h;
+              return <Block key={i} x={205 + i * 10} y={96 - tall} w={6} h={tall} r={3} fill={C.violet} />;
+            })}
+            <Icon of={Music} x={206} y={112} size={18} color={C.violet} />
+            <Words x={230} y={125.5} size={11} bold>
+              {talks ? 'Quiet' : 'Loud'}
             </Words>
           </>
         );

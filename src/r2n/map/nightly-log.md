@@ -2,6 +2,21 @@
 
 What each nightly run added, fixed and skipped, newest first. The run reads this so it doesn't repeat itself. See `NIGHTLY.md`.
 
+## 2026-12-31
+- Added: `message-reactions` (Answer a message with one emoji), `hold-to-speed-up` (Hold a video to play it faster), `talk-over-music` (A voice
+  that makes the music quieter), `raise-to-listen` (Hold it to your ear to listen in private), `slide-to-confirm` (Slide to say yes, so no tap
+  by accident)
+- Fixed: `pay-outside-store` (Google’s list now gives December 31, 2026 as the start for South Africa, South Korea and Turkey), and `seenIn` and
+  `refs` for `caller-id`, `custom-keyboard`, `car-app` and `pull-to-refresh`
+- Checked, nothing to change: `chart-scrub` (`react-native-graph` 2.0.2 came out on December 30, but nothing we say about it changed). `mix-sounds`,
+  `own-model` and `faces-and-poses` still wait for version 1.1 of their libraries. `cast-to-tv` still has only a beta of version 5.
+- Not sure enough, so left out: Strava and Nike Run Club for `talk-over-music` (their own pages don’t say it), Signal for `message-reactions` (its
+  help page did not open), Hiya for `caller-id` (we found no good page).
+- Skipped: a button that puts a date in the phone’s calendar (we found only forum posts and old pages for the big apps), and Group Purchases and
+  App Replacement from Apple (new since December 14: we found no popular app that uses them yet).
+- Worth a look on another night: the pages we found about South Africa, South Korea and Turkey were written before the start. Check that it
+  really works there now.
+
 ## 2026-12-30
 - Added: `camera-button` (Take the photo with a side button), `wallet-id` (Show the ID from the phone’s wallet), `streaming-answer` (An answer
   that appears word by word), `drag-to-reorder` (Hold and drag to change the order), `offline-map` (A map that works without internet)

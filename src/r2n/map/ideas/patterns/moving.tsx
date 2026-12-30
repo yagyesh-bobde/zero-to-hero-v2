@@ -1,4 +1,4 @@
-import { Amphora, Bird, Droplet, Flower2, Heart, Leaf, Lock, MessageCircle, Mic, Pause, Play, Reply, Search, Send, Soup, Trash2, User, Waves, Wine, X } from 'lucide-react';
+import { Amphora, Bird, Droplet, Flower2, Frown, Heart, Laugh, Leaf, Lock, MessageCircle, Mic, PartyPopper, Pause, Play, Reply, Search, Send, Soup, ThumbsUp, Trash2, User, Waves, Wine, X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Icon, Lines, Move, Phone, Photo, SCREEN, Tag, Tap, Words } from '../../pic';
 import type { Idea } from '../../types';
@@ -294,6 +294,11 @@ export const ideas: Idea[] = [
       { title: 'Android docs: swipe to refresh', url: 'https://developer.android.com/develop/ui/views/touch-and-input/swipe/add-swipe-interface' },
       { title: 'Apple docs: UIRefreshControl', url: 'https://developer.apple.com/documentation/uikit/uirefreshcontrol' },
     ],
+    refs: [
+      { title: 'Gmail help: swipe down to get new mail', url: 'https://support.google.com/mail/answer/6383854?hl=en&co=GENIE.Platform%3DAndroid' },
+      { title: 'Dam It!: who made it first, and the regret later', url: 'https://dam-it.io/blog/pull-to-refresh-loren-brichter-regret' },
+    ],
+    seenIn: ['Gmail'],
     words: 'pull to refresh RefreshControl onRefresh refreshing SwipeRefreshLayout PullToRefreshBox UIRefreshControl spinner reload',
     apps: ['social', 'news', 'chat'],
     variants: [
@@ -1158,6 +1163,75 @@ export const ideas: Idea[] = [
               </Words>
             ))}
           </>
+        );
+      },
+    },
+  },
+  {
+    id: 'message-reactions',
+    name: 'Answer a message with one emoji',
+    what: 'Hold a message and a row of emoji pops up. Pick one, and it sits on the corner of the message for all to see.',
+    use: 'A football team chat: “Practice is at 5”. Twelve thumbs sit under that one message, and nobody has to write “OK”.',
+    android: { since: 'Any version', effort: 'js' },
+    ios: { since: 'Any version', effort: 'js' },
+    how: '`Pressable` with `onLongPress`. Ask the bubble where it is with `measureInWindow`, and draw the row above it in a see-through `Modal`. For a plus button with every emoji: `react-native-emoji-popup`, last released in August 2025.',
+    trap: 'Show the emoji at once, and take it away if the server says no. Let the server count, because many people tap at the same moment. For a message at the top of the screen, open the row below it. Give screen readers an action for it.',
+    docs: [
+      { title: 'React Native docs: Pressable', url: 'https://reactnative.dev/docs/pressable' },
+      { title: 'React Native docs: actions for screen readers', url: 'https://reactnative.dev/docs/accessibility' },
+      { title: 'react-native-emoji-popup', url: 'https://github.com/okwasniewski/react-native-emoji-popup' },
+    ],
+    refs: [
+      { title: 'WhatsApp help: react to a message', url: 'https://faq.whatsapp.com/424198503229937/?cms_platform=android' },
+      { title: 'Slack help: emoji and reactions', url: 'https://slack.com/help/articles/202931348-Use-emoji-and-reactions' },
+      { title: 'Telegram: reactions, each with its own small show', url: 'https://telegram.org/blog/reactions-spoilers-translations' },
+    ],
+    seenIn: ['WhatsApp', 'Slack', 'Telegram'],
+    words: 'emoji reaction react tapback long press message bubble thumbs up heart chat onLongPress measureInWindow emoji picker',
+    apps: ['chat', 'work', 'social'],
+    variants: [
+      { name: 'One emoji per person', about: 'A new pick takes the place of the old one. Calm and easy to read. WhatsApp does it.' },
+      { name: 'Many emoji, each with a number', about: 'Tap an emoji that is already there to add yours. Good for teams: eyes for “I look at it”, a check for “done”.' },
+      { name: 'Two taps for your favourite', about: 'No row at all: two quick taps send the emoji you chose in the settings. The row is still there for the others.' },
+    ],
+    picture: {
+      beats: 5,
+      still: 2,
+      alt: 'A chat message says practice is at 5. A finger holds it and a row of five emoji pops up above it. The finger picks the thumb, and the thumb lands on the corner of the message with a number that grows.',
+      draw: (beat) => {
+        const open = beat === 1 || beat === 2;
+        const done = beat >= 3;
+        const row = [
+          { of: Heart, color: C.rose },
+          { of: ThumbsUp, color: C.amber },
+          { of: Laugh, color: C.green },
+          { of: PartyPopper, color: C.violet },
+          { of: Frown, color: C.sky },
+        ];
+        return (
+          <Phone os="ios" cx={140}>
+            <Block x={8} y={59} w={86} h={24} r={10} />
+            <Words x={16} y={74.5} size={10} bold>
+              Practice is at 5
+            </Words>
+            <Move show={open} y={open ? 0 : 10} scale={open ? 1 : 0.7} origin={[20, 50]}>
+              <Block x={7} y={24} w={106} h={26} r={13} fill={C.paper} line={C.line} />
+              {row.map(({ of, color }, i) => (
+                <Move key={i} scale={beat === 2 && i === 1 ? 1.45 : 1} y={beat === 2 && i === 1 ? -2 : 0} origin={[21 + i * 19.5, 37]}>
+                  <Icon of={of} x={14 + i * 19.5} y={30} size={14} color={color} weight={2.6} />
+                </Move>
+              ))}
+            </Move>
+            <Move show={done} scale={done ? 1 : 0.3} origin={[84, 86]}>
+              <Block x={68} y={77} w={34} h={17} r={8.5} fill={C.paper} line={C.line} />
+              <Icon of={ThumbsUp} x={73} y={80} size={11} color={C.amber} weight={2.6} />
+              <Words x={92} y={89} size={9} bold middle>
+                {beat === 4 ? '12' : '1'}
+              </Words>
+            </Move>
+            <Tap x={60} y={78} on={beat === 1} hold />
+            <Tap x={42} y={50} on={beat === 2} />
+          </Phone>
         );
       },
     },

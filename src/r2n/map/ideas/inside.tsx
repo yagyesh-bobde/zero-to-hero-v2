@@ -1,4 +1,4 @@
-import { Camera, Check, ChevronLeft, CookingPot, EyeOff, Heart, Leaf, Lock, Mail, Moon, Pause, Pencil, Play, Plus, Share, SkipBack, SkipForward, Sun, TrainFront, Trash2, Zap } from 'lucide-react';
+import { Camera, Check, ChevronLeft, ChevronsRight, CookingPot, EyeOff, Heart, Leaf, Lock, Mail, Moon, Pause, Pencil, Play, Plus, Share, SkipBack, SkipForward, Sun, TrainFront, Trash2, Zap } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Face, Frame, HomeIcons, Icon, Lines, Move, Phone, Photo, SCREEN, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
@@ -1551,6 +1551,78 @@ export const ideas: Idea[] = [
               nobody taps
             </Words>
           </>
+        );
+      },
+    },
+  },
+  {
+    id: 'slide-to-confirm',
+    name: 'Slide to say yes, so no tap by accident',
+    what: 'For a big step there is no normal button. You drag a knob all the way across. Let go too early, and it jumps back.',
+    use: 'A beehive app: slide to open the roof of a hive from far away. A phone in your pocket can’t do that by accident.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: 'The pan gesture of `react-native-gesture-handler` moves the knob, and `react-native-reanimated` keeps it smooth. Near the end it counts, before that a spring brings it back. Add a small buzz, and lock it while the server works.',
+    trap: 'Dragging is hard for some people, and with a screen reader it does not work: also offer a way with taps. Use it only for money or things nobody can undo, or people get tired of it. Keep the knob away from the edge, where Back starts.',
+    docs: [
+      { title: 'Gesture Handler: pan gesture', url: 'https://docs.swmansion.com/react-native-gesture-handler/docs/gestures/use-pan-gesture' },
+      { title: 'React Native docs: actions for screen readers', url: 'https://reactnative.dev/docs/accessibility' },
+      { title: 'W3C: always offer a way without dragging', url: 'https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html' },
+    ],
+    refs: [
+      { title: 'Uber: drivers swipe to start and to end a trip', url: 'https://www.uber.com/us/en/drive/driver-app/' },
+      { title: 'Robinhood help: swipe up to send the order', url: 'https://robinhood.com/us/en/support/articles/selling-a-stock/' },
+      { title: 'Bag Rescue: the swipe at the counter in Too Good To Go', url: 'https://bagrescue.com/blog/how-does-too-good-to-go-work' },
+      { title: 'Baymard: how to stop taps by accident', url: 'https://baymard.com/research-articles/handling-accidental-taps-on-touch-devices' },
+    ],
+    seenIn: ['Uber Driver', 'Robinhood', 'Too Good To Go'],
+    words: 'slide to confirm swipe to confirm slide to pay slider button swipe button accidental tap Gesture.Pan usePanGesture knob thumb track unlock',
+    apps: ['money', 'rides', 'food', 'home'],
+    variants: [
+      { name: 'A knob you slide to the side', about: 'The words on the track say what will happen: “Start trip”. Works well for people who are busy with their hands.' },
+      { name: 'Swipe the whole page up', about: 'After you check the order, one swipe up sends it. Robinhood does it. Feels big, so use it for one thing only.' },
+      { name: 'Swipe while someone watches', about: 'At the counter you swipe in front of the staff, and that shows you picked it up. Too Good To Go does it.' },
+    ],
+    picture: {
+      beats: 5,
+      still: 3,
+      alt: 'A slider says: slide to open. A finger drags the knob halfway and lets go, and the knob jumps back. The second time the finger drags it to the end, the slider turns green and the roof of a beehive opens.',
+      draw: (beat) => {
+        const x = [0, 34, 0, 72, 76][beat];
+        const done = beat === 4;
+        return (
+          <Phone os="ios" view="bottom">
+            <Move rotate={done ? -18 : 0} origin={[34, 164]} ms={600}>
+              <path d="M32 166 L38 158 H82 L88 166 Z" fill={C.ink} />
+            </Move>
+            <Block x={37} y={168} w={46} h={11} r={2} fill={C.amber} />
+            <Block x={37} y={181} w={46} h={11} r={2} fill={C.amber} />
+            <Block x={53} y={184} w={14} h={5} r={2.5} fill={C.ink} />
+            <Block x={8} y={206} w={104} h={28} r={14} fill={done ? C.green : C.fill} />
+            <Move show={x > 20 && !done}>
+              <Block x={10} y={208} w={x + 24} h={24} r={12} fill={C.blue} opacity={0.35} />
+            </Move>
+            <Move show={x < 20}>
+              <Words x={71} y={223.4} size={9.5} bold middle color={C.soft}>
+                Slide to open
+              </Words>
+            </Move>
+            <Move show={done}>
+              <Words x={48} y={223.6} size={10.5} bold middle color={C.on}>
+                Open
+              </Words>
+            </Move>
+            <Move x={x} ms={beat === 2 ? 350 : 700}>
+              <circle cx={22} cy={220} r={11.5} fill={done ? C.on : C.blue} />
+              <Move show={!done}>
+                <Icon of={ChevronsRight} x={14.5} y={212.5} size={15} color={C.on} weight={2.8} />
+              </Move>
+              <Move show={done}>
+                <Icon of={Check} x={15} y={213} size={14} color={C.green} weight={3.2} />
+              </Move>
+              <Tap x={25} y={227} on={beat === 1 || beat === 3} />
+            </Move>
+          </Phone>
         );
       },
     },

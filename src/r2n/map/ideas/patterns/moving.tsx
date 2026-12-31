@@ -1,4 +1,4 @@
-import { Amphora, Bird, Droplet, Flower2, Frown, Heart, Laugh, Leaf, Lock, MessageCircle, Mic, PartyPopper, Pause, Play, Reply, Search, Send, Soup, ThumbsUp, Trash2, User, Waves, Wine, X } from 'lucide-react';
+import { Amphora, Bird, Droplet, Flower2, Frown, Heart, Laugh, Leaf, Lock, MessageCircle, Mic, PartyPopper, Pause, Play, Reply, Search, Send, Soup, ThumbsUp, Trash2, User, Waves, Wine, X, Check } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Icon, Lines, Move, Phone, Photo, SCREEN, Tag, Tap, Words } from '../../pic';
 import type { Idea } from '../../types';
@@ -1232,6 +1232,86 @@ export const ideas: Idea[] = [
             <Tap x={60} y={78} on={beat === 1} hold />
             <Tap x={42} y={50} on={beat === 2} />
           </Phone>
+        );
+      },
+    },
+  },
+  {
+    id: 'drag-to-select',
+    name: 'Slide a finger to pick many photos',
+    what: 'Hold one photo, then slide your finger over the others. Each photo you pass gets a check mark, so 40 photos take one move.',
+    use: 'A school trip app: the teacher slides over all the photos from the zoo and sends them to the parents in one go.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`usePanGesture` with `activateAfterLongPress` from `react-native-gesture-handler`. Work out which photo is under the finger from its place and how far the list has scrolled. Near the edge, scroll on with `scrollTo` from `react-native-reanimated`.',
+    trap: 'It must not fight with scrolling: start after a short hold, or after a tap on “Select”. When the finger goes back, take those photos out again. Some people can’t drag, so one tap must also pick a photo. Always show how many are picked.',
+    docs: [
+      { title: 'Gesture Handler docs: pan gesture', url: 'https://docs.swmansion.com/react-native-gesture-handler/docs/gestures/use-pan-gesture' },
+      { title: 'Reanimated docs: scrollTo', url: 'https://docs.swmansion.com/react-native-reanimated/docs/scroll/scrollTo' },
+      { title: 'Apple docs: pick many with two fingers', url: 'https://developer.apple.com/documentation/uikit/selecting-multiple-items-with-a-two-finger-pan-gesture' },
+    ],
+    refs: [
+      { title: 'Google Photos help: hold, then drag down', url: 'https://support.google.com/photos/answer/6220402' },
+      { title: 'OS X Daily: drag to pick in Apple’s Photos', url: 'https://osxdaily.com/2018/02/08/select-multiple-images-photos-ios-gesture/' },
+      { title: 'Popular Science: the same on iPhone and Android', url: 'https://www.popsci.com/diy/select-multiple-photos-ios-android/' },
+    ],
+    seenIn: ['Google Photos', 'Apple Photos'],
+    words: 'multi select multiple selection drag select swipe to select gallery grid checkbox batch bulk photos activateAfterLongPress auto scroll',
+    apps: ['social', 'tools', 'work'],
+    variants: [
+      { name: 'Hold, then slide', about: 'No button needed: a hold picks the first photo and the slide picks the rest. Google Photos does it.' },
+      { name: 'Tap “Select”, then slide', about: 'A button starts it, so nobody picks by accident. Start sideways, or the page scrolls. Apple’s Photos does it.' },
+      { name: 'Two fingers on a list', about: 'Slide two fingers over the rows and picking starts by itself. Apple’s own lists have it from iOS 13.', only: 'ios' },
+    ],
+    picture: {
+      beats: 5,
+      still: 3,
+      alt: 'A page full of small photos. A finger holds the first one and slides along the row and down. Every photo on the way gets a blue frame and a check mark, and the number on top counts up to 7.',
+      draw: (beat) => {
+        const picked = [0, 1, 3, 7, 7][beat];
+        const [x, y] = [[24, 50], [24, 50], [96, 50], [24, 98], [24, 98]][beat];
+        const skies = [C.sky, C.violet, C.amber, C.rose, C.sky, C.violet, C.amber, C.sky, C.rose];
+        return (
+          <>
+            <Phone os="android" cx={98}>
+              <Move show={picked === 0}>
+                <AppBar title="Zoo trip" />
+              </Move>
+              <Move show={picked > 0}>
+                <AppBar title={`${picked || 1} picked`} />
+              </Move>
+              {skies.map((sky, i) => {
+                const left = 6 + (i % 3) * 37;
+                const top = 34 + Math.floor(i / 3) * 24;
+                const on = i < picked;
+                return (
+                  <g key={i}>
+                    <Move scale={on ? 0.86 : 1} origin={[left + 17, top + 11]} ms={300}>
+                      <Photo x={left} y={top} w={34} h={22} r={3} sky={sky} />
+                      <Move show={on}>
+                        <rect x={left} y={top} width={34} height={22} rx={3} fill="none" stroke={C.blue} strokeWidth={3} />
+                      </Move>
+                    </Move>
+                    <Move show={on} scale={on ? 1 : 0.4} origin={[left + 7, top + 6]} ms={300}>
+                      <circle cx={left + 7} cy={top + 6} r={5.5} fill={C.blue} stroke={C.on} strokeWidth={1} />
+                      <Icon of={Check} x={left + 3.5} y={top + 2.5} size={7} color={C.on} weight={4} />
+                    </Move>
+                  </g>
+                );
+              })}
+              <Move x={x} y={y} ms={700}>
+                <Tap x={0} y={0} on={beat > 0 && beat < 4} hold />
+              </Move>
+            </Phone>
+            <Move scale={picked === 7 ? 1.12 : 1} origin={[236, 84]}>
+              <Words x={236} y={92} size={36} bold middle color={picked ? C.blue : C.line}>
+                {picked}
+              </Words>
+            </Move>
+            <Words x={236} y={112} size={10} middle color={C.soft}>
+              {beat < 3 ? 'photos' : 'in one move'}
+            </Words>
+          </>
         );
       },
     },

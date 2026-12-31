@@ -1627,4 +1627,77 @@ export const ideas: Idea[] = [
       },
     },
   },
+  {
+    id: 'glowing-photo',
+    name: 'Photos that glow brighter than the page',
+    what: 'The lamp in the photo is really brighter than the white around it, like in the phone’s own photo app. The page stays as it was.',
+    use: 'A lantern festival app: open a photo and the lanterns seem to be lit, while the night around them stays dark.',
+    android: { since: 'Android 14', effort: 'native', note: 'Only on screens that can show HDR.' },
+    ios: { since: 'iOS 17', effort: 'library', note: 'Only on screens that can show HDR.' },
+    how: 'iOS: `preferHighDynamicRange` on the `Image` of `expo-image`. Android: a few lines of Kotlin that set the window to `COLOR_MODE_HDR` while such a photo is open, and set it back after.',
+    trap: 'The extra light is a second small picture inside the file, a **gain map**. Many tools that shrink or change photos throw it away, and then nothing glows. So check your server first. On Android, screenshots don’t show the glow.',
+    unsure: 'The docs of `expo-image` name only iOS and tvOS for this. We could not confirm that it keeps the extra light on Android. Try it on a real phone.',
+    docs: [
+      { title: 'Android docs: show Ultra HDR photos', url: 'https://developer.android.com/media/grow/ultra-hdr/display' },
+      { title: 'Apple docs: how much a photo may glow', url: 'https://developer.apple.com/documentation/uikit/uiimageview/preferredimagedynamicrange' },
+      { title: 'Expo docs: image', url: 'https://docs.expo.dev/versions/latest/sdk/image/' },
+    ],
+    refs: [
+      { title: 'Android blog: how Instagram did it in 3 months', url: 'https://android-developers.googleblog.com/2024/08/instagrams-early-adoption-of-ultra-hdr-transforms-user-experience.html' },
+      { title: 'Meta engineers: HDR photos in Instagram and Threads', url: 'https://engineering.fb.com/2024/03/26/android/instagram-threads-hdr-photos/' },
+      { title: 'Apple talk: support HDR images in your app', url: 'https://developer.apple.com/videos/play/wwdc2023/10181/' },
+      { title: 'XHDR: which apps keep the glow, and which lose it', url: 'https://xhdr.org/blog/which-apps-support-hdr-photos' },
+    ],
+    seenIn: ['Instagram', 'Threads'],
+    words: 'HDR photo Ultra HDR gain map gainmap high dynamic range EDR bright COLOR_MODE_HDR preferHighDynamicRange expo-image brightness ISO 21496',
+    hidden: true,
+    apps: ['social'],
+    variants: [
+      { name: 'Full glow', about: 'For one open photo on the whole screen. The lights get as bright as the screen can go.' },
+      { name: 'A little glow', about: 'For photos between normal text and buttons, so they don’t shout. Apple calls it `constrainedHigh`. `expo-image` can’t pick it.', only: 'ios' },
+    ],
+    picture: {
+      beats: 3,
+      still: 2,
+      alt: 'A photo of three lanterns at night on a white page. The lanterns light up and shine over the edge of the photo. Next to the phone, a bar for the light grows past the line of the white page.',
+      draw: (beat) => {
+        const glow = [0, 0.55, 1][beat];
+        const lamps = [[32, 68, 10, 48], [62, 72, 13, 51], [91, 67, 9, 47]];
+        return (
+          <>
+            <Phone os="android" cx={98}>
+              <AppBar title="Lanterns" />
+              <Block x={8} y={34} w={104} h={62} r={7} fill={C.night} />
+              <path d="M8 40 Q60 62 112 40" fill="none" stroke={C.soft} strokeWidth={1} />
+              {lamps.map(([x, y, r, wire]) => (
+                <g key={x}>
+                  <Move show={glow > 0} scale={0.4 + glow * 0.6} origin={[x, y]} ms={700}>
+                    <circle cx={x} cy={y} r={r * 2.5} fill={C.amber} opacity={0.22} />
+                    <circle cx={x} cy={y} r={r * 1.75} fill={C.amber} opacity={0.4} />
+                  </Move>
+                  <path d={`M${x} ${wire} V${y - r * 0.8}`} stroke={C.soft} strokeWidth={1} />
+                  <ellipse cx={x} cy={y} rx={r} ry={r * 0.86} fill={C.amber} opacity={glow > 0 ? 1 : 0.55} style={{ transition: 'opacity .6s ease' }} />
+                  <Move show={glow > 0} scale={0.5 + glow * 0.5} origin={[x, y]} ms={700}>
+                    <ellipse cx={x} cy={y} rx={r * 0.62} ry={r * 0.55} fill={C.on} />
+                  </Move>
+                </g>
+              ))}
+            </Phone>
+            <Block x={245} y={32} w={18} h={108} r={9} fill={C.fill} line={C.line} />
+            <Block x={245} y={140 - (46 + glow * 58)} w={18} h={46 + glow * 58} r={9} fill={C.amber} />
+            <path d="M238 86 H270" stroke={C.ink} strokeWidth={2} strokeDasharray="4 3" />
+            <Words x={254} y={23} size={10} bold middle>
+              Light
+            </Words>
+            <Words x={233} y={83} size={9} end color={C.soft}>
+              white
+            </Words>
+            <Words x={233} y={94} size={9} end color={C.soft}>
+              page
+            </Words>
+          </>
+        );
+      },
+    },
+  },
 ];

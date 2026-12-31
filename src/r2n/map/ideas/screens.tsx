@@ -31,6 +31,10 @@ export const ideas: Idea[] = [
       { title: 'react-native-wear-connectivity', url: 'https://github.com/fabOnReact/react-native-wear-connectivity' },
       { title: 'React Native docs: other platforms', url: 'https://reactnative.dev/docs/out-of-tree-platforms' },
     ],
+    refs: [
+      { title: 'Strava help: record a run with only the watch', url: 'https://support.strava.com/en-us/articles/15401820-strava-apple-watch-app' },
+    ],
+    seenIn: ['Strava'],
     lesson: 'possible/extensions',
     words: 'watchOS Apple Watch Wear OS SwiftUI Compose WatchConnectivity WCSession Data Layer wearable',
     apps: ['fitness', 'media', 'chat'],

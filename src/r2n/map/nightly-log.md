@@ -2,6 +2,21 @@
 
 What each nightly run added, fixed and skipped, newest first. The run reads this so it doesn't repeat itself. See `NIGHTLY.md`.
 
+## 2027-01-01
+- Added: `fill-passwords` (Your passwords, inside other apps), `sort-texts` (Junk text messages, sorted away), `sleep-timer` (Sound that stops
+  when you fall asleep), `glowing-photo` (Photos that glow brighter than the page), `drag-to-select` (Slide a finger to pick many photos)
+- Fixed: `pay-outside-store` (Google’s list still has December 31, 2026 for South Africa, South Korea and Turkey, but we found no app yet that
+  uses it there), and `seenIn` and `refs` for `home-widget`, `phone-language-model`, `cast-to-tv` and `watch-app`
+- Checked, nothing to change: `chart-scrub` (`react-native-graph` 1.6.3 is only a small fix for the old version, and 2.0.2 still needs Skia 2.14
+  or older). `mix-sounds`, `own-model` and `faces-and-poses` still wait for version 1.1 of their libraries: only test versions are out.
+  `cast-to-tv` still has only a beta of version 5.
+- Not sure enough, so left out: Robokiller for `sort-texts` (its help page did not open), and Google Photos for `glowing-photo` (we did not check
+  it on a page from Google). For Audible in `sleep-timer` its own help page did not open, so we used another page that says it. The library
+  `@osamaq/drag-select` is not named in `drag-to-select`: its last version is from February 2025.
+- Skipped: scanning a bank card with the camera (we found no good page that names a big app that does it today).
+- Worth a look on another night: does a first app use the new ways to pay in South Africa, South Korea or Turkey? Another idea: tap the side of
+  a video twice to skip 10 seconds.
+
 ## 2026-12-31
 - Added: `message-reactions` (Answer a message with one emoji), `hold-to-speed-up` (Hold a video to play it faster), `talk-over-music` (A voice
   that makes the music quieter), `raise-to-listen` (Hold it to your ear to listen in private), `slide-to-confirm` (Slide to say yes, so no tap

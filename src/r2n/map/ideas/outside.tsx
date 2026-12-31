@@ -1,7 +1,7 @@
 import {
   Bike, BookOpen, Briefcase, Bus, Cake, Check, Clock, CloudRain, CloudSun, Dog, FileText, Fish, Flashlight, Folder, Footprints, Gamepad2, Gavel, Globe, House, Mail, Mic, Milk, Moon, Music, Paperclip,
   Pause, Phone as Call, PhoneOff, Pizza, Podcast, QrCode, Sailboat, ScanLine, Search, Server, Share, Ship, ShoppingBasket, Sparkles, Sprout, Sun, Tent, TrainFront,
-  Volume2, Waves, Wheat, Wifi, Zap,
+  Volume2, Waves, Wheat, Wifi, Zap, KeyRound, MessageSquareX, Library,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AppBar, AppIcon, Bar, Block, Button, C, Face, HomeIcons, Icon, Lines, LockClock, Move, Phone, Photo, Tag, Tap, Words } from '../pic';
@@ -35,6 +35,10 @@ export const ideas: Idea[] = [
       { title: 'Apple docs: how often a widget updates', url: 'https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date' },
       { title: 'Voltra', url: 'https://github.com/callstackincubator/voltra' },
     ],
+    refs: [
+      { title: 'Duolingo: how the owl got into the widget', url: 'https://blog.duolingo.com/widget-feature/' },
+    ],
+    seenIn: ['Duolingo'],
     lesson: 'possible/widgets',
     words: 'WidgetKit AppWidgetProvider Glance RemoteViews timeline homescreen',
     apps: ['tools', 'work', 'fitness', 'social'],
@@ -1653,6 +1657,176 @@ export const ideas: Idea[] = [
             </Phone>
             <Tap x={74} y={75} on={beat === 1} />
             <Tap x={74} y={131} on={beat === 3} />
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'fill-passwords',
+    name: 'Your passwords, inside other apps',
+    what: 'People keep their passwords in your app. In any other app they tap the empty box, see the right login, and one tap fills it in.',
+    use: 'A family app keeps all the logins. Grandpa taps the box in the library app, picks “Library”, and never types the long password.',
+    android: { since: 'Android 8', effort: 'native', note: 'Above the keyboard from Android 11. Passkeys from Android 14.' },
+    ios: { since: 'iOS 12', effort: 'target', note: 'Passkeys from iOS 17.' },
+    how: 'Android: an `AutofillService` in Kotlin, and a `CredentialProviderService` for passkeys. iOS: a **Credential Provider extension** in Swift. In an Expo project, `@bacons/apple-targets` can make the empty iOS part.',
+    trap: 'It does nothing until people pick your app in the phone’s settings, so show them the way. You hold their biggest secrets: ask for the face or finger before you fill, and let experts test it. Offer a login only in the app or site it belongs to.',
+    unsure: 'We found no maintained React Native library that does this for you.',
+    docs: [
+      { title: 'Android docs: build an autofill service', url: 'https://developer.android.com/identity/autofill/autofill-services' },
+      { title: 'Android docs: passkeys from your app', url: 'https://developer.android.com/identity/sign-in/credential-provider' },
+      { title: 'Apple docs: the credential provider', url: 'https://developer.apple.com/documentation/authenticationservices/ascredentialproviderviewcontroller' },
+      { title: '@bacons/apple-targets', url: 'https://github.com/EvanBacon/expo-apple-targets' },
+    ],
+    refs: [
+      { title: '1Password help: fill a login on iPhone', url: 'https://support.1password.com/ios-autofill/' },
+      { title: '1Password help: fill a login on Android', url: 'https://support.1password.com/android-autofill/' },
+      { title: 'Bitwarden help: above the keyboard, or in a small list', url: 'https://bitwarden.com/help/auto-fill-android/' },
+    ],
+    seenIn: ['1Password', 'Bitwarden'],
+    words: 'password manager autofill AutofillService CredentialProviderService Credential Manager ASCredentialProviderViewController passkey provider login vault one-time code',
+    hidden: true,
+    apps: ['tools', 'work'],
+    variants: [
+      { name: 'Above the keyboard', about: 'The login sits where the word tips are, close to the thumb. On Android it needs version 11 and a keyboard that can show it.' },
+      { name: 'A small list at the box', about: 'Opens right at the empty box. Works from Android 8, also with keyboards that can’t show logins.', only: 'android' },
+      { name: 'Passkeys too', about: 'Your app also keeps passkeys, so people sign in with no password at all. From Android 14 and iOS 17.' },
+      { name: 'Codes that change', about: 'Your app also fills in the six-digit code for the second step. From iOS 18.', only: 'ios' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'The sign-in page of a library app. A finger taps the empty box, a keyboard comes up with a login from the password app above it. One tap, and both boxes are filled.',
+      draw: (beat) => {
+        const typing = beat === 1 || beat === 2;
+        const filled = beat === 3;
+        return (
+          <>
+            <Phone os="ios" view="bottom" cx={104}>
+              <Icon of={Library} x={10} y={149} size={12} color={C.amber} />
+              <Words x={26} y={158.5} size={9.5} bold>
+                Library
+              </Words>
+              {[166, 184].map((y, i) => (
+                <g key={y}>
+                  <Block x={10} y={y} w={100} h={15} r={5} fill={C.fill} line={i === 0 && typing ? C.blue : C.line} />
+                  <Move show={!filled}>
+                    <Lines x={16} y={y + 6} w={[i ? 34 : 26]} />
+                  </Move>
+                  <Move show={filled} x={filled ? 0 : -8}>
+                    <Words x={16} y={y + (i ? 12 : 10.5)} size={i ? 11 : 8} bold>
+                      {i ? '••••••••' : 'grandpa'}
+                    </Words>
+                  </Move>
+                </g>
+              ))}
+              <Button x={10} y={208} w={100} h={17} label="Sign in" size={8.5} fill={filled ? C.green : C.line} color={filled ? C.on : C.ink} />
+              <Move y={typing ? 0 : 60}>
+                <Block x={0} y={203} w={120} h={52} r={0} fill={C.fill} line={C.line} />
+                <Block x={8} y={206} w={104} h={18} r={6} fill={C.blue} />
+                <Icon of={KeyRound} x={14} y={209.5} size={11} color={C.on} />
+                <Words x={30} y={218} size={8.5} bold color={C.on}>
+                  Library login
+                </Words>
+                {[0, 1].map((row) =>
+                  Array.from({ length: 9 - row }, (_, i) => <Block key={`${row}-${i}`} x={7 + row * 6 + i * 12} y={228 + row * 12} w={10} h={9.5} r={2} fill={C.paper} />),
+                )}
+              </Move>
+              <Tap x={92} y={174} on={beat === 0} />
+              <Tap x={98} y={217} on={beat === 2} />
+            </Phone>
+            <AppIcon x={216} y={60} size={40} fill={C.blue} of={KeyRound} />
+            <Words x={236} y={116} size={10} bold middle>
+              Your app
+            </Words>
+            <Words x={236} y={129} size={8.5} middle color={C.soft}>
+              {filled ? 'filled it in' : 'has the login'}
+            </Words>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'sort-texts',
+    name: 'Junk text messages, sorted away',
+    what: 'A text comes from a number that nobody knows. Your app looks at it first, and junk goes to its own folder.',
+    use: 'An app for grandparents: “Your parcel is stuck, pay 2 euros here” lands in the junk folder before anyone taps the link.',
+    android: false,
+    ios: { since: 'iOS 11', effort: 'target', note: 'Folders for payments and offers from iOS 14.' },
+    gap: 'Android has no small filter like this. There, only the app people pick for all their text messages can sort them, so you would have to build a whole messages app.',
+    how: 'A **Message Filter extension** in Swift. It gets the sender and the text, and answers “junk” or “fine”. In an Expo project, `@bacons/apple-targets` can make the empty part.',
+    trap: 'It sees only SMS and MMS from people who are not in the contacts, never iMessage. It has no internet of its own: only iOS can ask your server for it. People must turn it on in Settings. A wrong guess can hide a code from the bank.',
+    docs: [
+      { title: 'Apple docs: filtering SMS and MMS', url: 'https://developer.apple.com/documentation/identitylookup/sms-and-mms-message-filtering' },
+      { title: 'Apple docs: make the filter extension', url: 'https://developer.apple.com/documentation/identitylookup/creating-a-message-filter-app-extension' },
+      { title: 'Android docs: the default messages app', url: 'https://developer.android.com/guide/topics/permissions/default-handlers' },
+      { title: '@bacons/apple-targets', url: 'https://github.com/EvanBacon/expo-apple-targets' },
+    ],
+    refs: [
+      { title: 'App Store: Truecaller sorts texts into groups', url: 'https://apps.apple.com/us/app/truecaller-premium-caller-id/id448142450' },
+      { title: 'Beebom: how people turn on the Truecaller filter', url: 'https://beebom.com/truecaller-spam-message-filtering-iphones/' },
+    ],
+    seenIn: ['Truecaller'],
+    words: 'SMS spam filter junk text message ILMessageFilterExtension IdentityLookup scam phishing smishing unknown senders transactions promotions',
+    hidden: true,
+    apps: ['tools', 'chat'],
+    variants: [
+      { name: 'Rules inside the app', about: 'The phone decides alone, from words and numbers your app knows. Fast, private, and it works without internet.' },
+      { name: 'Ask your server', about: 'iOS sends the text to your server and brings back the answer. Knows the newest tricks, but the text leaves the phone.' },
+      { name: 'More folders than junk', about: 'Payments and offers get their own folders, so a parcel text and a sale don’t mix. From iOS 14.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 3,
+      alt: 'A list of text messages. A new one says: you won, tap this link. Your app looks at it, and the message flies out of the list into a junk folder. The real message from the school stays.',
+      draw: (beat) => {
+        const junk = beat === 3;
+        const here = beat === 1 || beat === 2;
+        return (
+          <>
+            <Phone os="ios" cx={98}>
+              <AppBar title="Messages" />
+              <Move y={here ? 27 : 0}>
+                <Block x={8} y={36} w={104} h={24} r={7} fill={C.fill} />
+                <circle cx={20} cy={48} r={7} fill={C.green} />
+                <Words x={32} y={46} size={7.5} bold>
+                  School
+                </Words>
+                <Words x={32} y={55} size={7} color={C.soft}>
+                  Bus is late today
+                </Words>
+              </Move>
+            </Phone>
+            <path d="M210 86 H228 L233 92 H266 V134 H210 Z" fill={C.amber} opacity={0.55} />
+            <Move show={beat > 0} x={junk ? 140 : 0} y={beat === 0 ? -20 : junk ? 12 : 0} scale={junk ? 0.28 : 1} origin={[98, 86]} ms={650}>
+              <Block x={20} y={68} w={156} h={junk ? 90 : 36} r={10} fill={C.rose} />
+              <circle cx={junk ? 98 : 38} cy={86} r={junk ? 16 : 10} fill={C.on} />
+              <Move show={!junk}>
+                <Words x={38} y={90.5} size={13} bold middle color={C.rose}>
+                  ?
+                </Words>
+                <Words x={56} y={83} size={11} bold color={C.on}>
+                  You won!
+                </Words>
+                <Words x={56} y={96} size={10} color={C.on}>
+                  Tap this link
+                </Words>
+              </Move>
+            </Move>
+            <Block x={210} y={104} w={56} h={30} r={3} fill={C.amber} />
+            <Words x={238} y={123} size={11} bold middle color={C.on}>
+              Junk
+            </Words>
+            <Move scale={beat === 2 ? 1.2 : 1} origin={[238, 31]}>
+              <AppIcon x={223} y={16} size={30} fill={C.violet} of={MessageSquareX} />
+            </Move>
+            <Words x={238} y={62} size={10} bold middle>
+              Your app
+            </Words>
+            <Words x={238} y={74} size={9} middle color={C.soft}>
+              {['waits', 'waits', 'looks', 'says junk'][beat]}
+            </Words>
           </>
         );
       },

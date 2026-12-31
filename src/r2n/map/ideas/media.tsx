@@ -1,4 +1,4 @@
-import { Bell, Box, Cast, CloudOff, CloudRain, Cpu, Dog, FastForward, Flame, Headphones, Leaf, Mic, Music, Pause, Phone as Call, PhoneOff, Play, Rabbit, SkipBack, SkipForward, Sparkles, TrainFront, Volume2, Wheat } from 'lucide-react';
+import { Bell, Box, Cast, CloudOff, CloudRain, Cpu, Dog, FastForward, Flame, Headphones, Leaf, Mic, Music, Pause, Phone as Call, PhoneOff, Play, Rabbit, SkipBack, SkipForward, Sparkles, TrainFront, Volume2, Wheat, Moon, Fish, Timer } from 'lucide-react';
 import { AppBar, AppIcon, Bar, Block, Button, C, Face, Frame, HomeIcons, Icon, Lines, LockClock, Move, Phone, Photo, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
 
@@ -288,6 +288,10 @@ export const ideas: Idea[] = [
       { title: 'expo-video', url: 'https://docs.expo.dev/versions/latest/sdk/video/' },
       { title: 'react-native-google-cast', url: 'https://github.com/react-native-google-cast/react-native-google-cast' },
     ],
+    refs: [
+      { title: 'YouTube help: from the phone to the TV', url: 'https://support.google.com/youtube/answer/7640706' },
+    ],
+    seenIn: ['YouTube'],
     words: 'Chromecast Google Cast AirPlay AVRoutePickerView Apple TV second screen receiver stream television',
     apps: ['media', 'social'],
     variants: [
@@ -905,6 +909,10 @@ export const ideas: Idea[] = [
       { title: 'Apple Support: phones with Apple Intelligence', url: 'https://support.apple.com/en-us/121115' },
       { title: 'React Native AI', url: 'https://github.com/callstackincubator/ai' },
     ],
+    refs: [
+      { title: 'Apple: what the first apps built with it', url: 'https://www.apple.com/newsroom/2025/09/apples-foundation-models-framework-unlocks-new-intelligent-app-experiences/' },
+    ],
+    seenIn: ['SmartGym', 'Stoic', 'VLLO', 'CellWalk'],
     lesson: 'possible/on-device-ai',
     words: 'LLM Apple Intelligence Foundation Models Gemini Nano AICore ML Kit GenAI Prompt API summarize rewrite chat offline AI',
     apps: ['work', 'chat', 'news'],
@@ -1399,6 +1407,80 @@ export const ideas: Idea[] = [
             <Words x={230} y={125.5} size={11} bold>
               {talks ? 'Quiet' : 'Loud'}
             </Words>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'sleep-timer',
+    name: 'Sound that stops when you fall asleep',
+    what: 'You pick 15 minutes, or “end of the chapter”. Then the sound gets softer and stops, and the app remembers the place.',
+    use: 'A bedtime story app: the tale of the slow fish fades away after 15 minutes. Still awake? Shake the phone once and it goes on.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: 'With `expo-audio`: save the time when it must end, and compare it on each status update of the player. In the last seconds turn `player.volume` down in small steps, then `pause()`. `expo-sensors` feels the shake.',
+    trap: 'A hard stop can wake people, so fade for some seconds. The sound must go on with the screen off: on Android, `expo-audio` stops after about 3 minutes if you don’t turn on its lock screen controls. Next time, start a bit before the place where it stopped.',
+    docs: [
+      { title: 'Expo docs: audio, also in the background', url: 'https://docs.expo.dev/versions/latest/sdk/audio/' },
+      { title: 'Expo docs: feel a shake', url: 'https://docs.expo.dev/versions/latest/sdk/accelerometer/' },
+    ],
+    refs: [
+      { title: 'Pocket Casts help: the timer, the fade and the shake', url: 'https://support.pocketcasts.com/knowledge-base/sleep-timer/' },
+      { title: 'Narrator First: the timer in Audible', url: 'https://narratorfirst.com/guides/how-to-set-an-audible-sleep-timer' },
+      { title: 'Digital Boom: the timer in Spotify', url: 'https://adigitalboom.com/guides/how-to-set-a-sleep-timer-on-spotify/' },
+    ],
+    seenIn: ['Pocket Casts', 'Audible', 'Spotify'],
+    words: 'sleep timer fade out stop playback bedtime audiobook podcast end of episode end of chapter shake to extend volume night',
+    apps: ['media', 'news', 'fitness'],
+    variants: [
+      { name: 'After some minutes', about: 'A short list: 5, 15, 30 or 60 minutes. The easiest one, and good for music and rain sounds.' },
+      { name: 'At the end of the part', about: 'Stops when the chapter, song or episode is over, so nobody stops in the middle of a sentence.' },
+      { name: 'Shake for more time', about: 'A shake while the sound fades starts the timer again. No bright screen in the dark. Let people turn it off.' },
+      { name: 'Time left on the lock screen', about: 'A Live Activity counts down while the phone is locked. Pocket Casts does it on iPhone.', only: 'ios' },
+    ],
+    picture: {
+      beats: 5,
+      still: 2,
+      alt: 'A story about a fish plays at night. A finger picks 15 minutes. The minutes run down, the bars of the sound get smaller and smaller, and at zero it is quiet and the moon is out.',
+      draw: (beat) => {
+        const loud = [1, 1, 0.6, 0.25, 0][beat];
+        const left = ['', '15', '8', '1', '0'][beat];
+        return (
+          <>
+            <Phone os="ios" wall="dark" cx={98}>
+              <Icon of={Fish} x={14} y={24} size={22} color={C.sky} />
+              <Words x={42} y={33} size={9} bold color={C.onNight}>
+                The slow fish
+              </Words>
+              <Lines x={42} y={39} w={[44]} color={C.soft} />
+              <Wave x={15} y={64} sizes={[8, 16, 26, 14, 22, 30, 18, 10, 24, 28, 14, 20, 8].map((h) => Math.max(2.5, h * loud))} color={C.sky} w={4} gap={7.2} />
+              <Move show={beat < 4}>
+                <Block x={18} y={84} w={84} h={17} r={8.5} fill={beat === 0 ? C.soft : C.violet} />
+                <Icon of={Timer} x={26} y={87} size={11} color={C.on} />
+                <Words x={42} y={95.7} size={8.5} bold color={C.on}>
+                  15 minutes
+                </Words>
+              </Move>
+              <Move show={beat === 4}>
+                <Icon of={Pause} x={52} y={84} size={16} color={C.onNight} />
+              </Move>
+              <Tap x={96} y={97} on={beat === 0} />
+            </Phone>
+            <Move show={beat > 0 && beat < 4}>
+              <Words x={234} y={88} size={34} bold middle color={C.violet}>
+                {left}
+              </Words>
+              <Words x={234} y={106} size={10} middle color={C.soft}>
+                {left === '1' ? 'minute left' : 'minutes left'}
+              </Words>
+            </Move>
+            <Move show={beat === 4} scale={beat === 4 ? 1 : 0.6} origin={[234, 76]}>
+              <Icon of={Moon} x={212} y={52} size={44} color={C.amber} />
+              <Words x={234} y={116} size={11} bold middle>
+                Good night
+              </Words>
+            </Move>
           </>
         );
       },

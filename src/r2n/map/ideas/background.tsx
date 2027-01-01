@@ -1,4 +1,4 @@
-import { AlarmClock, BellOff, Bus, Check, Download, Film, Footprints, GlassWater, Map as MapIcon, Moon, Music, Navigation, Newspaper, Phone as Call, Pill, Plus, RefreshCw, Rocket, Sun, X, Zap } from 'lucide-react';
+import { AlarmClock, BellOff, Bus, Check, Download, Film, Footprints, GlassWater, Map as MapIcon, Moon, Music, Navigation, Newspaper, Phone as Call, Pill, Plus, RefreshCw, Rocket, Sun, X, Zap, Lock, MapPin } from 'lucide-react';
 import { AppBar, AppIcon, Bar, Block, Button, C, Face, HomeIcons, Icon, Lines, LockClock, Move, Note, Phone, Photo, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
 
@@ -872,6 +872,97 @@ export const ideas: Idea[] = [
                 </Words>
               </g>
             ))}
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'share-live-place',
+    name: 'Show a friend where you are, for an hour',
+    what: 'You pick how long. A friend sees you move on a map, also while your phone is in your pocket. When the time is up, it stops.',
+    use: 'A lantern walk app: parents at home see on the map where the children are, until the walk ends at eight.',
+    android: { since: 'Any version', effort: 'library', note: 'A notification shows that it is on.' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`startLocationUpdatesAsync` of `expo-location`, with `foregroundService` for Android and the `location` background mode for iOS. Send each place to your server. The friend’s app draws it on a map, for example with `react-native-maps`.',
+    trap: 'Start it while your app is open: then “While using the app” is enough, and you don’t ask for “Always”. End it on the server too, in case the phone is off. Always show that it is on, with one tap to stop, so nobody is followed in secret.',
+    docs: [
+      { title: 'Expo docs: location', url: 'https://docs.expo.dev/versions/latest/sdk/location/' },
+      { title: 'Android docs: location for a set time', url: 'https://developer.android.com/develop/sensors-and-location/location/permissions' },
+      { title: 'Apple docs: location in the background', url: 'https://developer.apple.com/documentation/corelocation/handling-location-updates-in-the-background' },
+      { title: 'Google Play: rules for location', url: 'https://support.google.com/googleplay/android-developer/answer/9799150' },
+    ],
+    refs: [
+      { title: 'WhatsApp help: how to use live location', url: 'https://faq.whatsapp.com/480865177351335' },
+      { title: 'Google Maps help: share your place with others', url: 'https://support.google.com/maps/answer/7326816' },
+      { title: 'Olago: five ways to do it, side by side', url: 'https://www.olago.app/en/blog/share-live-location-iphone-android' },
+    ],
+    seenIn: ['WhatsApp', 'Google Maps'],
+    words: 'live location sharing share my location real-time tracking friends family trip ETA foreground service startLocationUpdatesAsync GPS safety',
+    apps: ['chat', 'rides', 'social'],
+    variants: [
+      { name: 'In a chat, for a set time', about: 'Pick 15 minutes, 1 hour or 8 hours, and only the people in that chat see it. WhatsApp does it.' },
+      { name: 'A link anyone can open', about: 'For friends without your app. The link stops working after a day at most. Google Maps does it.' },
+      { name: 'Until you turn it off', about: 'For family. It has no end, so remind people now and then that it is on.' },
+    ],
+    picture: {
+      beats: 5,
+      still: 3,
+      alt: 'On your phone a finger picks 1 hour. Your phone goes dark, as in a pocket. On your friend’s phone your face moves along a road on a map, and the minutes run down until it ends.',
+      draw: (beat) => {
+        const on = beat > 0 && beat < 4;
+        const [x, y] = [[24, 196], [24, 196], [52, 142], [88, 96], [88, 96]][beat];
+        const left = ['', '60 min', '35 min', '10 min', ''][beat];
+        return (
+          <>
+            <Phone os="ios" view="whole" cx={88}>
+              <AppBar title="Share" y={20} />
+              <Icon of={MapPin} x={45} y={46} size={30} color={C.blue} />
+              {['15 min', '1 hour', '8 hours'].map((time, i) => (
+                <g key={time}>
+                  <Block x={12} y={92 + i * 38} w={96} h={30} r={15} fill={i === 1 && beat > 0 ? C.blue : C.fill} />
+                  <Words x={60} y={112 + i * 38} size={14} bold middle color={i === 1 && beat > 0 ? C.on : C.ink}>
+                    {time}
+                  </Words>
+                </g>
+              ))}
+              <Tap x={94} y={150} on={beat === 0} />
+              <Move show={beat >= 2}>
+                <rect width={120} height={250} fill={C.night} />
+                <Icon of={Lock} x={46} y={108} size={28} color={C.onNight} />
+              </Move>
+            </Phone>
+            <Phone os="android" view="whole" cx={194} bare>
+              <rect width={120} height={250} fill={C.fill} />
+              <path d="M70 0 H120 V52 Q90 46 70 0 Z" fill={C.sky} />
+              <Block x={60} y={156} w={50} h={56} r={8} fill={C.green} opacity={0.5} />
+              <Block x={-8} y={52} w={48} h={66} r={8} fill={C.green} opacity={0.5} />
+              <path d="M24 250 V196 Q24 168 52 142 L88 96 Q100 80 100 60 V0" fill="none" stroke={C.paper} strokeWidth={15} />
+              <path d="M24 196 Q24 168 52 142 L88 96" fill="none" stroke={C.blue} strokeWidth={5} strokeDasharray="1 10" strokeLinecap="round" opacity={beat >= 2 ? 1 : 0} />
+              <Move x={x} y={y} show={on} ms={900}>
+                <circle r={22} fill={C.blue} opacity={0.25} />
+                <circle r={16} fill={C.paper} />
+                <Face x={0} y={0} r={13} fill={C.violet} />
+              </Move>
+              <Move show={on}>
+                <Block x={14} y={16} w={92} h={30} r={15} fill={C.paper} />
+                <Words x={60} y={36} size={14} bold middle>
+                  {left}
+                </Words>
+              </Move>
+              <Move show={beat === 4}>
+                <Block x={14} y={16} w={92} h={30} r={15} fill={C.ink} />
+                <Words x={60} y={36} size={14} bold middle color={C.paper}>
+                  Ended
+                </Words>
+              </Move>
+            </Phone>
+            <Words x={23} y={93} size={10} bold middle>
+              You
+            </Words>
+            <Words x={257} y={93} size={10} bold middle>
+              Friend
+            </Words>
           </>
         );
       },

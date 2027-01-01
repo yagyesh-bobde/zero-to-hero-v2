@@ -1,4 +1,4 @@
-import { ArrowUp, Bird, Book, BookOpen, Cctv, Check, Clock, CookingPot, Fingerprint, Fish, Flashlight, Leaf, Lock, MapPin, Moon, Music, Rabbit, Satellite, ScanFace, Sprout, Squirrel, Watch as WatchIcon, Wifi } from 'lucide-react';
+import { ArrowUp, Bird, Book, BookOpen, Cctv, Check, Clock, CookingPot, Fingerprint, Fish, Flashlight, Leaf, Lock, MapPin, Moon, Music, Rabbit, Satellite, ScanFace, Sprout, Squirrel, Watch as WatchIcon, Wifi, Palmtree } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Face, Icon, Lines, LockClock, Move, Note, Phone, Photo, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
@@ -540,6 +540,11 @@ export const ideas: Idea[] = [
       { title: 'Google docs: which phones', url: 'https://developers.google.com/ar/devices' },
       { title: 'ViroReact on GitHub', url: 'https://github.com/ReactVision/viro' },
     ],
+    refs: [
+      { title: 'Amazon: see a lamp or a sofa in your room', url: 'https://www.aboutamazon.com/news/retail/best-amazon-shopping-tips' },
+      { title: 'Wayfair: how they built View in Room', url: 'https://www.aboutwayfair.com/augmented-reality-with-a-purpose' },
+    ],
+    seenIn: ['Amazon', 'Wayfair'],
     words: 'augmented reality AR ARKit ARCore Viro 3D model plane detection USDZ GLB',
     apps: ['shopping', 'games', 'learning'],
     variants: [
@@ -1251,6 +1256,10 @@ export const ideas: Idea[] = [
       { title: 'Google Play: background location', url: 'https://support.google.com/googleplay/android-developer/answer/9799150' },
       { title: 'Expo docs: location', url: 'https://docs.expo.dev/versions/latest/sdk/location/' },
     ],
+    refs: [
+      { title: 'Todoist help: a reminder when you arrive or leave', url: 'https://www.todoist.com/help/articles/use-location-reminders-in-todoist' },
+    ],
+    seenIn: ['Todoist'],
     words: 'geofencing region monitoring CLMonitor CLCircularRegion GeofencingClient ACCESS_BACKGROUND_LOCATION always enter exit',
     apps: ['home', 'tools', 'shopping'],
     variants: [
@@ -1300,6 +1309,10 @@ export const ideas: Idea[] = [
       { title: 'Health Connect library on GitHub', url: 'https://github.com/matinzd/react-native-health-connect' },
       { title: 'HealthKit library on GitHub', url: 'https://github.com/kingstinct/react-native-healthkit' },
     ],
+    refs: [
+      { title: 'Strava help: workouts to and from Apple Health', url: 'https://support.strava.com/hc/en-us/articles/216917527-Health-App-and-Strava' },
+    ],
+    seenIn: ['Strava'],
     words: 'HealthKit Health Connect steps heart rate workout sleep fitness wearable watch pedometer',
     apps: ['fitness'],
     picture: {
@@ -1843,6 +1856,88 @@ export const ideas: Idea[] = [
             </Move>
             <Words x={56} y={170} size={11} bold middle>
               {near ? (quiet ? 'Only for you' : '') : 'Out loud'}
+            </Words>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'install-esim',
+    name: 'Internet for a trip, set up in the app',
+    what: 'You buy data for a trip in the app. The phone asks if it may add an **eSIM**, a SIM card without a card, and you are done.',
+    use: 'A ferry app for island trips: with the ticket you also get internet for the islands, set up before the boat leaves.',
+    android: { since: 'Android 9', effort: 'library', note: 'Only phones with an eSIM chip, and not every model.' },
+    ios: { since: 'iOS 17.4', effort: 'js', note: 'From iPhone XS on. A link opens Apple’s own page for it.' },
+    how: 'A company that sells eSIMs gives you a code for each person. iPhone: `Linking.openURL` with that code behind `esimsetup.apple.com/esim_qrcode_provisioning?carddata=`. Android: `expo-esim-provisioning` opens the phone’s own eSIM page.',
+    trap: 'Setting it up needs internet, so let people do it at home. If the phone can’t do it from an app, show a QR code as plan B. Apple’s page doesn’t bring people back to your app, so ask “Did it work?” when they return.',
+    unsure: 'We found no Apple or Google page that explains these links, only Apple’s forum and eSIM sellers. The library had its last release in March 2026, and we could not confirm that it works with React Native 0.89.',
+    docs: [
+      { title: 'Apple Support: set up an eSIM', url: 'https://support.apple.com/en-us/118669' },
+      { title: 'Apple forum: what happens after the link', url: 'https://developer.apple.com/forums/thread/767947' },
+      { title: 'Android docs: EuiccManager', url: 'https://developer.android.com/reference/android/telephony/euicc/EuiccManager' },
+      { title: 'expo-esim-provisioning on GitHub', url: 'https://github.com/DanielMarkiel/expo-esim-provisioning' },
+    ],
+    refs: [
+      { title: 'Airalo help: “Start installation” on an iPhone', url: 'https://www.airalo.com/help/getting-started-with-airalo/E8DFWD88SHUX/how-do-i-install-an-esim-on-my-ios-device/3Z7U0CAC64GF' },
+      { title: 'Airalo help: the same on Android', url: 'https://www.airalo.com/help/getting-started-with-airalo/E8DFWD88SHUX/how-do-i-install-and-start-using-an-esim-on-my-android-device/4SGRQMOETA5F' },
+      { title: 'eSIM Access: how Apple’s link works', url: 'https://esimaccess.com/new-apple-universal-link-for-esim-install/' },
+    ],
+    seenIn: ['Airalo'],
+    words: 'eSIM SIM card travel data roaming LPA SM-DP+ activation code EuiccManager CTCellularPlanProvisioning esimsetup universal link mobile plan carrier',
+    hidden: true,
+    apps: ['travel', 'money'],
+    variants: [
+      { name: 'One tap in the app', about: 'The app gives the code to the phone, and the person only says yes. The nicest way, where the phone can do it.' },
+      { name: 'A QR code', about: 'For when the code is on another screen or on paper. Keep it as plan B.' },
+      { name: 'Codes to type in', about: 'Two long codes that people copy into Settings. Slow, but it helps when nothing else works.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 1,
+      alt: 'An app sells internet for the islands. A finger taps Set up, the phone asks to add the eSIM, a finger taps Add, and the signal bars next to the phone fill up.',
+      draw: (beat) => {
+        const asks = beat === 1;
+        const done = beat >= 2;
+        const bars = [0, 0, 2, 4][beat];
+        return (
+          <>
+            <Phone os="ios" cx={98}>
+              <AppBar title="Island trip" />
+              <Block x={10} y={35} w={100} h={37} r={8} fill={C.violet} />
+              <Icon of={Palmtree} x={16} y={41} size={25} color={C.on} />
+              <Words x={48} y={51} size={9} bold color={C.on}>
+                5 GB
+              </Words>
+              <Words x={48} y={63} size={8} color={C.on}>
+                for 7 days
+              </Words>
+              <Move show={!done}>
+                <Button x={10} y={79} w={100} h={19} label="Set up" size={9} />
+              </Move>
+              <Move show={done} scale={done ? 1 : 0.6} origin={[60, 88]}>
+                <Button x={10} y={79} w={100} h={19} label="Ready for the trip" size={9} fill={C.green} />
+              </Move>
+              <Move show={asks} y={asks ? 0 : 30}>
+                <rect width={120} height={250} fill={C.ink} opacity={0.3} />
+                <Block x={7} y={35} w={106} h={66} r={11} fill={C.paper} line={C.line} />
+                <Words x={60} y={51} size={9} bold middle>
+                  Add this eSIM?
+                </Words>
+                <Words x={60} y={65} size={8.5} color={C.soft} middle>
+                  Island trip, 5 GB
+                </Words>
+                <Button x={13} y={75} w={44} h={19} label="No" size={9} fill={C.fill} color={C.ink} />
+                <Button x={63} y={75} w={44} h={19} label="Add" size={9} />
+              </Move>
+              <Tap x={100} y={92} on={beat === 0} />
+              <Tap x={101} y={90} on={asks} />
+            </Phone>
+            {[0, 1, 2, 3].map((i) => (
+              <Block key={i} x={208 + i * 14} y={92 - i * 14} w={10} h={18 + i * 14} r={3} fill={i < bars ? C.green : C.line} />
+            ))}
+            <Words x={234} y={130} size={10} bold middle color={done ? C.ink : C.soft}>
+              {done ? 'Internet' : 'No internet'}
             </Words>
           </>
         );

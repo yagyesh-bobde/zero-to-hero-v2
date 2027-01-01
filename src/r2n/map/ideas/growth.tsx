@@ -860,4 +860,80 @@ export const ideas: Idea[] = [
       },
     },
   },
+  {
+    id: 'store-events',
+    name: 'A card in the store for your event',
+    what: 'A contest or a big update gets its own picture card in the store, with a date. “Open” leads to the right page in your app.',
+    use: 'A bird counting app: for one weekend a card in the store says “Count the owls”, and it opens the counting page.',
+    android: { since: 'Any version', effort: 'js', note: 'For all games. Other apps must meet Google’s rules for it.' },
+    ios: { since: 'iOS 15', effort: 'js', note: 'Called **In-App Events**.' },
+    how: 'You make the card in App Store Connect or in the Play Console, not in your code. Give it a deep link, and open the right page with `Linking` from React Native. Apple also has an API for the texts and dates, so your agent can fill them in.',
+    trap: 'People at Apple check every card. It runs for 31 days at most, and shows up to 14 days before the start. A lower price or a daily task doesn’t count as an event. Somebody new installs the app first, so test the link after a new install too.',
+    docs: [
+      { title: 'Apple: In-App Events', url: 'https://developer.apple.com/app-store/in-app-events/' },
+      { title: 'Apple docs: the API for events', url: 'https://developer.apple.com/documentation/appstoreconnectapi/app-events' },
+      { title: 'Google Play: promotional content', url: 'https://support.google.com/googleplay/android-developer/answer/12929944' },
+      { title: 'React Native docs: Linking', url: 'https://reactnative.dev/docs/linking' },
+    ],
+    refs: [
+      { title: 'Spreadcast: what Duolingo and Carrot Weather did', url: 'https://spreadcast.app/resources/mobile-app-marketing-examples' },
+      { title: 'AppLaunchFlow: a real Duolingo card, and the sizes', url: 'https://www.applaunchflow.com/blog/app-store-in-app-events-guide-2026' },
+    ],
+    seenIn: ['Duolingo', 'Carrot Weather'],
+    words: 'in-app events App Store event card promotional content LiveOps Play Console App Store Connect challenge premiere major update deep link marketing ASO',
+    hidden: true,
+    apps: ['games', 'learning', 'fitness', 'tools'],
+    variants: [
+      { name: 'A challenge', about: 'People reach a goal before the end, and get a small prize. Duolingo did it with puzzle pieces for lessons.' },
+      { name: 'A big update', about: 'For a large new part of the app, not for small fixes. Carrot Weather did it.' },
+      { name: 'Something live', about: 'Everybody is there at the same time, like a game night or a concert.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 0,
+      alt: 'A page in the app store shows a night card with a bird and the words Count the owls. A finger taps Open, and the app opens right on the counting page, where the number goes up.',
+      draw: (beat) => {
+        const open = beat >= 2;
+        return (
+          <>
+            <Phone os="ios" cx={98}>
+              <Block x={8} y={20} w={104} h={54} r={9} fill={C.night} />
+              <circle cx={94} cy={34} r={7} fill={C.amber} />
+              <path d="M8 64 Q40 54 66 63 T112 58 V74 H8 Z" fill={C.green} />
+              <Icon of={Bird} x={17} y={27} size={32} color={C.onNight} />
+              <Words x={10} y={87} size={9.5} bold>
+                Count the owls
+              </Words>
+              <Words x={10} y={98} size={8} color={C.soft}>
+                Challenge
+              </Words>
+              <Button x={82} y={80} w={30} h={17} label="Open" size={8.5} />
+              <Tap x={103} y={94} on={beat === 1} />
+              <Move show={open} scale={open ? 1 : 0.7} origin={[97, 88]}>
+                <rect width={120} height={250} fill={C.paper} />
+                <AppBar title="Owls tonight" />
+                <Icon of={Bird} x={14} y={42} size={40} color={C.violet} />
+                <Words x={84} y={74} size={34} bold middle color={C.violet}>
+                  {beat === 3 ? 3 : 0}
+                </Words>
+                <Button x={10} y={84} w={100} h={17} label="I see one" size={9} fill={C.violet} />
+              </Move>
+              <Tap x={98} y={96} on={beat === 3} />
+            </Phone>
+            <Block x={208} y={44} w={56} h={56} r={9} fill={C.paper} line={C.line} />
+            <path d="M208 60 V53 A9 9 0 0 1 217 44 H255 A9 9 0 0 1 264 53 V60 Z" fill={C.rose} />
+            <Words x={236} y={88} size={22} bold middle>
+              2
+            </Words>
+            <Words x={236} y={118} size={10} bold middle>
+              days only
+            </Words>
+            <Words x={236} y={132} size={9} middle color={C.soft}>
+              {open ? 'in the app' : 'in the store'}
+            </Words>
+          </>
+        );
+      },
+    },
+  },
 ];

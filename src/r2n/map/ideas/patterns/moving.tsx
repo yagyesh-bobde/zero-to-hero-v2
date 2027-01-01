@@ -1,6 +1,6 @@
-import { Amphora, Bird, Droplet, Flower2, Frown, Heart, Laugh, Leaf, Lock, MessageCircle, Mic, PartyPopper, Pause, Play, Reply, Search, Send, Soup, ThumbsUp, Trash2, User, Waves, Wine, X, Check } from 'lucide-react';
+import { Amphora, Bird, Droplet, Flower2, Frown, Heart, Laugh, Leaf, Lock, MessageCircle, Mic, PartyPopper, Pause, Play, Reply, Search, Send, Soup, ThumbsUp, Trash2, User, Waves, Wine, X, Check, FastForward, Sailboat } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
-import { AppBar, Bar, Block, Button, C, Icon, Lines, Move, Phone, Photo, SCREEN, Tag, Tap, Words } from '../../pic';
+import { AppBar, Bar, Block, Button, C, Frame, Icon, Lines, Move, Phone, Photo, SCREEN, Tag, Tap, Words } from '../../pic';
 import type { Idea } from '../../types';
 
 /** Shows its children only inside the given boxes. */
@@ -1312,6 +1312,64 @@ export const ideas: Idea[] = [
               {beat < 3 ? 'photos' : 'in one move'}
             </Words>
           </>
+        );
+      },
+    },
+  },
+  {
+    id: 'double-tap-skip',
+    name: 'Tap a video twice to skip 10 seconds',
+    what: 'Two quick taps on the right side jump 10 seconds ahead. On the left side they jump back. Keep tapping and it goes further.',
+    use: 'A knot course: your hands are full of rope, so two quick taps with a knuckle bring back the loop you missed.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`useTapGesture` from `react-native-gesture-handler` with `numberOfTaps: 2` tells you where the finger was. Then `player.seekBy(10)` or `seekBy(-10)` of `expo-video`. Add up taps that follow quickly, and jump with the sum.',
+    trap: 'One tap shows the buttons, so the app must wait a moment: does a second tap come? Keep that wait short. The trick is hidden, so show arrows and “10 seconds” when it works. Not everybody can tap twice fast: give them real buttons too.',
+    docs: [
+      { title: 'Gesture Handler docs: tap gesture', url: 'https://docs.swmansion.com/react-native-gesture-handler/docs/gestures/use-tap-gesture' },
+      { title: 'Expo docs: video, seekBy', url: 'https://docs.expo.dev/versions/latest/sdk/video/' },
+    ],
+    refs: [
+      { title: 'How-To Geek: the trick in YouTube, Netflix and others', url: 'https://www.howtogeek.com/667493/how-to-skip-back-and-forward-10-seconds-in-youtube-and-other-apps/' },
+      { title: 'How-To Geek: five finger moves in YouTube', url: 'https://www.howtogeek.com/749519/5-youtube-gestures-you-should-be-using-on-android-and-iphone/' },
+      { title: 'iDownloadBlog: pick your own number of seconds', url: 'https://www.idownloadblog.com/2017/02/09/how-to-skip-forward-and-back-10-seconds-in-youtube-for-iphone-and-ipad/' },
+      { title: 'GSMArena: Netflix gets the double tap on Android', url: 'https://m.gsmarena.com/netflix_update_brings_redesigned_controls_on_android-news-31384.php' },
+    ],
+    seenIn: ['YouTube', 'Netflix'],
+    words: 'double tap to seek skip forward rewind 10 seconds seekBy video player gesture numberOfTaps fast forward jump back',
+    apps: ['media', 'learning', 'social'],
+    variants: [
+      { name: 'Left half and right half', about: 'Right goes ahead, left goes back. The one people know from YouTube and Netflix.' },
+      { name: 'The person picks the seconds', about: 'A setting from 5 to 60 seconds. Good for long talks. YouTube has it.' },
+      { name: 'Two fingers for the next chapter', about: 'Tap twice with two fingers to jump a whole part. Only for videos that are cut into chapters. YouTube does it.' },
+    ],
+    picture: {
+      beats: 4,
+      still: 2,
+      alt: 'A video of a sailing boat on a phone that lies on its side. A finger taps the right side twice, a round shape lights up with arrows and 10 seconds, and the boat and the bar below jump ahead. More taps make it 20 seconds.',
+      draw: (beat) => {
+        const jump = beat === 1 || beat === 2;
+        const at = [0.14, 0.36, 0.62, 0.68][beat];
+        return (
+          <Frame x={26} y={23} w={228} h={134} r={14} edge={6} fill={C.sky}>
+            <circle cx={42} cy={28} r={12} fill={C.amber} />
+            <Move x={at * 128} ms={500}>
+              <Icon of={Sailboat} x={0} y={48} size={46} color={C.ink} weight={2} />
+            </Move>
+            <path d="M0 92 Q19 84 38 92 T76 92 T114 92 T152 92 T190 92 T228 92 V134 H0 Z" fill={C.blue} />
+            <Move show={jump} scale={jump ? 1 : 0.7} origin={[228, 60]}>
+              <ellipse cx={238} cy={60} rx={106} ry={104} fill={C.ink} opacity={0.78} />
+              <Icon of={FastForward} x={174} y={28} size={26} color={C.paper} />
+              <Words x={187} y={73} size={13} bold middle color={C.paper}>
+                {beat === 2 ? '20 seconds' : '10 seconds'}
+              </Words>
+            </Move>
+            <Bar x={14} y={118} w={200} h={6} value={at} fill={C.rose} track={C.on} />
+            <Tap x={188} y={96} on={jump} />
+            <Move show={jump} ms={200}>
+              <circle cx={188} cy={96} r={beat === 2 ? 17 : 13} fill="none" stroke={C.paper} strokeWidth={2} />
+            </Move>
+          </Frame>
         );
       },
     },

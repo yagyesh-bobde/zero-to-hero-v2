@@ -456,6 +456,10 @@ export const ideas: Idea[] = [
       { title: 'Android docs: MetricStyle (Android 17)', url: 'https://developer.android.com/reference/android/app/Notification.MetricStyle' },
       { title: 'Voltra, the library', url: 'https://github.com/callstackincubator/voltra' },
     ],
+    refs: [
+      { title: 'SamMobile: Google Maps was the first app with it', url: 'https://www.sammobile.com/news/google-maps-first-app-support-android-16-live-updates-notification/' },
+    ],
+    seenIn: ['Google Maps'],
     lesson: 'possible/live-activities',
     words: 'ProgressStyle promoted ongoing MetricStyle status bar chip live updates POST_PROMOTED_NOTIFICATIONS now bar',
     hidden: true,
@@ -636,6 +640,11 @@ export const ideas: Idea[] = [
       { title: 'Android docs: people and conversations', url: 'https://developer.android.com/develop/ui/views/notifications/conversations' },
       { title: 'Android 17 release notes', url: 'https://developer.android.com/about/versions/17/release-notes' },
     ],
+    refs: [
+      { title: 'Messenger help: bubbles on Android', url: 'https://www.messenger.com/help/1611232179138526' },
+      { title: 'Samsung: bubbles for Google Messages and Messenger', url: 'https://www.samsung.com/us/support/answer/ANS10001570/' },
+    ],
+    seenIn: ['Google Messages', 'Messenger'],
     words: 'BubbleMetadata bubbles chat heads floating overlay conversation shortcut',
     apps: ['chat'],
     picture: {

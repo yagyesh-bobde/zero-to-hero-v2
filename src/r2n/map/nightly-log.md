@@ -2,6 +2,21 @@
 
 What each nightly run added, fixed and skipped, newest first. The run reads this so it doesn't repeat itself. See `NIGHTLY.md`.
 
+## 2027-01-02
+- Added: `double-tap-skip` (Tap a video twice to skip 10 seconds), `install-esim` (Internet for a trip, set up in the app), `share-live-place`
+  (Show a friend where you are, for an hour), `hide-amounts` (Turn the phone over to hide the money), `store-events` (A card in the store for
+  your event)
+- Fixed: `seenIn` and `refs` for `ar-objects`, `geofence`, `health-data`, `live-update-android` and `chat-bubbles`
+- Checked, nothing to change: `pay-outside-store` (we still found no app that uses it in South Africa, South Korea or Turkey), `location-button`
+  (Google still says January 27, 2027), `ar-objects` (version 3.6 still asks for React Native 0.88) and `real-alarm` (the readme still stops at
+  Expo SDK 58). `mix-sounds`, `own-model` and `faces-and-poses` still wait for version 1.1 of their libraries. `cast-to-tv` still has only a beta
+  of version 5.
+- Not sure enough, so left out: Revolut and Coinbase for `hide-amounts`, and Revolut for `install-esim` (their help pages did not open for us),
+  Uber Eats for `live-update-android` (the page that names it did not open), IKEA for `ar-objects` (pages disagree about which IKEA app does it
+  today), and `seenIn` for `real-alarm` (we found only small alarm apps).
+- Skipped, a good idea for another night: small pictures of the video while you slide along its time line (we had one video idea already).
+- Worth a look on another night: after January 27, check that Google really started to require the `location-button`.
+
 ## 2027-01-01
 - Added: `fill-passwords` (Your passwords, inside other apps), `sort-texts` (Junk text messages, sorted away), `sleep-timer` (Sound that stops
   when you fall asleep), `glowing-photo` (Photos that glow brighter than the page), `drag-to-select` (Slide a finger to pick many photos)

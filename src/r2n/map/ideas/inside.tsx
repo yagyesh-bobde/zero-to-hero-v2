@@ -1,4 +1,4 @@
-import { Camera, Check, ChevronLeft, ChevronsRight, CookingPot, EyeOff, Heart, Leaf, Lock, Mail, Moon, Pause, Pencil, Play, Plus, Share, SkipBack, SkipForward, Sun, TrainFront, Trash2, Zap } from 'lucide-react';
+import { Camera, Check, ChevronLeft, ChevronsRight, CookingPot, EyeOff, Heart, Leaf, Lock, Mail, Moon, Pause, Pencil, Play, Plus, Share, SkipBack, SkipForward, Sun, TrainFront, Trash2, Zap, Eye, PiggyBank } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { AppBar, Bar, Block, Button, C, Face, Frame, HomeIcons, Icon, Lines, Move, Phone, Photo, SCREEN, Tag, Tap, Words } from '../pic';
 import type { Idea } from '../types';
@@ -1694,6 +1694,95 @@ export const ideas: Idea[] = [
             </Words>
             <Words x={233} y={94} size={9} end color={C.soft}>
               page
+            </Words>
+          </>
+        );
+      },
+    },
+  },
+  {
+    id: 'hide-amounts',
+    name: 'Turn the phone over to hide the money',
+    what: 'You look at your money on the train. Lay the phone on its face for a moment, and all amounts are blurred. Do it again and they are back.',
+    use: 'A pocket money app for children: show a friend the piggy bank you painted, but not how much is in it.',
+    android: { since: 'Any version', effort: 'library' },
+    ios: { since: 'Any version', effort: 'library' },
+    how: '`Accelerometer` from `expo-sensors`: the number `z` changes its sign when the phone lies on its face. Keep “hidden” in one place, and let one `Amount` component draw every amount: as a number, or as dots. Save it for the next start.',
+    trap: 'Many people lay the phone on its face to make it quiet. Then the amounts hide, or worse, come back by surprise. So also give a button with an eye, and a switch for the flip. Hide amounts in widgets, notifications and for screen readers too.',
+    docs: [
+      { title: 'Expo docs: accelerometer', url: 'https://docs.expo.dev/versions/latest/sdk/accelerometer/' },
+      { title: 'Android docs: motion sensors', url: 'https://developer.android.com/develop/sensors-and-location/sensors/sensors_motion' },
+    ],
+    refs: [
+      { title: 'Trading 212 help: flip the phone to blur the numbers', url: 'https://helpcentre.trading212.com/hc/en-us/articles/34887476742045-Introducing-Visual-Privacy-Mode' },
+      { title: 'Trading 212 forum: what people like and don’t like', url: 'https://community.trading212.com/t/introducing-privacy-mode/91187' },
+      { title: 'Kitty Giraudel: how the bank N26 built it for the web', url: 'https://kittygiraudel.com/2018/08/01/building-the-n26-discreet-mode/' },
+    ],
+    seenIn: ['Trading 212'],
+    words: 'privacy mode discreet mode hide balance blur amounts flip phone face down eye icon accelerometer bank shoulder surfing',
+    hidden: true,
+    apps: ['money'],
+    variants: [
+      { name: 'Turn the phone over', about: 'Quick, and nobody sees you do it. Explain it the first time it happens.' },
+      { name: 'A button with an eye', about: 'Easy to find, and it works for everybody. Put it next to the biggest amount.' },
+    ],
+    picture: {
+      beats: 3,
+      still: 2,
+      alt: 'A phone shows how much money is in a piggy bank, and somebody next to it looks. The phone is turned over, so you see its back. Turned again, the amounts are only dots, and the eye next to it is crossed out.',
+      draw: (beat) => {
+        const back = beat === 1;
+        const hidden = beat >= 1;
+        const amount = (key: string, x: number, y: number, size: number, text: string, end?: boolean) => (
+          <g key={key}>
+            <Move show={!hidden}>
+              <Words x={x} y={y} size={size} bold end={end}>
+                {text}
+              </Words>
+            </Move>
+            <Move show={hidden}>
+              {[0, 1, 2, 3].map((i) => (
+                <circle key={i} cx={end ? x - size * 0.3 - i * size * 0.62 : x + size * 0.3 + i * size * 0.62} cy={y - size * 0.34} r={size * 0.22} fill={C.soft} />
+              ))}
+            </Move>
+          </g>
+        );
+        return (
+          <>
+            <Phone os="ios" cx={98}>
+              <Icon of={PiggyBank} x={10} y={25} size={30} color={C.rose} />
+              {amount('all', 46, 46.5, 15.5, '€ 84.20')}
+              {[
+                ['Lemonade', '+ 6.50'],
+                ['Comic', '– 4.00'],
+              ].map(([name, text], i) => (
+                <g key={name}>
+                  <Block x={8} y={62 + i * 21} w={104} h={18} r={6} />
+                  <Words x={15} y={74 + i * 21} size={8.5}>
+                    {name}
+                  </Words>
+                  {amount(name, 106, 74 + i * 21, 8.5, text, true)}
+                </g>
+              ))}
+            </Phone>
+            <Move show={back} scale={back ? 1 : 0.94} origin={[98, 100]} ms={300}>
+              <Block x={2} y={8} w={192} h={200} r={31} fill={C.ink} />
+              <Block x={7} y={13} w={182} h={200} r={27} fill={C.violet} />
+              <Block x={20} y={26} w={62} h={62} r={18} fill={C.ink} opacity={0.35} />
+              <circle cx={40} cy={46} r={12} fill={C.ink} />
+              <circle cx={62} cy={68} r={12} fill={C.ink} />
+              <circle cx={40} cy={46} r={5} fill={C.sky} />
+              <circle cx={62} cy={68} r={5} fill={C.sky} />
+            </Move>
+            <Face x={238} y={46} r={25} fill={C.amber} />
+            <Move show={!hidden}>
+              <Icon of={Eye} x={224} y={80} size={28} color={C.rose} />
+            </Move>
+            <Move show={hidden} scale={hidden ? 1 : 0.6} origin={[238, 94]}>
+              <Icon of={EyeOff} x={224} y={80} size={28} color={C.green} />
+            </Move>
+            <Words x={238} y={124} size={9.5} middle color={C.soft}>
+              next seat
             </Words>
           </>
         );
